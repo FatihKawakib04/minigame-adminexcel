@@ -25,6 +25,17 @@
       }
       return r;
     }
+    async function req(path, opts = {}) {
+      const res = await api(path, opts);
+      const j = await res.json().catch(() => null);
+      if (!res.ok) {
+        const e = new Error(j && (j.message || j.error) || "HTTP " + res.status);
+        e.status = res.status;
+        e.body = j;
+        throw e;
+      }
+      return j;
+    }
     const notify = (prev = user) => listeners.forEach((f) => f(user, prev));
     async function init() {
       if (access) {
@@ -420,6 +431,7 @@
       ringkasProgres,
       catat,
       flush,
+      req,
       cek,
       redeem,
       klaim: klaimSendiri,

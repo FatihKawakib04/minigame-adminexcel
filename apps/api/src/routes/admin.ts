@@ -56,6 +56,15 @@ adminRouter.patch(
   }),
 );
 
+adminRouter.delete(
+  '/ulasan/:id',
+  admin(async (req, res) => {
+    await prisma.ulasan.delete({ where: { id: Number(req.params.id) } });
+    await logAudit((req as AuthedRequest).auth!.sub, 'admin.ulasan.hapus', { id: Number(req.params.id) }, req.ip);
+    res.status(204).end();
+  }),
+);
+
 // == Kode redeem (aes_admin_buat_kode) ==
 
 adminRouter.get(
