@@ -350,11 +350,20 @@
     return res.json();
   }
 
-  // ---------- jembatan untuk pemanggilan langsung sb('aes_traktir…') di game ----------
+  // ---------- jembatan untuk pemanggilan langsung sb('aes_traktir…')/sb('rpc/aes_cek…') di game ----------
   const origFetch = window.fetch.bind(window);
   window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     if (url && url.includes('/rest/v1/aes_traktir')) return origFetch('/api/traktir' + url.slice(url.indexOf('aes_traktir') + 'aes_traktir'.length), init);
+    if (url && url.includes('/rest/v1/rpc/aes_cek')) {
+      let kode = '';
+      try { kode = JSON.parse(String(init?.body || '')).p_kode || ''; } catch {}
+      return origFetch('/api/klaim/cek/' + encodeURIComponent(kode), { ...init, method: 'GET', body: undefined }).then(async (r) => {
+        if (!r.ok) return r;
+        const j = await r.json();
+        return new Response(JSON.stringify(j.jumlah), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      });
+    }
     return origFetch(input, init);
   };
 

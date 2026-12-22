@@ -7,10 +7,10 @@
 (function(){var errs=[],shown=false;
 window.addEventListener('error',function(e){errs.push((e.message||'error')+' @'+(e.lineno||0)+':'+(e.colno||0));if(!window.__aesBoot)setTimeout(tampil,300)});
 function lapor(){try{var k='aesBootLapor',t=new Date().toISOString().slice(0,10);if(localStorage.getItem(k)===t)return;localStorage.setItem(k,t)}catch(x){}
- try{var x=new XMLHttpRequest();x.open('POST','https://dtuejftlbsirvhtchhjp.supabase.co/rest/v1/aes_bug');x.setRequestHeader('apikey','<redacted-upstream-key>');x.setRequestHeader('Content-Type','application/json');x.setRequestHeader('Prefer','return=minimal');
+ try{var x=new XMLHttpRequest();x.open('POST','/api/bug');x.setRequestHeader('Content-Type','application/json');
  x.send(JSON.stringify({pesan:('[OTOMATIS] Game gagal dimuat. '+(errs.join(' | ')||'Tidak ada pesan error (kemungkinan koneksi lambat).')).slice(0,900),kode:'AUTO',posisi:'Layar pembuka',perangkat:navigator.userAgent.slice(0,200)}))}catch(x){}}
 function tampil(){if(window.__aesBoot||shown)return;var sp=document.getElementById('sSplash');if(!sp)return;shown=true;lapor();
- var d=document.createElement('div');d.className='sp-gagal';d.innerHTML='<b>Game belum terbuka sempurna.</b><br>Biasanya karena koneksi lambat atau browser bawaan aplikasi (Threads, Instagram, dll).<br><button type="button" id="spUlang">Muat ulang</button><br><small>Kalau tetap begini, buka <u>adminexcel.pages.dev</u> lewat Safari atau Chrome.</small>'+(errs.length?'<br><small style="opacity:.7">Kode: '+errs[0].replace(/</g,'&lt;').slice(0,120)+'</small>':'');
+ var d=document.createElement('div');d.className='sp-gagal';d.innerHTML='<b>Game belum terbuka sempurna.</b><br>Biasanya karena koneksi lambat atau browser bawaan aplikasi (Threads, Instagram, dll).<br><button type="button" id="spUlang">Muat ulang</button><br><small>Kalau tetap begini, buka ulang halaman ini lewat Safari atau Chrome.</small>'+(errs.length?'<br><small style="opacity:.7">Kode: '+errs[0].replace(/</g,'&lt;').slice(0,120)+'</small>':'');
  sp.appendChild(d);document.getElementById('spUlang').onclick=function(e){e.stopPropagation();location.href=location.pathname+'?r='+Date.now()}}
 window.addEventListener('load',function(){setTimeout(tampil,7000)});
 })();
@@ -26,8 +26,7 @@ window.addEventListener('load',function(){setTimeout(tampil,7000)});
 <meta property="og:type" content="website">
 <meta property="og:title" content="Admin Excel Simulator">
 <meta property="og:description" content="Karyawan yang sudah meninggal masih absen tiap hari. Belajar Excel sambil memecahkan misteri kantor berhantu. Gratis di HP.">
-<meta property="og:image" content="https://adminexcel.pages.dev/assets/og-image.png">
-<meta property="og:url" content="https://adminexcel.pages.dev/">
+<meta property="og:image" content="/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Admin Excel Simulator</title>
@@ -2310,11 +2309,10 @@ $('#mRows').onclick=e=>{const tr=e.target.closest('tr.lv');if(tr)start(+tr.datas
 $('#rBab2').onclick=()=>{const nb=bab+1;setBab(nb);start(Math.min(ST(nb).unlocked,LV.length)-1)};
 $('#rMap').onclick=()=>{show('sMap');renderMap()};
 sndUI();
-// ---------- online: Halaman Pentraktir & paket kosmetik (Supabase, project yang sama dengan Warkop) ----------
-const GAME_URL='https://adminexcel.pages.dev';
-const SB_URL='https://dtuejftlbsirvhtchhjp.supabase.co',SB_KEY='<redacted-upstream-key>';
+// ---------- online: Halaman Pentraktir & paket kosmetik (REST API kita via shim) ----------
+const GAME_URL=location.origin;
 const SAWERIA='https://saweria.co/ahmddzul';
-async function sb(path,body){const r=await fetch(SB_URL+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(8000)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function sb(path,body){const r=await fetch('/rest/v1/'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(8000)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 function kodeSaya(){if(S.kode&&S.kode.startsWith('LB-')){S.kode='AE-'+S.kode.slice(3);save()}if(!S.kode){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(8);crypto.getRandomValues(b);S.kode='AE-'+[...b].map(x=>a[x%a.length]).join('');save()}return S.kode}
 async function cekPaket(diam){try{const n=await sb('rpc/aes_cek',{p_kode:kodeSaya()});if(n>0&&!S.pack){S.pack=true;save();applyTheme();snd('coin');modal(`<h3>Paket Pentraktir terbuka!</h3><p>Terima kasih sudah mentraktir. Oyen sampai pakai dasi untuk menyambutmu.</p><ul class="goals"><li><b>Tema</b> Malam Jumat, Kantor Sakura, Retro 98, Batik Senin</li><li><b>Oyen</b> Pendamping kerja + kostum</li><li><b>Rapor</b> Bingkai emas dan gelar Karyawan Teladan</li><li><b>Terima kasih</b> Namamu masuk kredit akhir bab dan Halaman Pentraktir</li></ul><div class="row"><button class="bg" data-a="tema">Pilih tema</button><button class="ghost" data-a="close">Nanti</button></div>`)}else if(!diam)toast(n>0?'Paket sudah terbuka. Terima kasih!':'Belum ada traktiran dengan kode '+S.kode+'. Kalau baru saja mentraktir, tunggu 1 menit lalu cek lagi.');return n>0}catch(e){if(!diam)toast('Tidak bisa mengecek. Pastikan internet menyala, lalu coba lagi.');return null}}
 
