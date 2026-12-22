@@ -31,6 +31,14 @@
     return r;
   }
 
+  // request JSON ter-autentikasi (dipakai panel admin); throw berisi message
+  async function req(path, opts = {}) {
+    const res = await api(path, opts);
+    const j = await res.json().catch(() => null);
+    if (!res.ok) { const e = new Error((j && (j.message || j.error)) || ('HTTP ' + res.status)); e.status = res.status; e.body = j; throw e; }
+    return j;
+  }
+
   const notify = (prev = user) => listeners.forEach((f) => f(user, prev));
 
   // ---------- sesi ----------
@@ -367,6 +375,7 @@
     ringkasProgres,
     catat,
     flush,
+    req,
     cek,
     redeem,
     klaim: klaimSendiri,

@@ -102,19 +102,23 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 const tgl = (t) => t ? new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
 const toast = (t) => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
-let sb = null, tab = 'ringkas';
 const salin = (t) => navigator.clipboard.writeText(t).then(() => toast('Disalin'), () => toast('Salin manual: ' + t));
-async function q(p) { const { data, error } = await p; if (error) { toast('Gagal: ' + error.message); throw error; } return data; }
-
+const s2k = (v) => Array.isArray(v) ? v.map(s2k) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase()), s2k(x)])) : v;
+async function q(p) { try { return s2k(await AES.req(p)); } catch (e) { toast('Gagal: ' + (e.message || e)); throw e; } }
+let tab = 'ringkas';
 async function masuk() {
-  await AES.siap(); sb = AES.client;
+  await AES.siap();
   if (AES.user) return cekAdmin();
   try { await AES.tombolGoogle($('#gBtn'), { onOk: () => cekAdmin(), onGagal: (e) => { $('#gMsg').textContent = 'Gagal masuk: ' + (e.message || e); } }); }
   catch (e) { $('#gBtn').textContent = e.message; }
 }
 async function cekAdmin() {
-  const { data } = await sb.rpc('aes_is_admin');
-  if (!data) { $('#gate').innerHTML = `<h2>Bukan akun admin</h2><p class="mute">Kamu masuk sebagai ${esc(AES.user && AES.user.email)}.</p><button id="out">Keluar</button>`; $('#out').onclick = async () => { await AES.keluar(); location.reload(); }; return; }
+  try { await q('/api/admin/ringkas'); }
+  catch (e) {
+    if (e.status === 401) return location.reload();
+    $('#gate').innerHTML = '<h2>Bukan akun admin</h2><p class="mute">Kamu masuk sebagai ' + esc(AES.user && AES.user.email) + '.</p><button id="out">Keluar</button>';
+    $('#out').onclick = async () => { await AES.keluar(); location.reload(); }; return;
+  }
   $('#who').textContent = 'Masuk sebagai ' + AES.user.email; $('#gate').classList.add('hide'); $('#rib').classList.remove('hide'); buka('ringkas');
 }
 document.querySelectorAll('#rib [data-t]').forEach((b) => b.onclick = () => buka(b.dataset.t));
@@ -124,7 +128,7 @@ const V = {};
 // ---------- ringkasan ----------
 V.ringkas = async () => {
   const el = $('#v-ringkas'); el.innerHTML = '<p class="mute">Memuat…</p>';
-  const r = await q(sb.rpc('aes_admin_ringkas'));
+  const r = await q('/api/admin/ringkas');
   const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
   const c = (l, v, s) => `<div class="card"><small>${l}</small><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
   el.innerHTML = `<div class="box"><h3>Jumlah pemain</h3><div class="cards">
@@ -149,8 +153,9 @@ const cd = (t) => { let s = Math.max(0, Math.floor((new Date(t) - Date.now()) / 
 const musimDari = (n) => Math.ceil(n / 5);
 V.rilis = async () => {
   const el = $('#v-rilis'); el.innerHTML = '<p class="mute">Memuat…</p>';
-  const rows = await q(sb.from('aes_rilis').select('*').order('bab'));
-  const ada = {}; await Promise.all(rows.map(async (r) => { const { data } = await sb.rpc('aes_ambil_bab', { p_bab: r.bab, p_kode: '' }); ada[r.bab] = data && data.lv ? data.lv.length : 0; }));
+  const rows = await q('/api/admin/rilis');
+  const ada = {};
+  await Promise.all(rows.map(async (r) => { const b = await q('/api/admin/bab/' + r.bab); ada[r.bab] = b.konten && b.konten.lv ? b.konten.lv.length : 0; }));
   const now = Date.now(), tOf = (r) => r.rilis_at ? new Date(r.rilis_at).getTime() : 0;
   const rilis = rows.filter((r) => tOf(r) && tOf(r) <= now), antre = rows.filter((r) => !tOf(r) || tOf(r) > now);
   const jadwal = antre.filter((r) => tOf(r)), next = antre[0];
@@ -179,7 +184,7 @@ V.rilis = async () => {
     <details class="box"><summary><b>Unggah isi bab manual</b> <span class="mute">file babN.json</span></summary><p class="mute" style="margin:8px 0 6px">Pilih satu atau beberapa file <b>babN.json</b>. Isi bab tersimpan dan tetap tersembunyi sampai dirilis. Mengunggah ulang memperbarui isinya.</p><div class="row"><input type="file" id="upBab" accept=".json,application/json" multiple><button id="upGo">Unggah</button></div><div id="upMsg" class="mute"></div></details>`;
   $('#upGo').onclick = async () => {
     const fs = [...$('#upBab').files]; if (!fs.length) return toast('Pilih file JSON dulu.');
-    const msg = []; for (const f of fs) { try { const d = JSON.parse(await f.text()); const n = +d.n || +((f.name.match(/(\d+)/) || [])[1]); if (!n || !d.lv) { msg.push(f.name + ': bukan file bab'); continue; } const r = await q(sb.rpc('aes_admin_unggah_bab', { p_bab: n, p_data: d })); msg.push(f.name + ': Bab ' + n + ' "' + d.t + '" ' + (String(r).startsWith('ok') ? 'terunggah (' + d.lv.length + ' level)' : r)); } catch (er) { msg.push(f.name + ': gagal dibaca'); } }
+    const msg = []; for (const f of fs) { try { const d = JSON.parse(await f.text()); const n = +d.n || +((f.name.match(/(\d+)/) || [])[1]); if (!n || !d.lv) { msg.push(f.name + ': bukan file bab'); continue; } await q('/api/admin/bab', { method: 'POST', body: JSON.stringify({ bab: n, data: d }) }); msg.push(f.name + ': Bab ' + n + ' "' + d.t + '" terunggah (' + d.lv.length + ' level)'); } catch (er) { msg.push(f.name + ': gagal dibaca'); } }
     await V.rilis(); $('#upMsg').innerHTML = msg.map(esc).join('<br>');
   };
   const rencana = () => { const a = +$('#brBab').value, z = +$('#brSampai').value, v = $('#brAt').value, j = +$('#brJarak').value; if (!v) return []; const t0 = new Date(v).getTime(); return antre.filter((r) => ada[r.bab] && r.bab >= a && r.bab <= z).map((r, k) => ({ bab: r.bab, at: new Date(t0 + k * j * 86400e3) })); };
@@ -187,16 +192,16 @@ V.rilis = async () => {
   if ($('#brGo')) {
     ['brBab', 'brAt', 'brJarak', 'brSampai'].forEach((id) => $('#' + id).oninput = pratinjau); pratinjau();
     $('#brGo').onclick = async () => { const p = rencana(); if (!p.length) return toast('Tidak ada bab dalam rentang itu.'); if (p[0].at < Date.now()) return toast('Waktu bab pertama sudah lewat.'); if (!confirm('Jadwalkan ' + p.length + ' bab?\n' + p.map((x) => 'Bab ' + x.bab + ': ' + tgl(x.at.toISOString())).join('\n'))) return;
-      for (const x of p) await q(sb.from('aes_rilis').update({ rilis_at: x.at.toISOString(), updated_at: new Date().toISOString() }).eq('bab', x.bab)); toast('Jadwal tersimpan'); V.rilis(); };
+      for (const x of p) await q('/api/admin/rilis/' + x.bab, { method: 'PUT', body: JSON.stringify({ rilis_at: x.at.toISOString() }) }); toast('Jadwal tersimpan'); V.rilis(); };
   }
   el.querySelectorAll('[data-bab]').forEach((b) => b.onclick = async (e) => {
     const x = e.target.closest('[data-x]'); if (!x) return; const n = +b.dataset.bab;
     if (x.dataset.x === 'ubah') { b.querySelector('.rq-a').classList.toggle('hide'); x.textContent = x.textContent === 'Atur' ? 'Tutup' : 'Atur'; return; }
-    let upd = { updated_at: new Date().toISOString() };
+    const upd = {};
     if (x.dataset.x === 'now') { if (!confirm('Rilis Bab ' + n + ' sekarang untuk semua pemain?')) return; upd.rilis_at = new Date().toISOString(); }
     if (x.dataset.x === 'jadwal') { const v = b.querySelector('[data-i=at]').value; if (!v) return toast('Pilih tanggal dan jam.'); const d = new Date(v); if (d < Date.now() && !confirm('Waktu itu sudah lewat, artinya langsung rilis. Lanjut?')) return; upd.rilis_at = d.toISOString(); }
     if (x.dataset.x === 'batal') { if (!confirm('Batalkan rilis/jadwal Bab ' + n + '? Pemain yang sudah mengunduh tetap bisa memainkannya.')) return; upd.rilis_at = null; }
-    await q(sb.from('aes_rilis').update(upd).eq('bab', n)); toast('Tersimpan'); V.rilis();
+    await q('/api/admin/rilis/' + n, { method: 'PUT', body: JSON.stringify(upd) }); toast('Tersimpan'); V.rilis();
   });
 };
 
@@ -208,40 +213,39 @@ V.redeem = async () => {
     <div class="row"><input id="rCat" maxlength="120" placeholder="Catatan, misal: untuk Budi (lupa kode) / giveaway Threads" style="flex:1"><button id="rBuat">Buat kode</button></div><div id="rHasil"></div></div>
     <div class="box"><h3>Kode yang sudah dibuat</h3><div class="tw" id="rList">Memuat…</div></div>`;
   $('#rBuat').onclick = async () => {
-    const kode = await q(sb.rpc('aes_admin_buat_kode', { p_jumlah: +$('#rJml').value || 1, p_catatan: $('#rCat').value || null, p_maks: +$('#rMaks').value || 1, p_awalan: $('#rAwal').value || 'TRAKTIR' }));
-    $('#rHasil').innerHTML = `<div class="row"><b>Kode baru:</b> ${kode.map((k) => `<span class="code">${esc(k)}</span>`).join(', ')}</div><div class="row"><button class="gh" id="rSalin">Salin semua</button><button class="gh" id="rSalinPesan">Salin dengan pesan siap kirim</button></div>`;
-    $('#rSalin').onclick = () => salin(kode.join('\n'));
-    $('#rSalinPesan').onclick = () => salin(kode.map((k) => `Terima kasih sudah mentraktir! Buka Admin Excel Simulator → Traktir developer → "Punya kode redeem?", lalu masukkan: ${k}`).join('\n\n'));
+    const rows = await q('/api/admin/kode', { method: 'POST', body: JSON.stringify({ jumlah: +$('#rJml').value || 1, catatan: $('#rCat').value || null, maxUses: +$('#rMaks').value || 1, awalan: $('#rAwal').value || 'TRAKTIR' }) });
+    $('#rHasil').innerHTML = `<div class="row"><b>Kode baru:</b> ${rows.map((k) => `<span class="code">${esc(k.kode)}</span>`).join(', ')}</div><div class="row"><button class="gh" id="rSalin">Salin semua</button><button class="gh" id="rSalinPesan">Salin dengan pesan siap kirim</button></div>`;
+    $('#rSalin').onclick = () => salin(rows.map((k) => k.kode).join('\n'));
+    $('#rSalinPesan').onclick = () => salin(rows.map((k) => `Terima kasih sudah mentraktir! Buka Admin Excel Simulator → Traktir developer → "Punya kode redeem?", lalu masukkan: ${k.kode}`).join('\n\n'));
     muatKode();
   };
   muatKode();
 };
 async function muatKode() {
-  const rows = await q(sb.from('aes_redeem').select('*').order('created_at', { ascending: false }).limit(200));
-  $('#rList').innerHTML = rows.length ? `<table><tr><th>Kode</th><th>Catatan</th><th>Dipakai</th><th>Dibuat</th><th></th></tr>${rows.map((r) => `<tr><td class="code">${esc(r.kode)}</td><td>${esc(r.catatan)}</td><td class="n">${r.terpakai}/${r.maks}</td><td>${tgl(r.created_at)}</td><td><button class="gh" data-s="${esc(r.kode)}">Salin</button> <button class="rd" data-d="${esc(r.kode)}">Hapus</button></td></tr>`).join('')}</table>` : '<p class="mute" style="padding:10px">Belum ada kode.</p>';
-  $('#rList').onclick = async (e) => { const s = e.target.closest('[data-s]'), d = e.target.closest('[data-d]'); if (s) salin(s.dataset.s); if (d && confirm('Hapus kode ' + d.dataset.d + '? Pemain yang sudah memakainya akan kehilangan paket dari kode ini.')) { await q(sb.from('aes_redeem').delete().eq('kode', d.dataset.d)); muatKode(); } };
+  const rows = await q('/api/admin/kode');
+  $('#rList').innerHTML = rows.length ? `<table><tr><th>Kode</th><th>Catatan</th><th>Dipakai</th><th>Dibuat</th><th>Aktif</th><th></th></tr>${rows.map((r) => `<tr><td class="code">${esc(r.kode)}</td><td>${esc(r.catatan)}</td><td class="n">${r.dipakai}/${r.max_uses}</td><td>${tgl(r.created_at)}</td><td>${r.aktif ? 'Ya' : 'Tidak'}</td><td><button class="gh" data-s="${esc(r.kode)}">Salin</button> <button class="rd" data-d="${r.id}">Hapus</button></td></tr>`).join('')}</table>` : '<p class="mute" style="padding:10px">Belum ada kode.</p>';
+  $('#rList').onclick = async (e) => { const s = e.target.closest('[data-s]'), d = e.target.closest('[data-d]'); if (s) salin(s.dataset.s); if (d && confirm('Hapus kode ini? Pemain yang sudah memakainya akan kehilangan paket dari kode ini.')) { await q('/api/admin/kode/' + d.dataset.d, { method: 'DELETE' }); muatKode(); } };
 }
 
 // ---------- klaim ----------
 V.klaim = async () => {
   const el = $('#v-klaim'); el.innerHTML = '<p class="mute">Memuat…</p>';
-  const rows = await q(sb.from('aes_klaim').select('*').order('status').order('created_at', { ascending: false }).limit(300));
-  el.innerHTML = `<div class="box"><p class="mute" style="margin:0">Pemain yang lupa menempel kode mengisi formulir ini. Cocokkan nama, nominal, dan waktu dengan riwayat di <a href="https://saweria.co/admin" target="_blank" rel="noopener">dasbor Saweria</a>. Kalau cocok, tekan <b>Setujui</b>: paket pemain terbuka otomatis saat dia membuka game.</p></div>
-  <div class="tw"><table><tr><th>Status</th><th>Kode pemain</th><th>Nama di Saweria</th><th>Nominal</th><th>Waktu (kata pemain)</th><th>Pesan</th><th>Kontak</th><th>Dikirim</th><th></th></tr>
-  ${rows.map((r) => `<tr><td><span class="pill ${r.status === 'ok' ? 'ok' : r.status === 'tolak' ? 'no' : 'wait'}">${{ baru: 'Menunggu', ok: 'Disetujui', tolak: 'Ditolak' }[r.status]}</span></td><td class="code">${esc(r.kode)}</td><td>${esc(r.nama)}</td><td class="n">${r.jumlah ? rp(r.jumlah) : '-'}</td><td>${esc(r.waktu)}</td><td>${esc(r.pesan)}</td><td>${esc(r.kontak)}</td><td>${tgl(r.created_at)}</td><td>${r.status === 'baru' ? `<button data-ok="${r.id}">Setujui</button> <button class="rd" data-no="${r.id}">Tolak</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="mute">Belum ada klaim.</td></tr>'}</table></div>`;
-  el.onclick = async (e) => { const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'); if (!ok && !no) return; await q(sb.rpc('aes_admin_klaim', { p_id: +(ok || no).dataset[ok ? 'ok' : 'no'], p_ok: !!ok })); toast(ok ? 'Disetujui, paket terbuka' : 'Ditolak'); V.klaim(); };
+  const rows = await q('/api/admin/klaim');
+  el.innerHTML = `<div class="box"><p class="mute" style="margin:0">Klaim otomatis dicocokkan dengan traktiran pemain (nama + nominal dalam 3 hari). Kalau cocok, paket kopi pemain langsung aktif — tidak ada tombol setujui. Baris tanpa traktiran berarti gagal cocok (bisa ditinjau manual lewat dasbor Saweria).</p></div>
+  <div class="tw"><table><tr><th>Kode pemain</th><th>Nama</th><th>Kontak</th><th>Hadiah</th><th>Traktir</th><th>Dikirim</th></tr>
+  ${rows.map((r) => `<tr><td class="code">${esc(r.kode || '-')}</td><td>${esc(r.nama)}</td><td>${esc(r.kontak)}</td><td>${esc((r.hadiah && r.hadiah.pesan) || '-')}</td><td class="mute">${r.traktir_id ? 'Ya' : 'Belum'}</td><td>${tgl(r.created_at)}</td></tr>`).join('') || '<tr><td colspan="6" class="mute">Belum ada klaim.</td></tr>'}</table></div>`;
 };
 
 // ---------- traktiran ----------
 V.traktir = async () => {
   const el = $('#v-traktir'); el.innerHTML = '<p class="mute">Memuat…</p>';
-  const rows = await q(sb.rpc('aes_admin_traktir', { p_batas: 500 }));
+  const rows = (await q('/api/admin/traktir')).map((r) => { if (!r.created_at) r.created_at = r.dibuat_at; return r; });
   const tot = rows.reduce((a, r) => a + (r.jumlah || 0), 0);
   el.innerHTML = `<div class="box"><b>${rows.length} traktiran · ${rp(tot)}</b><p class="mute" style="margin:4px 0 0">Matikan "Tampil" untuk menyembunyikan pesan yang tidak pantas dari Halaman Pentraktir. Paket pemain tetap aktif.</p></div>
   <div class="tw"><table><tr><th>Waktu</th><th>Nama</th><th>Nominal</th><th>Kode pemain</th><th>Pesan</th><th>Sumber</th><th>Tampil</th><th></th></tr>
-  ${rows.map((r) => `<tr><td>${tgl(r.created_at)}</td><td>${esc(r.nama)}</td><td class="n">${r.jumlah ? rp(r.jumlah) : '-'}</td><td class="code">${esc(r.kode)}</td><td>${esc(r.pesan)}</td><td class="mute">${String(r.saweria_id || '').startsWith('klaim-') ? 'Klaim manual' : 'Saweria'}</td><td><input type="checkbox" data-tp="${r.id}" ${r.tampil ? 'checked' : ''}></td><td><button class="rd" data-del="${r.id}">Hapus</button></td></tr>`).join('') || '<tr><td colspan="8" class="mute">Belum ada traktiran.</td></tr>'}</table></div>`;
-  el.onchange = async (e) => { const c = e.target.closest('[data-tp]'); if (c) { await q(sb.from('aes_traktir').update({ tampil: c.checked }).eq('id', +c.dataset.tp)); toast('Tersimpan'); } };
-  el.onclick = async (e) => { const d = e.target.closest('[data-del]'); if (d && confirm('Hapus traktiran ini? Paket pemainnya ikut hilang kalau tidak ada traktiran/kode lain.')) { await q(sb.from('aes_traktir').delete().eq('id', +d.dataset.del)); V.traktir(); } };
+  ${rows.map((r) => `<tr><td>${tgl(r.created_at)}</td><td>${esc(r.nama || (r.user && r.user.nama))}</td><td class="n">${r.jumlah ? rp(r.jumlah) : '-'}</td><td class="code">${esc(r.kode || (r.user && r.user.kode))}</td><td>${esc(r.pesan)}</td><td class="mute">${r.user_id ? 'Akun' : 'Anon'}</td><td><input type="checkbox" data-tp="${r.id}" ${r.tampil ? 'checked' : ''}></td><td><button class="rd" data-del="${r.id}">Hapus</button></td></tr>`).join('') || '<tr><td colspan="8" class="mute">Belum ada traktiran.</td></tr>'}</table></div>`;
+  el.onchange = async (e) => { const c = e.target.closest('[data-tp]'); if (c) { await q('/api/admin/traktir/' + c.dataset.tp, { method: 'PATCH', body: JSON.stringify({ tampil: c.checked }) }); toast('Tersimpan'); } };
+  el.onclick = async (e) => { const d = e.target.closest('[data-del]'); if (d && confirm('Hapus traktiran ini? Paket pemainnya ikut hilang kalau tidak ada traktiran/kode lain.')) { await q('/api/admin/traktir/' + d.dataset.del, { method: 'DELETE' }); V.traktir(); } };
 };
 
 // ---------- analisis level ----------
@@ -250,10 +254,7 @@ V.level = async (hari) => {
   const el = $('#v-level'); el.innerHTML = '<p class="mute">Memuat…</p>';
   const dari = new Date(Date.now() - (hari - 1) * 86400e3).toISOString().slice(0, 10);
   const rows = [];
-  for (let i = 0; ; i += 1000) {
-    const part = await q(sb.from('aes_stat').select('tgl,bab,lv,ev,n').gte('tgl', dari).order('tgl').order('bab').order('lv').order('ev').range(i, i + 999));
-    rows.push(...part); if (part.length < 1000) break;
-  }
+  for (let i = 0; ; i += 1000) { const part = await q('/api/admin/stat?from=' + encodeURIComponent(dari) + '&limit=1000&offset=' + i); rows.push(...part); if (part.length < 1000) break; }
   const m = {}; const tot = {};
   const p0 = {}; rows.forEach((r) => { if (r.bab === 0) { const k = r.ev + ':' + r.lv; p0[k] = (p0[k] || 0) + r.n; p0[r.ev] = (p0[r.ev] || 0) + r.n; } }); const GL = [[1, 'Second Account Simulator'], [2, 'Last Seen'], [3, 'Warkop Simulator'], [4, 'JANGAN TYPO!'], [5, 'Marbot Mekkah Simulator'], [6, 'Gundu & Kapur']];
   rows.forEach((r) => { if (r.lv > 0 && r.bab > 0) { const k = r.bab + '-' + r.lv; (m[k] = m[k] || { bab: r.bab, lv: r.lv })[r.ev] = ((m[k] || {})[r.ev] || 0) + r.n; } if (!(r.bab === 0 && (r.ev === 'mulai' || (r.ev === 'buka' && r.lv > 0))))tot[r.ev] = (tot[r.ev] || 0) + r.n; });
@@ -279,11 +280,11 @@ V.pemain = async () => {
   const el = $('#v-pemain');
   el.innerHTML = `<div class="box"><div class="row"><input id="pCari" placeholder="Cari kode pemain (AE-…) atau nama" style="flex:1"><button id="pBtn">Cari</button></div><div id="pCek"></div></div><div class="tw" id="pList">Memuat…</div>`;
   const muat = async () => {
-    const c = $('#pCari').value.trim(); let qq = sb.from('aes_profil').select('user_id,kode,nama,bab_max,lv_max,created_at,updated_at').order('updated_at', { ascending: false }).limit(200);
-    if (c) qq = /^AE-/i.test(c) ? qq.eq('kode', c.toUpperCase()) : qq.ilike('nama', '%' + c + '%');
-    const rows = await q(qq);
-    $('#pList').innerHTML = `<table><tr><th>Nama</th><th>Kode</th><th>Progres</th><th>Daftar</th><th>Terakhir aktif</th></tr>${rows.map((r) => `<tr><td>${esc(r.nama)}</td><td class="code">${esc(r.kode)}</td><td>Bab ${r.bab_max} · Level ${r.lv_max}</td><td>${tgl(r.created_at)}</td><td>${tgl(r.updated_at)}</td></tr>`).join('') || '<tr><td colspan="5" class="mute">Tidak ada.</td></tr>'}</table>`;
-    if (/^AE-[A-Z0-9]{8}$/i.test(c)) { const [n, r] = await Promise.all([sb.rpc('aes_cek', { p_kode: c }), sb.rpc('aes_ref_hitung', { p_kode: c })]); $('#pCek').innerHTML = `<p>Kode ${esc(c.toUpperCase())}: <b>${n.data > 0 ? 'Pentraktir' : 'belum mentraktir'}</b> · ${r.data} teman dari ajakan.</p>`; } else $('#pCek').innerHTML = '<p class="mute">Daftar ini hanya pemain yang masuk dengan Google. Pemain tanpa akun tetap tercatat di statistik.</p>';
+    const c = $('#pCari').value.trim();
+    const rows = await q('/api/admin/pemain' + (c ? '?q=' + encodeURIComponent(c) : ''));
+    $('#pList').innerHTML = `<table><tr><th>Nama</th><th>Kode</th><th>Progres</th><th>Daftar</th><th>Terakhir diperbarui</th></tr>${rows.map((r) => `<tr><td>${esc(r.nama)}</td><td class="code">${esc(r.kode)}</td><td>Bab ${r.bab_max} · Level ${r.lv_max}</td><td>${tgl(r.created_at)}</td><td>${tgl(r.updated_at)}</td></tr>`).join('') || '<tr><td colspan="5" class="mute">Tidak ada.</td></tr>'}</table>`;
+    if (c) { const r = await q('/api/admin/pemain/cek/' + encodeURIComponent(c.toUpperCase())); $('#pCek').innerHTML = `<p>Kode ${esc(c.toUpperCase())}: <b>${r.pentraktir ? 'Pentraktir' : 'belum mentraktir'}</b> · ${r.ref} teman dari ajakan.</p>`; }
+    else $('#pCek').innerHTML = '<p class="mute">Daftar ini hanya pemain yang masuk dengan Google. Pemain tanpa akun tetap tercatat di statistik.</p>';
   };
   $('#pBtn').onclick = muat; $('#pCari').onkeydown = (e) => { if (e.key === 'Enter') muat(); }; muat();
 };
@@ -291,22 +292,23 @@ V.pemain = async () => {
 // ---------- ulasan ----------
 V.ajak = async () => {
   const el = $('#v-ajak'); el.innerHTML = '<p class="mute">Memuat…</p>';
-  const r = await q(sb.rpc('aes_admin_ref'));
+  const r = await q('/api/admin/ref');
   const c = (l, v, s) => `<div class="card"><small>${l}</small><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
-  const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '-';
-  const mx = Math.max(1, ...r.harian.map((d) => Math.max(d.buka, d.bagi, d.sah)));
+  const mx = Math.max(1, ...r.harian.map((d) => d.sah));
   const hadiah = (n) => n >= 10 ? '🏆 semua hadiah' : n >= 5 ? '🥈 5+' : n >= 3 ? '🥉 3+' : '';
   el.innerHTML = `<div class="cards">
-    ${c('Teman sah (total)', r.total, '+' + r.tujuh + ' dalam 7 hari')}${c('Teman sah hari ini', r.hari_ini)}
-    ${c('Pemain yang berhasil mengajak', r.perekrut)}${c('Link ajakan dibagikan', r.dibagikan30, '30 hari terakhir')}
+    ${c('Teman sah (total)', r.total, '+' + r.tujuh + ' dalam 7 hari')}
+    ${c('Teman sah hari ini', r.hari_ini)}
+    ${c('Pemain yang berhasil mengajak', r.perekrut)}
+    ${c('Teman sah 30 hari', r.sah30)}
   </div>
-  <div class="box"><h3>Corong 30 hari</h3>
-    <div class="fun"><div><b>${r.dibagikan30}</b><small>Link dibagikan</small></div><span>›</span><div><b>${r.dibuka30}</b><small>Link dibuka teman</small><em>${pct(r.dibuka30, r.dibagikan30)} dari dibagikan</em></div><span>›</span><div><b>${r.sah30}</b><small>Teman sah</small><em>${pct(r.sah30, r.dibuka30)} dari dibuka</em></div></div>
-    <p class="mute">Teman dihitung sah setelah tamat Level 3 dan masuk dengan Google. Angka dibagikan dan dibuka mulai tercatat sejak fitur ini aktif.</p></div>
-  <div class="box"><h3>14 hari terakhir</h3><div class="chart">${r.harian.map((d) => `<div class="day" title="${d.tgl}: dibagikan ${d.bagi}, dibuka ${d.buka}, sah ${d.sah}"><div class="bars"><i class="b1" style="height:${100 * d.bagi / mx}%"></i><i class="b2" style="height:${100 * d.buka / mx}%"></i><i class="b3" style="height:${100 * d.sah / mx}%"></i></div><small>${new Date(d.tgl).getDate()}</small></div>`).join('')}</div>
-    <p class="leg"><span><i class="b1"></i>Dibagikan</span><span><i class="b2"></i>Dibuka</span><span><i class="b3"></i>Teman sah</span></p></div>
+  <div class="box"><h3>Corong ajakan</h3>
+    <div class="fun"><div><b>${r.total}</b><small>Teman sah total</small></div><span>›</span><div><b>${r.tujuh}</b><small>Sehari ini / 7 hari</small><em>${r.hari_ini} hari ini</em></div><span>›</span><div><b>${r.sah30}</b><small>30 hari terakhir</small></div></div>
+    <p class="mute">Teman dihitung sah setelah tamat Level 3 dan masuk dengan Google. Data dibagikan/dibuka tidak pernah dicatat, jadi corong ini berhenti di "sah".</p></div>
+  <div class="box"><h3>14 hari terakhir</h3><div class="chart">${r.harian.map((d) => `<div class="day" title="${d.tgl}: sah ${d.sah}"><div class="bars"><i class="b3" style="height:${100 * d.sah / mx}%"></i></div><small>${new Date(d.tgl).getDate()}</small></div>`).join('')}</div>
+    <p class="leg"><span><i class="b3"></i>Teman sah</span></p></div>
   <div class="box"><h3>Peringkat pengajak</h3>${r.top.length ? `<div class="tw"><table><tr><th>#</th><th>Nama</th><th>Kode</th><th>Teman sah</th><th>Hadiah</th><th>Terakhir</th></tr>${r.top.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.nama || '(belum ada nama)')}</td><td class="code">${esc(t.kode)}</td><td><b>${t.jumlah}</b></td><td>${hadiah(t.jumlah)}</td><td>${tgl(t.terakhir)}</td></tr>`).join('')}</table></div>` : '<p class="mute">Belum ada teman sah dari ajakan.</p>'}</div>
-  <div class="box"><h3>Teman terbaru</h3>${r.terbaru.length ? `<div class="tw"><table><tr><th>Waktu</th><th>Teman</th><th>Diajak oleh</th><th>Progres teman</th></tr>${r.terbaru.map((t) => `<tr><td>${tgl(t.waktu)}</td><td>${esc(t.teman || '(tanpa nama)')}</td><td>${esc(t.perekrut || t.kode)}</td><td>${t.bab_max ? 'Bab ' + t.bab_max + ' · Level ' + t.lv_max : '-'}</td></tr>`).join('')}</table></div>` : '<p class="mute">Belum ada.</p>'}</div>`;
+  <div class="box"><h3>Teman terbaru</h3>${r.terbaru.length ? `<div class="tw"><table><tr><th>Waktu</th><th>Teman</th><th>Diajak oleh</th><th>Progres teman</th></tr>${r.terbaru.map((t) => `<tr><td>${tgl(t.waktu)}</td><td>${esc(t.teman || '(tanpa nama)')}</td><td>${esc(t.perekrut)}</td><td>${t.bab_max ? 'Bab ' + t.bab_max + ' · Level ' + t.lv_max : '-'}</td></tr>`).join('')}</table></div>` : '<p class="mute">Belum ada.</p>'}</div>`;
 };
 
 const blsHtml = (r) => `${r.balasan ? `<div class="blsi"><b>Balasanmu:</b> ${esc(r.balasan)} <span class="mute">· ${tgl(r.balas_at)}</span></div>` : ''}<button class="gh" data-bls="${r.id}">${r.balasan ? 'Ubah balasan' : 'Balas'}</button>`;
@@ -315,7 +317,8 @@ const muatUlang = async () => { const y = scrollY; await V.ulasan(); scrollTo(0,
 V.ulasan = async () => {
   const el = $('#v-ulasan'); el.innerHTML = '<p class="mute">Memuat…</p>';
   const rows = [];
-  for (let i = 0; ; i += 1000) { const part = await q(sb.rpc('aes_admin_ulasan').range(i, i + 999)); rows.push(...part); if (part.length < 1000) break; }
+  for (let i = 0; ; i += 1000) { const part = await q('/api/admin/ulasan?semua=1&limit=1000&offset=' + i); rows.push(...part); if (part.length < 1000) break; }
+  rows.forEach((r) => { r.lapor = r.laporan; r.tinjau = r.laporan >= 3; });
   const nU = V.ulasan.n || 30, f = V.ulasan.f || 'semua', tampilRows = rows.filter((r) => f === 'belum' ? !r.balasan : f === 'tinjau' ? r.tinjau : f === 'sudah' ? !!r.balasan : true);
   const avg = rows.filter((r) => r.tampil).reduce((a, r, _, x) => a + r.rating / x.length, 0);
   el.innerHTML = `<div class="box"><b>${rows.length} ulasan · rata-rata ${avg.toFixed(1)} ★</b><p class="mute" style="margin:4px 0 0">Ulasan yang dilaporkan 3 orang otomatis disembunyikan dan ditandai "Perlu ditinjau". Tampilkan lagi kalau ternyata pantas.</p><div class="row" style="margin-top:8px">${[['semua', 'Semua'], ['belum', 'Belum dibalas'], ['sudah', 'Sudah dibalas'], ['tinjau', 'Perlu ditinjau']].map(([k, l]) => `<button class="${k === f ? '' : 'gh'}" data-uf="${k}">${l} (${rows.filter((r) => k === 'belum' ? !r.balasan : k === 'tinjau' ? r.tinjau : k === 'sudah' ? !!r.balasan : true).length})</button>`).join('')}</div></div>
@@ -328,26 +331,26 @@ V.ulasan = async () => {
     const b = e.target.closest('[data-bls]'), sv = e.target.closest('[data-blssv]');
     if (b) { const id = +b.dataset.bls, r = byId[id]; b.closest('.bls').innerHTML = `<textarea data-blstx="${id}" maxlength="500" rows="3" style="width:100%" placeholder="Tulis balasan sebagai @ahmddzul…">${esc(r.balasan || '')}</textarea><div class="row"><button data-blssv="${id}">Simpan balasan</button>${r.balasan ? `<button class="rd" data-blssv="${id}" data-hapus="1">Hapus balasan</button>` : ''}<button class="gh" data-blsbatal="1">Batal</button></div><p class="mute" style="margin:2px 0 0">Tampil di bawah ulasan dengan label "Balasan pembuat · @ahmddzul".</p>`; el.querySelector(`[data-blstx="${id}"]`).focus(); return; }
     const bt = e.target.closest('[data-blsbatal]'); if (bt) { const box = bt.closest('.bls'); box.innerHTML = blsHtml(byId[+box.querySelector('[data-blstx]').dataset.blstx]); return; }
-    if (sv) { const id = +sv.dataset.blssv, isi = sv.dataset.hapus ? '' : (el.querySelector(`[data-blstx="${id}"]`).value || ''); sv.disabled = true; await q(sb.rpc('aes_admin_balas', { p_id: id, p_isi: isi })); const r = byId[id]; r.balasan = isi.trim().slice(0, 500) || null; r.balas_at = r.balasan ? new Date().toISOString() : null; sv.closest('.bls').innerHTML = blsHtml(r); toast(r.balasan ? 'Balasan tersimpan.' : 'Balasan dihapus.'); return; }
-    if (t) { await q(sb.from('aes_ulasan').update({ tampil: t.dataset.v === 'true', tinjau: false }).eq('id', +t.dataset.tp)); muatUlang(); }
-    if (d && confirm('Hapus ulasan ini? Pemainnya bisa menulis ulang.')) { await q(sb.from('aes_ulasan').delete().eq('id', +d.dataset.del)); muatUlang(); } };
+    if (sv) { const id = +sv.dataset.blssv, isi = sv.dataset.hapus ? '' : (el.querySelector(`[data-blstx="${id}"]`).value || ''); sv.disabled = true; await q('/api/admin/ulasan/' + id, { method: 'PATCH', body: JSON.stringify({ balasan: isi }) }); const r = byId[id]; r.balasan = isi.trim().slice(0, 500) || null; r.balas_at = r.balasan ? new Date().toISOString() : null; sv.closest('.bls').innerHTML = blsHtml(r); toast(r.balasan ? 'Balasan tersimpan.' : 'Balasan dihapus.'); return; }
+    if (t) { await q('/api/admin/ulasan/' + t.dataset.tp, { method: 'PATCH', body: JSON.stringify({ tampil: t.dataset.v === 'true' }) }); muatUlang(); }
+    if (d && confirm('Hapus ulasan ini? Pemainnya bisa menulis ulang.')) { await q('/api/admin/ulasan/' + d.dataset.del, { method: 'DELETE' }); muatUlang(); } };
 };
 
 // ---------- bug ----------
 V.bug = async () => {
   const el = $('#v-bug'); el.innerHTML = '<p class="mute">Memuat…</p>';
-  const rows = await q(sb.from('aes_bug').select('*').order('selesai').order('created_at', { ascending: false }).limit(300));
+  const rows = (await q('/api/admin/bug')).map((r) => { if (!r.created_at) r.created_at = r.dibuat_at; return r; });
   el.innerHTML = `<div class="tw"><table><tr><th>Status</th><th>Laporan</th><th>Posisi</th><th>Kode</th><th>Perangkat</th><th>Waktu</th><th></th></tr>${rows.map((r) => `<tr><td><span class="pill ${r.selesai ? 'ok' : 'wait'}">${r.selesai ? 'Selesai' : 'Baru'}</span></td><td style="max-width:420px;white-space:pre-wrap">${esc(r.pesan)}</td><td>${esc(r.posisi)}</td><td class="code">${esc(r.kode)}</td><td class="mute">${esc(r.perangkat)}</td><td>${tgl(r.created_at)}</td><td><button class="gh" data-sel="${r.id}" data-v="${!r.selesai}">${r.selesai ? 'Buka lagi' : 'Tandai selesai'}</button> <button class="rd" data-del="${r.id}">Hapus</button></td></tr>`).join('') || '<tr><td colspan="7" class="mute">Belum ada laporan.</td></tr>'}</table></div>`;
-  el.onclick = async (e) => { const s = e.target.closest('[data-sel]'), d = e.target.closest('[data-del]'); if (s) { await q(sb.from('aes_bug').update({ selesai: s.dataset.v === 'true' }).eq('id', +s.dataset.sel)); V.bug(); } if (d && confirm('Hapus laporan ini?')) { await q(sb.from('aes_bug').delete().eq('id', +d.dataset.del)); V.bug(); } };
+  el.onclick = async (e) => { const s = e.target.closest('[data-sel]'), d = e.target.closest('[data-del]'); if (s) { await q('/api/admin/bug/' + s.dataset.sel, { method: 'PATCH', body: JSON.stringify({ selesai: s.dataset.v === 'true' }) }); V.bug(); } if (d && confirm('Hapus laporan ini?')) { await q('/api/admin/bug/' + d.dataset.del, { method: 'DELETE' }); V.bug(); } };
 };
 
 // ---------- pengumuman & patungan kopi ----------
 V.info = async () => {
-  const el = $('#v-info'); const r = (await q(sb.from('aes_info').select('*').eq('id', 1)))[0] || {};
+  const el = $('#v-info'); const r = (await q('/api/admin/info')) || {};
   el.innerHTML = `<div class="box"><h3>Pengumuman di beranda</h3><p class="mute" style="margin:0 0 6px">Tampil di baris atas beranda kalau tidak ada hitung mundur bab baru.</p><textarea id="iTeks" rows="3" maxlength="300" style="width:100%">${esc(r.pengumuman)}</textarea><div class="row"><label><input type="checkbox" id="iAktif" ${r.pengumuman_aktif ? 'checked' : ''}> Tampilkan</label></div></div>
   <div class="box"><h3>Patungan mesin kopi</h3><p class="mute" style="margin:0 0 6px">Target jumlah pentraktir per minggu. Kalau tercapai, semua pemain dapat hadiah.</p><div class="row"><label>Target <input type="number" id="iTarget" min="1" value="${r.kopi_target || 20}" style="width:90px"> pentraktir/minggu</label></div><div class="row"><label style="flex:1">Hadiah <input id="iHadiah" maxlength="120" value="${esc(r.kopi_hadiah)}" style="width:100%"></label></div></div>
   <button id="iSimpan">Simpan</button>`;
-  $('#iSimpan').onclick = async () => { await q(sb.from('aes_info').update({ pengumuman: $('#iTeks').value.trim() || null, pengumuman_aktif: $('#iAktif').checked, kopi_target: +$('#iTarget').value || 20, kopi_hadiah: $('#iHadiah').value.trim() || null, updated_at: new Date().toISOString() }).eq('id', 1)); toast('Tersimpan'); };
+  $('#iSimpan').onclick = async () => { await q('/api/admin/info', { method: 'PATCH', body: JSON.stringify({ pengumuman: $('#iTeks').value.trim() || null, pengumuman_aktif: $('#iAktif').checked, kopi_target: +$('#iTarget').value || 20, kopi_hadiah: $('#iHadiah').value.trim() || null }) }); toast('Tersimpan'); };
 };
 
 if (window.top !== window.self) document.querySelector('.top a[href="./"]').classList.add('hide');

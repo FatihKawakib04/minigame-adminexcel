@@ -403,5 +403,7 @@ describe('admin', () => {
     const balas = await request(app).patch(`/api/admin/ulasan/${ul.body.id}`).set(bearer(a.accessToken)).send({ balasan: 'Bagus' });
     expect(balas.body.balasan).toBe('Bagus');
     expect(balas.body.balasAt).toBeTruthy();
+    const del = await request(app).delete(`/api/admin/ulasan/${ul.body.id}`).set(bearer(a.accessToken));
+    expect(del.status).toBe(204);
   });
 });
