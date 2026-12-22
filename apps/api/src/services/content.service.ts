@@ -8,10 +8,10 @@ export async function daftarRilis() {
   return rows.map((r) => ({
     bab: r.bab,
     judul: r.judul,
-    rilis_at: r.rilisAt.toISOString(),
+    rilis_at: r.rilisAt?.toISOString() ?? null,
     awal_jam: r.awalJam,
     // gerbang: buka kalau sekarang >= jam rilis (WIB = UTC+7) ATAU admin kirim kode akses
-    buka_mulai: new Date(r.rilisAt.getTime() + r.awalJam * 3600 * 1000).toISOString(),
+    buka_mulai: r.rilisAt ? new Date(r.rilisAt.getTime() + r.awalJam * 3600 * 1000).toISOString() : null,
     terkunci: r.terkunci,
   }));
 }
@@ -19,12 +19,10 @@ export async function daftarRilis() {
 export async function ambilBab(bab: number, kode?: string | null, adminKode?: string | null) {
   const row = await prisma.rilis.findUnique({ where: { bab } });
   if (!row) throw notFound('Bab tidak ditemukan');
-  const bukaPada = new Date(row.rilisAt.getTime() + row.awalJam * 3600 * 1000);
-  const boleh =
-    !row.terkunci &&
-    (new Date() >= bukaPada || (kode && (await kodeAksesValid(kode))));
+  const bukaPada = row.rilisAt ? new Date(row.rilisAt.getTime() + row.awalJam * 3600 * 1000) : null;
+  const boleh = !row.terkunci && ((!!bukaPada && new Date() >= bukaPada) || (kode && (await kodeAksesValid(kode))));
   if (!boleh) {
-    return { terkunci: true, buka_pada: bukaPada.toISOString(), pesan: 'Bab belum rilis. Nunggu ya!' };
+    return { terkunci: true, buka_pada: bukaPada?.toISOString() ?? null, pesan: row.rilisAt ? 'Bab belum rilis. Nunggu ya!' : 'Bab belum dijadwalkan. Tinggal tunggu!' };
   }
   return { terkunci: false, bab: row.bab, judul: row.judul, versi: row.versi, konten: row.konten };
 }

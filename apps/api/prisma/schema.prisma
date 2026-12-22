@@ -130,6 +130,7 @@ model Ulasan {
   pentraktir Boolean   @default(false)
   tampil     Boolean   @default(false) // moderasi admin
   balasan    String?   @db.Text
+  balasAt   DateTime?
   laporan    Int       @default(0)
   dibuatAt   DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
@@ -171,7 +172,7 @@ model Referral {
 model Rilis {
   bab       Int       @id
   judul     String
-  rilisAt   DateTime
+  rilisAt   DateTime?
   awalJam   Int       @default(6)
   konten    Json? // paket bab (aes_ambil_bab) — diunggah admin (aes_admin_unggah_bab)
   versi     Int       @default(1)

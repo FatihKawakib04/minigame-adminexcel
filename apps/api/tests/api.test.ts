@@ -370,4 +370,38 @@ describe('admin', () => {
     const paged = await request(app).get(`/api/admin/stat?from=${today}&limit=1&offset=1`).set(bearer(a.accessToken));
     expect(paged.body).toHaveLength(1);
   });
+
+  it('admin unggah isi bab, batal jadwal, hapus kode, pemain & ulasan', async () => {
+    const a = await login('kk-admin-aaaaaaaaaaaaaaaaaaaa');
+    const up = await request(app).post('/api/admin/bab').set(bearer(a.accessToken)).send({ bab: 99, data: { t: 'Bab 99 uji', lv: [{ t: 'lv1' }] } });
+    expect(up.status).toBe(200);
+    expect(up.body).toMatchObject({ ok: true, lv: 1 });
+    const got = await request(app).get('/api/admin/bab/99').set(bearer(a.accessToken));
+    expect(got.body.konten.lv).toHaveLength(1);
+    const canc = await request(app).put('/api/admin/rilis/99').set(bearer(a.accessToken)).send({ rilis_at: null });
+    expect(canc.status).toBe(200);
+    expect(canc.body.rilisAt).toBeNull();
+    const ambil = await request(app).get('/api/bab/99');
+    expect(ambil.body.terkunci).toBe(true);
+    expect(ambil.body.buka_pada).toBeNull();
+
+    const k = await request(app).post('/api/admin/kode').set(bearer(a.accessToken)).send({ jumlah: 1, awalan: 'HAPUS' });
+    expect((await request(app).delete(`/api/admin/kode/${k.body[0].id}`).set(bearer(a.accessToken))).status).toBe(204);
+
+    const pemain = await request(app).get('/api/admin/pemain').set(bearer(a.accessToken));
+    expect(pemain.body.length).toBeGreaterThanOrEqual(1);
+    expect(pemain.body[0]).toMatchObject({ user_id: expect.any(String), kode: expect.any(String), bab_max: expect.any(Number), lv_max: expect.any(Number), created_at: expect.any(String), updated_at: expect.any(String) });
+    const cek = await request(app).get(`/api/admin/pemain/cek/${pemain.body[0].kode}`).set(bearer(a.accessToken));
+    expect(cek.status).toBe(200);
+    expect(typeof cek.body.pentraktir).toBe('boolean');
+    expect(typeof cek.body.ref).toBe('number');
+
+    const ul = await request(app).post('/api/ulasan').send({ kode: 'UJI12345', nama: 'Uji', rating: 5, isi: 'isi ulasan moderasi' });
+    expect(ul.status).toBe(200);
+    const tinjau = await request(app).patch(`/api/admin/ulasan/${ul.body.id}`).set(bearer(a.accessToken)).send({ tinjau: true });
+    expect(tinjau.body.laporan).toBe(0);
+    const balas = await request(app).patch(`/api/admin/ulasan/${ul.body.id}`).set(bearer(a.accessToken)).send({ balasan: 'Bagus' });
+    expect(balas.body.balasan).toBe('Bagus');
+    expect(balas.body.balasAt).toBeTruthy();
+  });
 });
