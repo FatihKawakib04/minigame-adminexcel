@@ -149,23 +149,81 @@ export async function hadiahBuat(kode: string) {
 // == Admin helpers ==
 
 export async function adminRingkas() {
-  const [pemain, klaimHari, bugBaru, ulasanMenunggu, traktirTotal, statRows, kodeAktif] = await Promise.all([
+  const now = new Date();
+  const mulaiHari = new Date(now);
+  mulaiHari.setHours(0, 0, 0, 0);
+  const dari = (hari: number) => new Date(now.getTime() - hari * 864e5);
+  const [
+    pemain,
+    baru7,
+    baruHari,
+    aktifHari,
+    aktifKemarin,
+    aktif7,
+    bukaHari,
+    buka7,
+    menang7,
+    traktir,
+    traktir7,
+    traktirRp,
+    redeemPakai,
+    refSah,
+    klaimBaru,
+    bugBaru,
+    kodeAktif,
+    ulasanMenunggu,
+    statRows,
+    dbMb,
+  ] = await Promise.all([
     prisma.user.count(),
-    prisma.klaim.count({ where: { dibuatAt: { gte: new Date(Date.now() - 86400000) } } }),
-    prisma.bug.count({ where: { dibuatAt: { gte: new Date(Date.now() - 7 * 86400000) } } }),
-    prisma.ulasan.count({ where: { tampil: false } }),
+    prisma.user.count({ where: { createdAt: { gte: dari(7) } } }),
+    prisma.user.count({ where: { createdAt: { gte: mulaiHari } } }),
+    prisma.profile.count({ where: { updatedAt: { gte: mulaiHari } } }),
+    prisma.profile.count({ where: { updatedAt: { gte: dari(1), lt: mulaiHari } } }),
+    prisma.profile.count({ where: { updatedAt: { gte: dari(7) } } }),
+    prisma.stat.aggregate({ _sum: { n: true }, where: { ev: 'buka', tgl: { gte: mulaiHari } } }),
+    prisma.stat.aggregate({ _sum: { n: true }, where: { ev: 'buka', tgl: { gte: dari(7) } } }),
+    prisma.stat.aggregate({ _sum: { n: true }, where: { ev: 'menang', tgl: { gte: dari(7) } } }),
+    prisma.traktir.count(),
+    prisma.traktir.count({ where: { dibuatAt: { gte: dari(7) } } }),
     prisma.traktir.aggregate({ _sum: { jumlah: true } }),
-    prisma.stat.findMany({ orderBy: { n: 'desc' }, take: 20 }),
+    prisma.redeemCode.aggregate({ _sum: { dipakai: true } }),
+    prisma.referral.count({ where: { sah: true } }),
+    prisma.klaim.count({ where: { dibuatAt: { gte: dari(1) } } }),
+    prisma.bug.count({ where: { dibuatAt: { gte: dari(7) }, selesai: false } }),
     prisma.redeemCode.count({ where: { aktif: true } }),
+    prisma.ulasan.count({ where: { tampil: false } }),
+    prisma.stat.findMany({ orderBy: { n: 'desc' }, take: 20 }),
+    prisma.$queryRaw<{ mb: number }[]>`SELECT pg_database_size(current_database()) / 1048576 AS mb`,
   ]);
   return {
+    // bentuk ringkasan panel admin (kompatibel dengan referensi)
     pemain,
-    klaim_hari_ini: klaimHari,
+    baru_total: pemain,
+    baru_7h: baru7,
+    baru_hari_ini: baruHari,
+    aktif_hari_ini: aktifHari,
+    aktif_mulai: true,
+    aktif_kemarin: aktifKemarin,
+    akun: pemain,
+    akun_7h: baru7,
+    akun_aktif_7h: aktif7,
+    buka_hari_ini: bukaHari._sum.n ?? 0,
+    buka_7h: buka7._sum.n ?? 0,
+    menang_7h: menang7._sum.n ?? 0,
+    traktir,
+    traktir_7h: traktir7,
+    traktir_rp: traktirRp._sum.jumlah ?? 0,
+    redeem_pakai: redeemPakai._sum.dipakai ?? 0,
+    ref: refSah,
+    klaim_baru: klaimBaru,
+    klaim_hari_ini: klaimBaru,
+    bug_baru: bugBaru,
     bug_7hari: bugBaru,
     ulasan_menunggu: ulasanMenunggu,
-    traktir_total: traktirTotal._sum.jumlah ?? 0,
     kode_aktif: kodeAktif,
     level_populer: statRows.map((s) => ({ ev: s.ev, bab: s.bab, lv: s.lv, n: s.n })),
+    db_mb: Math.round(Number(dbMb[0]?.mb ?? 0)),
   };
 }
 

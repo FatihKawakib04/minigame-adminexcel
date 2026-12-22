@@ -291,7 +291,8 @@ describe('admin', () => {
       .set(bearer(a.accessToken))
       .send({ hadiah: { coins: 50 }, maxUses: 3 });
     expect(created.status).toBe(200);
-    expect(created.body.kode).toMatch(/^[A-Z0-9]{8}$/);
+    expect(created.body).toHaveLength(1);
+    expect(created.body[0].kode).toMatch(/^TRAKTIR-[A-Z0-9]{8}$/);
     const ulasan = await request(app).post('/api/ulasan').send({ kode: 'BBB333', nama: 'X', rating: 2, isi: 'kaku' });
     const patched = await request(app).patch(`/api/admin/ulasan/${ulasan.body.id}`).set(bearer(a.accessToken)).send({ tampil: true });
     expect(patched.status).toBe(200);
@@ -315,11 +316,58 @@ describe('admin', () => {
     expect(ambil.body.terkunci).toBe(true);
   });
 
-  it('admin list bug/pemain/ref/stat', async () => {
+  it('admin list bug/pemain/ref/stat/info', async () => {
     const a = await login('kk-admin-aaaaaaaaaaaaaaaaaaaa');
     await request(app).post('/api/bug').send({ pesan: 'error bukti' });
-    expect((await request(app).get('/api/admin/bug').set(bearer(a.accessToken))).body).toHaveLength(1);
+    const bug = await request(app).get('/api/admin/bug').set(bearer(a.accessToken));
+    expect(bug.body).toHaveLength(1);
+    const fixed = await request(app).patch(`/api/admin/bug/${bug.body[0].id}`).set(bearer(a.accessToken)).send({ selesai: true });
+    expect(fixed.status).toBe(200);
+    expect(fixed.body.selesai).toBe(true);
     expect((await request(app).get('/api/admin/pemain').set(bearer(a.accessToken))).body.length).toBeGreaterThanOrEqual(1);
     expect((await request(app).get('/api/admin/stat').set(bearer(a.accessToken))).body).toBeInstanceOf(Array);
+    const info = await request(app).get('/api/admin/info').set(bearer(a.accessToken));
+    expect(info.status).toBe(200);
+    expect(typeof info.body.kopi_target).toBe('number');
+    const ref = await request(app).get('/api/admin/ref').set(bearer(a.accessToken));
+    expect(ref.status).toBe(200);
+    expect(Array.isArray(ref.body.top)).toBe(true);
+    expect(ref.body.harian).toHaveLength(14);
+    expect(Array.isArray(ref.body.terbaru)).toBe(true);
+  });
+
+  it('admin buat banyak kode dengan awalan & catatan', async () => {
+    const a = await login('kk-admin-aaaaaaaaaaaaaaaaaaaa');
+    const r = await request(app)
+      .post('/api/admin/kode')
+      .set(bearer(a.accessToken))
+      .send({ jumlah: 3, awalan: 'UJI', catatan: 'tes', maxUses: 2 });
+    expect(r.status).toBe(200);
+    expect(r.body).toHaveLength(3);
+    expect(r.body.every((k: { kode: string; catatan: string | null; maxUses: number }) => k.kode.startsWith('UJI-') && k.catatan === 'tes' && k.maxUses === 2)).toBe(true);
+  });
+
+  it('admin toggle tampil traktiran & hapus', async () => {
+    const a = await login('kk-admin-aaaaaaaaaaaaaaaaaaaa');
+    const created = await request(app).post('/api/kopi').send({ nama: 'Panel' });
+    const list = await request(app).get('/api/admin/traktir').set(bearer(a.accessToken));
+    const row = list.body.find((t: { nama: string | null }) => t.nama === 'Panel');
+    expect(row).toBeTruthy();
+    const patched = await request(app).patch(`/api/admin/traktir/${row.id}`).set(bearer(a.accessToken)).send({ tampil: false });
+    expect(patched.status).toBe(200);
+    expect(patched.body.tampil).toBe(false);
+    const del = await request(app).delete(`/api/admin/traktir/${row.id}`).set(bearer(a.accessToken));
+    expect(del.status).toBe(204);
+  });
+
+  it('admin stat bisa difilter dari tanggal & paginasi', async () => {
+    const a = await login('kk-admin-aaaaaaaaaaaaaaaaaaaa');
+    await request(app).post('/api/stat').send({ p: [{ ev: 'tes_bab', bab: 1, lv: 1, n: 3 }, { ev: 'tes_bab2', bab: 1, lv: 2, n: 4 }] });
+    const today = new Date().toISOString().slice(0, 10);
+    const r = await request(app).get(`/api/admin/stat?from=${today}&limit=100`).set(bearer(a.accessToken));
+    expect(r.status).toBe(200);
+    expect(r.body.some((s: { ev: string }) => s.ev === 'tes_bab')).toBe(true);
+    const paged = await request(app).get(`/api/admin/stat?from=${today}&limit=1&offset=1`).set(bearer(a.accessToken));
+    expect(paged.body).toHaveLength(1);
   });
 });

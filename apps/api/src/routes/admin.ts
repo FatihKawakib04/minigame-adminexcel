@@ -4,7 +4,7 @@ import { validate, wrap } from '../middleware/http.js';
 import { requireAdmin, type AuthedRequest } from '../middleware/auth.js';
 import { prisma } from '../lib/prisma.js';
 import { logAudit } from '../lib/audit.js';
-import { adminRingkas, kunciBab, updateInfo } from '../services/content.service.js';
+import { adminRingkas, getInfo, kunciBab, updateInfo } from '../services/content.service.js';
 import { randomKode } from '../lib/tokens.js';
 import { refHitung } from '../services/sosial.service.js';
 
@@ -24,10 +24,13 @@ adminRouter.get(
   '/ulasan',
   admin(async (req, res) => {
     const semua = req.query.semua === '1';
+    const limit = Math.min(1000, Math.max(1, +(req.query.limit ?? 200)));
+    const offset = Math.max(0, +(req.query.offset ?? 0));
     const rows = await prisma.ulasan.findMany({
       where: semua ? {} : { tampil: false },
       orderBy: { updatedAt: 'desc' },
-      take: 200,
+      skip: offset,
+      take: limit,
     });
     res.json(rows);
   }),
@@ -56,14 +59,37 @@ adminRouter.get(
 
 adminRouter.post(
   '/kode',
-  validate(z.object({ hadiah: z.record(z.any()), maxUses: z.number().int().min(1).max(100000).default(100), expiresAt: z.string().datetime().optional() })),
+  validate(
+    z.object({
+      hadiah: z.record(z.any()).optional(),
+      maxUses: z.number().int().min(1).max(100000).optional(),
+      jumlah: z.number().int().min(1).max(200).optional(),
+      awalan: z.string().min(1).max(12).optional(),
+      catatan: z.string().max(120).nullable().optional(),
+      expiresAt: z.string().datetime().optional(),
+    }),
+  ),
   admin(async (req, res) => {
-    const b = req.body as { hadiah: object; maxUses: number; expiresAt?: string };
-    const row = await prisma.redeemCode.create({
-      data: { kode: randomKode(), hadiah: b.hadiah, maxUses: b.maxUses, expiresAt: b.expiresAt ? new Date(b.expiresAt) : null },
+    const b = req.body as { hadiah?: object; maxUses?: number; jumlah?: number; awalan?: string; catatan?: string | null; expiresAt?: string };
+    const jumlah = b.jumlah ?? 1;
+    const awalan = (b.awalan ?? 'TRAKTIR').toUpperCase();
+    const row = await prisma.redeemCode.createMany({
+      data: Array.from({ length: jumlah }, () => ({
+        kode: `${awalan}-${randomKode(8)}`,
+        hadiah: b.hadiah ?? { paket: true },
+        maxUses: b.maxUses ?? 1,
+        catatan: b.catatan ?? null,
+        expiresAt: b.expiresAt ? new Date(b.expiresAt) : null,
+      })),
+      skipDuplicates: true,
     });
-    await logAudit((req as AuthedRequest).auth!.sub, 'admin.kode.buat', { kode: row.kode }, req.ip);
-    res.json(row);
+    const rows = await prisma.redeemCode.findMany({
+      where: { kode: { startsWith: awalan } },
+      orderBy: { createdAt: 'desc' },
+      take: jumlah,
+    });
+    await logAudit((req as AuthedRequest).auth!.sub, 'admin.kode.buat', { jumlah: rows.length, awalan }, req.ip);
+    res.json(rows);
   }),
 );
 
@@ -122,6 +148,23 @@ adminRouter.get(
   admin(async (_req, res) => res.json(await prisma.bug.findMany({ orderBy: { dibuatAt: 'desc' }, take: 200 }))),
 );
 
+adminRouter.patch(
+  '/bug/:id',
+  admin(async (req, res) => {
+    const row = await prisma.bug.update({ where: { id: Number(req.params.id) }, data: { selesai: (req.body as { selesai?: boolean }).selesai } });
+    await logAudit((req as AuthedRequest).auth!.sub, 'admin.bug.selesai', { id: row.id, selesai: row.selesai }, req.ip);
+    res.json(row);
+  }),
+);
+
+adminRouter.delete(
+  '/bug/:id',
+  admin(async (req, res) => {
+    await prisma.bug.delete({ where: { id: Number(req.params.id) } });
+    res.status(204).end();
+  }),
+);
+
 adminRouter.get(
   '/klaim',
   admin(async (_req, res) => res.json(await prisma.klaim.findMany({ orderBy: { dibuatAt: 'desc' }, take: 200 }))),
@@ -129,7 +172,33 @@ adminRouter.get(
 
 adminRouter.get(
   '/traktir',
-  admin(async (_req, res) => res.json(await prisma.traktir.findMany({ orderBy: { dibuatAt: 'desc' }, take: 200 }))),
+  admin(async (_req, res) =>
+    res.json(
+      await prisma.traktir.findMany({
+        orderBy: { dibuatAt: 'desc' },
+        take: 200,
+        include: { user: { select: { kode: true, nama: true } } },
+      }),
+    ),
+  ),
+);
+
+adminRouter.patch(
+  '/traktir/:id',
+  admin(async (req, res) => {
+    const row = await prisma.traktir.update({ where: { id: req.params.id }, data: { tampil: (req.body as { tampil?: boolean }).tampil } });
+    await logAudit((req as AuthedRequest).auth!.sub, 'admin.traktir.tampil', { id: row.id, tampil: row.tampil }, req.ip);
+    res.json(row);
+  }),
+);
+
+adminRouter.delete(
+  '/traktir/:id',
+  admin(async (req, res) => {
+    await prisma.traktir.delete({ where: { id: req.params.id } });
+    await logAudit((req as AuthedRequest).auth!.sub, 'admin.traktir.hapus', { id: req.params.id }, req.ip);
+    res.status(204).end();
+  }),
 );
 
 adminRouter.get(
@@ -151,7 +220,19 @@ adminRouter.get(
 
 adminRouter.get(
   '/stat',
-  admin(async (_req, res) => res.json(await prisma.stat.findMany({ orderBy: { n: 'desc' }, take: 500 }))),
+  admin(async (req, res) => {
+    const from = req.query.from ? new Date(String(req.query.from) + 'T00:00:00') : undefined;
+    const limit = Math.min(5000, Math.max(1, +(req.query.limit ?? 500)));
+    const offset = Math.max(0, +(req.query.offset ?? 0));
+    res.json(
+      await prisma.stat.findMany({
+        where: from ? { tgl: { gte: from } } : {},
+        orderBy: { id: 'asc' },
+        skip: offset,
+        take: limit,
+      }),
+    );
+  }),
 );
 
 // == Ajak teman / referral (aes_admin_ref) ==
@@ -159,14 +240,61 @@ adminRouter.get(
 adminRouter.get(
   '/ref',
   admin(async (_req, res) => {
-    const rows = await prisma.referral.findMany({ orderBy: { dibuatAt: 'desc' }, take: 200, include: { pemakai: { select: { email: true, nama: true } } } });
-    res.json(rows);
+    const mulaiHari = new Date();
+    mulaiHari.setHours(0, 0, 0, 0);
+    const dari = (hari: number) => new Date(Date.now() - hari * 864e5);
+    const baris = await prisma.referral.findMany({
+      where: { sah: true },
+      orderBy: { dibuatAt: 'desc' },
+      take: 2000,
+      select: {
+        pemilikId: true,
+        pemilik: { select: { nama: true, kode: true } },
+        pemakai: { select: { nama: true, kode: true, profil: { select: { babMax: true, lvMax: true } } } },
+        dibuatAt: true,
+      },
+    });
+    const pengajak = new Map<string, { nama: string | null; kode: string; jumlah: number; terakhir: string }>();
+    baris.forEach((r) => {
+      const e = pengajak.get(r.pemilikId) ?? { nama: r.pemilik.nama, kode: r.pemilik.kode, jumlah: 0, terakhir: '' };
+      e.jumlah += 1;
+      e.terakhir = r.dibuatAt.toISOString();
+      pengajak.set(r.pemilikId, e);
+    });
+    const harian = Array.from({ length: 14 }, (_, i) => {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - (13 - i));
+      return { tgl: d.toISOString().slice(0, 10), sah: 0 };
+    });
+    baris.filter((r) => r.dibuatAt >= dari(14)).forEach((r) => {
+      const d = harian.find((x) => x.tgl === r.dibuatAt.toISOString().slice(0, 10));
+      if (d) d.sah += 1;
+    });
+    res.json({
+      total: baris.length,
+      tujuh: baris.filter((r) => r.dibuatAt >= dari(7)).length,
+      hari_ini: baris.filter((r) => r.dibuatAt >= mulaiHari).length,
+      perekrut: pengajak.size,
+      sah30: baris.filter((r) => r.dibuatAt >= dari(30)).length,
+      harian,
+      top: [...pengajak.values()].sort((a, b) => b.jumlah - a.jumlah).slice(0, 10),
+      terbaru: baris.slice(0, 20).map((r) => ({
+        waktu: r.dibuatAt.toISOString(),
+        teman: r.pemakai.nama,
+        perekrut: r.pemilik.nama ?? r.pemilik.kode,
+        bab_max: r.pemakai.profil?.babMax ?? 0,
+        lv_max: r.pemakai.profil?.lvMax ?? 0,
+      })),
+    });
   }),
 );
 
 adminRouter.get('/ref/:kode', admin(async (req, res) => res.json(await refHitung(req.params.kode))));
 
 // == Pengumuman & kopi (aes_info) ==
+
+adminRouter.get('/info', admin(async (_req, res) => res.json(await getInfo())));
 
 adminRouter.patch(
   '/info',

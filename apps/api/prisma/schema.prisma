@@ -27,6 +27,7 @@ model User {
   redeemUses   RedeemUse[]
   ulasan       Ulasan[]
   klaim        Klaim[]
+  traktir      Traktir[]   @relation("TraktirUser")
   papan        PapanEntry[]
   refDipakai   Referral[]  @relation("Pemakai")
   refDibuat    Referral[]  @relation("Pemilik")
@@ -66,6 +67,7 @@ model RedeemCode {
   dipakai    Int       @default(0)
   aktif      Boolean   @default(true)
   expiresAt  DateTime?
+  catatan    String?
   createdAt  DateTime  @default(now())
   uses       RedeemUse[]
 }
@@ -104,6 +106,7 @@ model Klaim {
 model Bug {
   id        Int      @id @default(autoincrement())
   pesan     String   @db.Text
+  selesai   Boolean  @default(false)
   kode      String?
   posisi    String?
   perangkat String?
@@ -142,9 +145,10 @@ model Stat {
   bab       Int      @default(0)
   lv        Int      @default(0)
   n         Int      @default(0)
+  tgl       DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([ev, bab, lv])
+  @@unique([ev, bab, lv, tgl])
 }
 
 // == Referral (aes_ref, aes_ref_sah, aes_ref_hitung) ==
@@ -210,10 +214,12 @@ model PapanEntry {
 model Traktir {
   id        String   @id @default(uuid())
   userId    String?
+  user      User?    @relation("TraktirUser", fields: [userId], references: [id], onDelete: SetNull)
   nama      String?
   pesan     String?
   jumlah    Int      @default(1)
   ip        String?
+  tampil    Boolean  @default(true)
   dibuatAt  DateTime @default(now())
 
   @@index([dibuatAt(sort: Desc)])

@@ -24,11 +24,14 @@ export async function simpanProfil(
 // aes_catat: batch upsert statistik event
 export async function catatStat(entries: { ev: string; bab: number; lv: number; n: number }[]) {
   if (!entries.length) return { ok: true };
+  // Satu baris per hari per event, supaya admin bisa melihat tren harian
+  const tgl = new Date();
+  tgl.setHours(0, 0, 0, 0);
   await prisma.$transaction(
     entries.slice(0, 60).map((e) =>
       prisma.stat.upsert({
-        where: { ev_bab_lv: { ev: e.ev.slice(0, 64), bab: e.bab | 0, lv: e.lv | 0 } },
-        create: { ev: e.ev.slice(0, 64), bab: e.bab | 0, lv: e.lv | 0, n: Math.min(e.n | 0, 1000) },
+        where: { ev_bab_lv_tgl: { ev: e.ev.slice(0, 64), bab: e.bab | 0, lv: e.lv | 0, tgl } },
+        create: { ev: e.ev.slice(0, 64), bab: e.bab | 0, lv: e.lv | 0, n: Math.min(e.n | 0, 1000), tgl },
         update: { n: { increment: Math.max(0, Math.min(e.n | 0, 1000)) } },
       }),
     ),
