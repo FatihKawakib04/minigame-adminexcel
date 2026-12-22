@@ -42,3 +42,6 @@ export function createApp() {
   app.use(errorHandler);
   return app;
 }
+
+// Instance default untuk Vercel Node backend (export default app) dan `npm start`.
+export default createApp();

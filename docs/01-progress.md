@@ -22,6 +22,7 @@ Legenda: ⬜ belum · 🔄 jalan · ✅ selesai
 - **2026-12-22** M0+M1 selesai: audit lengkap (lihat `docs/00-audit.md`), semua halaman & 42 file aset referensi diunduh ke `.audit-reference/`, skema DB diverifikasi via probing REST Supabase publik.
 - **2026-12-22** M2–M8 selesai & di-commit: scaffold monorepo, schema/seed Prisma, API modular (31 test integrasi lolos), game 1:1 + shim `AES` + panel admin, Docker/CI, dokumen arsitektur/ERD/OpenAPI/auth-flow/deploy/runbook.
 - **2026-12-22** M9 verifikasi lokal: `npx vitest run` → 31/31 passed; `bash scripts/e2e.sh` → 16/16 smoke OK (API healthz/info/rilis/bab/klaim-cek/traktir, web `/`, `/admin`, `/ketentuan.html`, `/privasi.html`, `/game/online.js`, aset, content-type, tanpa referensi Supabase/domain lama). Build API (tsc) dan web (Next production) hijau; shim 16.4 kb.
+- **2026-12-22** Prep Vercel/Neon: CI sekarang menjalankan `prisma generate` sebelum lint/typecheck API; API serverless-ready (`src/index.ts` default export Express app, tidak `listen` saat `VERCEL=1`, `postinstall` prisma generate); `apps/web/vercel.json` rewrite `/api` + `/healthz` ke `api.tih.biz.id` dan header security; docs deployment §2b + `.env.example` (DIRECT_URL, prod values). Deploy produksi belum dijalankan: CLI Vercel/auth belum tersedia di sesi (butuh `vercel login`/token atau MCP setelah restart); origin Google `https://tih.biz.id` belum ditambahkan.
 
 ## Catatan verifikasi & batas
 

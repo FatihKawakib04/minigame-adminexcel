@@ -13,6 +13,9 @@ const RULES: Record<string, string> = {
 const API_URL = process.env.API_URL || 'http://localhost:3001';
 
 export function middleware(req: NextRequest) {
+  // Production (Vercel): /api/* ditulis ulang ke project API lewat vercel.json,
+  // jadi jangan proxy ke localhost. Lokal/e2e (VERCEL/VERCEL_URL belum diset) tetap memakai API_URL.
+  if (process.env.VERCEL || process.env.VERCEL_URL) return NextResponse.next();
   // Dev tanpa Caddy: game memanggil /api relatif, proxied ke API di port lain.
   if (req.nextUrl.pathname.startsWith('/api/')) {
     const api = new URL(API_URL);

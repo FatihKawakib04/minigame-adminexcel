@@ -1,6 +1,6 @@
 # 11 · Panduan deploy & operasi
 
-Target: `docker compose up --build` (db + api + web + Caddy) atau jalan manual dengan PostgreSQL 16.
+Target utama: `docker compose up --build` (db + api + web + Caddy) atau jalan manual dengan PostgreSQL 16. Deploy alternatif serverless (Vercel + Neon) di §2b.
 
 ## 1. Persiapan
 
@@ -35,6 +35,54 @@ docker compose exec api npx prisma db seed     # hanya awal/ jika DB kosong
 ```
 
 Seed membuat baris `Info` (id 1), jadwal `Rilis` bab 4–9 (konten masih null), dan kode contoh `DEMO10`. Isi bab diunggah lewat panel `/admin` (tab Rilis → unggah `babN.json`) atau `POST /api/admin/bab`.
+
+## 2b. Deploy Vercel (Next + Express serverless) + Neon
+
+Vercel menjalankan web Next dan API Express sebagai function serverless; database memakai Neon Postgres (pooled). Caddy tidak dipakai. Strategi: dua project Vercel dari repo yang sama, dengan `/api/*` di-proxy ke project API sehingga browser tetap same-origin (cookie `aes_rt` dan CORS aman).
+
+### Arsitektur
+- `aes-web` (Root Directory `apps/web`, Next.js): game statis + `online.js` shim. `apps/web/vercel.json` rewrite `/healthz` dan `/api/*` ke `https://api.tih.biz.id` (destination mempertahankan prefix `/api`), plus header HSTS/CSP/nosniff/X-Frame-Options/Referrer-Policy (sama dengan Caddyfile). Middleware web tidak mem-proxy `/api` ke localhost saat `VERCEL=1`.
+- `aes-api` (Root Directory `apps/api`, Node/Express): entrypoint `src/index.ts` mengekspor Express app (default export) dan tidak memanggil `listen` saat `VERCEL=1`; `postinstall` menjalankan `prisma generate`. Build Vercel: `prisma generate && npm run build`.
+- Neon: pakai URL **pooled** (`-pooler`) untuk `DATABASE_URL` runtime; URL **direct** untuk `migrate deploy`/`db seed` (DDL/advisory lock tidak cocok lewat pooler). Pilih region dekat pengguna (mis. Singapore).
+
+### 1. Database Neon
+1. Buat project Neon (`aes`), region dekat user.
+2. Salin dua URL: **Pooled** (runtime) dan **Direct** (migrate/seed).
+3. Simpan pooled sebagai env `DATABASE_URL` project API. Direct hanya untuk perintah satu kali di bawah, tidak perlu disimpan sebagai env runtime.
+
+### 2. Project API
+1. Vercel → Add Project → import repo → Root Directory `apps/api`.
+2. Build Command: `prisma generate && npm run build`; Install Command default `npm ci`.
+3. Env: `DATABASE_URL` (pooled), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` (≥32 karakter), `GOOGLE_CLIENT_ID`, `ADMIN_EMAIL`, `CORS_ORIGINS=https://tih.biz.id`, `COOKIE_SECURE=true`, `NODE_ENV=production`.
+4. Deploy sekali, lalu jalankan migrasi/seed dengan URL direct (lihat bawah) — jangan di build agar tidak berjalan lebih dari sekali.
+
+### 3. Project Web
+1. Root Directory `apps/web`; framework auto-detect Next.js.
+2. `apps/web/vercel.json` sudah mengarah ke `https://api.tih.biz.id`; ganti jika API memakai domain/URL deployment lain.
+3. Env runtime tidak wajib (game memakai `/api` relative); `PUBLIC_GAME_URL=https://tih.biz.id` bila link/share perlu domain publik.
+4. Tambahkan domain `tih.biz.id` (dan `www` bila dipakai) di project web; tambahkan `api.tih.biz.id` di project API, atau pakai URL `*.vercel.app` dan perbarui rewrite di `vercel.json`.
+
+### 4. Migrate & seed (sekali)
+Dengan URL direct Neon:
+```bash
+cd apps/api
+DATABASE_URL="<DIRECT_URL>" npx prisma migrate deploy
+DATABASE_URL="<DIRECT_URL>" npx prisma db seed
+```
+Seed membuat baris `Info` (id 1), jadwal `Rilis` bab 4–9 (konten masih null), dan kode contoh `DEMO10`. Isi bab diunggah lewat panel `/admin` (tab Rilis → unggah `babN.json`) atau `POST /api/admin/bab`.
+
+### 5. Verifikasi
+```bash
+curl -fsS https://tih.biz.id/healthz
+curl -fsS https://tih.biz.id/api/info
+```
+Lalu login Google (origin `https://tih.biz.id` wajib terdaftar di Google Cloud), buka `/admin`, dan uji redeem/klaim/traktir serta bab 4–9.
+
+### Keterbatasan
+- Rate limit `express-rate-limit` in-memory per instance serverless, bukan global; untuk batas global gunakan Upstash/Redis (mis. `@upstash/ratelimit`).
+- Function serverless: durasi/memory sesuai plan; Prisma cold start bisa menambah latensi permintaan pertama. Pertahankan pooled URL dan `connect_timeout` wajar.
+- Vercel Hobby non-komersial; untuk produksi/komersial pakai Pro. Migrasi forward-only (Prisma tidak otomatis downgrade); rollback Vercel cepat, database perlu restore/manual.
+- Tidak ada proses persisten; aplikasi ini tidak memakai queue/worker.
 
 ## 3. Deploy manual (tanpa Docker)
 
@@ -105,3 +153,4 @@ Untuk volume database mentah: stop stack, lalu `tar` volume `pgdata` (namanya be
 - Auth Google-only (ID token); MFA/email/password/reset out of scope (A4).
 - Bab 4–9 seed hanya jadwal tanpa konten; isi diunggah admin. `offline.js` referensi bukan route produksi.
 - Kunci Supabase/Google asli referensi tidak dipakai; semua call online lewat API self-hosted.
+- Deploy Vercel/Neon: rate limit in-memory per instance (bukan global), cold start Prisma, batas duration/memory sesuai plan, dan Hobby non-komersial; lihat §2b.
