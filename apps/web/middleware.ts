@@ -10,7 +10,17 @@ const RULES: Record<string, string> = {
   '/privasi.html': '/game/privasi.html',
 };
 
+const API_URL = process.env.API_URL || 'http://localhost:3001';
+
 export function middleware(req: NextRequest) {
+  // Dev tanpa Caddy: game memanggil /api relatif, proxied ke API di port lain.
+  if (req.nextUrl.pathname.startsWith('/api/')) {
+    const api = new URL(API_URL);
+    const dst = new URL(req.url);
+    dst.protocol = api.protocol;
+    dst.host = api.host;
+    return NextResponse.rewrite(dst);
+  }
   const dst = RULES[req.nextUrl.pathname];
   if (!dst) return NextResponse.next();
   const url = req.nextUrl.clone();
@@ -18,4 +28,4 @@ export function middleware(req: NextRequest) {
   return NextResponse.rewrite(url);
 }
 
-export const config = { matcher: ['/', '/admin', '/admin.html', '/ketentuan.html', '/privasi.html'] };
+export const config = { matcher: ['/', '/admin', '/admin.html', '/ketentuan.html', '/privasi.html', '/api/:path*'] };
