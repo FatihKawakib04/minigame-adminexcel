@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aes
+          POSTGRES_PASSWORD: aes
+          POSTGRES_DB: aes
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://aes:aes@localhost:5432/aes?schema=public
+      JWT_ACCESS_SECRET: <ci-ephemeral>
+      JWT_REFRESH_SECRET: <ci-ephemeral>
+      ADMIN_EMAIL: adzoel@gmail.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Migrate database
+        working-directory: apps/api
+        run: npx prisma migrate deploy
+      - name: Lint + typecheck API
+        working-directory: apps/api
+        run: npm run lint
+      - name: Lint + typecheck web
+        working-directory: apps/web
+        run: npm run lint
+      - name: Build web (incl. shim)
+        run: npm run build --workspace apps/web
+      - name: Test API
+        working-directory: apps/api
+        run: npm test
