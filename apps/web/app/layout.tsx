@@ -1,0 +1,31 @@
+import type { Metadata, Viewport } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Admin Excel Simulator',
+  description:
+    'Karyawan yang sudah meninggal masih absen tiap hari. Belajar Excel sambil memecahkan misteri kantor berhantu. Gratis, main di HP.',
+  icons: {
+    icon: '/game/assets/icon-192.png',
+    apple: '/game/assets/icon-180.png',
+  },
+  openGraph: {
+    title: 'Admin Excel Simulator',
+    description: 'Belajar Excel sambil memecahkan misteri kantor berhantu.',
+    images: ['/game/assets/og-image.png'],
+    type: 'website',
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#107c41',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="id">
+      <body>{children}</body>
+    </html>
+  );
+}

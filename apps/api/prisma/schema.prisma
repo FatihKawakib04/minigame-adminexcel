@@ -1,0 +1,231 @@
+// Admin Excel Simulator — skema 1:1 dengan model Supabase referensi (lihat docs/00-audit.md §5)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// == Auth & profil (auth.users + aes_profil di referensi) ==
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  googleSub    String?  @unique
+  nama         String?
+  avatar       String?
+  isAdmin      Boolean  @default(false)
+  kode         String   @unique // kode referral/redeem milik pemain (aes_profil.kode)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profil       Profile?
+  refreshTokens RefreshToken[]
+  redeemUses   RedeemUse[]
+  ulasan       Ulasan[]
+  klaim        Klaim[]
+  papan        PapanEntry[]
+  refDipakai   Referral[]  @relation("Pemakai")
+  refDibuat    Referral[]  @relation("Pemilik")
+}
+
+model Profile {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nama      String?
+  data      Json // save game lengkap (jsonb `data` di referensi)
+  babMax    Int      @default(1)
+  lvMax     Int      @default(0)
+  skor      Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  ip        String?
+
+  @@index([userId])
+}
+
+// == Kode redeem (aes_redeem) ==
+
+model RedeemCode {
+  id         String    @id @default(uuid())
+  kode       String    @unique
+  hadiah     Json // { coins?: number, pack?: boolean, pesan?: string }
+  maxUses    Int       @default(100)
+  dipakai    Int       @default(0)
+  aktif      Boolean   @default(true)
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+  uses       RedeemUse[]
+}
+
+model RedeemUse {
+  id        String     @id @default(uuid())
+  kodeId    String
+  kode      RedeemCode @relation(fields: [kodeId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dipakaiAt DateTime   @default(now())
+
+  @@unique([kodeId, userId]) // satu pemain sekali pakai per kode
+}
+
+// == Klaim hadiah (aes_klaim + Edge Function aes-klaim) ==
+
+model Klaim {
+  id        String   @id @default(uuid())
+  kode      String // kode redeem/klaim yang dipakai
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  nama      String?
+  kontak    String?
+  ip        String?
+  hadiah    Json
+  dibuatAt  DateTime @default(now())
+
+  @@index([kode])
+}
+
+// == Laporan bug (aes_bug) ==
+
+model Bug {
+  id        Int      @id @default(autoincrement())
+  pesan     String   @db.Text
+  kode      String?
+  posisi    String?
+  perangkat String?
+  userId    String?
+  ip        String?
+  dibuatAt  DateTime @default(now())
+
+  @@index([dibuatAt(sort: Desc)])
+}
+
+// == Ulasan (aes_ulasan) ==
+
+model Ulasan {
+  id         Int       @id @default(autoincrement())
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  kode       String? // kode pemain (untuk laporan)
+  nama       String
+  rating     Int // 1..5
+  isi        String    @db.Text
+  pentraktir Boolean   @default(false)
+  tampil     Boolean   @default(false) // moderasi admin
+  balasan    String?   @db.Text
+  laporan    Int       @default(0)
+  dibuatAt   DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([tampil, updatedAt(sort: Desc)])
+}
+
+// == Statistik event (aes_stat, batch aes_catat) ==
+
+model Stat {
+  id        Int      @id @default(autoincrement())
+  ev        String
+  bab       Int      @default(0)
+  lv        Int      @default(0)
+  n         Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([ev, bab, lv])
+}
+
+// == Referral (aes_ref, aes_ref_sah, aes_ref_hitung) ==
+
+model Referral {
+  id           String   @id @default(uuid())
+  pemilikKode  String // kode pemain yang mengajak
+  pemilikId    String
+  pemilik      User     @relation("Pemilik", fields: [pemilikId], references: [id], onDelete: Cascade)
+  pemakaiId    String   @unique
+  pemakai      User     @relation("Pemakai", fields: [pemakaiId], references: [id], onDelete: Cascade)
+  sah          Boolean  @default(false)
+  dibuatAt     DateTime @default(now())
+
+  @@index([pemilikKode])
+}
+
+// == Rilis bab bertahap (aes_rilis) ==
+
+model Rilis {
+  bab       Int       @id
+  judul     String
+  rilisAt   DateTime
+  awalJam   Int       @default(6)
+  konten    Json? // paket bab (aes_ambil_bab) — diunggah admin (aes_admin_unggah_bab)
+  versi     Int       @default(1)
+  terkunci  Boolean   @default(false) // admin bisa kunci bab (aes_kunci_bab)
+
+  @@index([rilisAt])
+}
+
+// == Pengumuman & kopi (aes_info) ==
+
+model Info {
+  id               Int     @id @default(1)
+  pengumuman       String? @db.Text
+  pengumumanAktif  Boolean @default(false)
+  kopiTarget       Int     @default(20)
+  kopiHadiah       String?
+  kopiCount        Int     @default(0) // traktiran terkumpul (aes_traktir/aes_kopi)
+  updatedAt        DateTime @updatedAt
+}
+
+// == Papan peringkat mingguan (view aes_papan) ==
+
+model PapanEntry {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  nama      String
+  bintang   Int      @default(0)
+  lencana   Int      @default(0)
+  lembur    Int      @default(0)
+  minggu    String // "2026-50" (ISO week)
+  dikirimAt DateTime @default(now())
+
+  @@unique([userId, minggu])
+  @@index([minggu, bintang(sort: Desc)])
+}
+
+// == Traktiran kopi (aes_traktir) ==
+
+model Traktir {
+  id        String   @id @default(uuid())
+  userId    String?
+  nama      String?
+  jumlah    Int      @default(1)
+  ip        String?
+  dibuatAt  DateTime @default(now())
+
+  @@index([dibuatAt(sort: Desc)])
+}
+
+// == Audit log (kebutuhan scope security) ==
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    String?
+  aksi      String // mis. "redeem", "hapus_akun", "admin.ulasan.tampil"
+  meta      Json?
+  ip        String?
+  dibuatAt  DateTime @default(now())
+
+  @@index([dibuatAt(sort: Desc)])
+  @@index([userId])
+}
