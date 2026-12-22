@@ -1,0 +1,1415 @@
+openapi: 3.1.0
+info:
+  title: Admin Excel Simulator API
+  version: 1.0.0
+  description: |
+    REST untuk game + dasbor admin. Auth: Google ID token (OIDC) → JWT access 15 menit
+    (Bearer) + refresh httpOnly cookie `aes_rt` (rotasi). Admin: `ADMIN_EMAIL` atau
+    `User.isAdmin`. Endpoints publik ditandai. Error: `{ error, message }`.
+servers:
+  - url: http://localhost:3001
+    description: lokal
+  - url: https://api.example.com
+    description: production (reverse proxy/Caddy)
+tags:
+  - name: auth
+  - name: game
+  - name: admin
+security:
+  - bearerAuth: []
+  - cookieAuth: []
+
+paths:
+  /api/auth/config:
+    get:
+      tags: [auth]
+      security: []
+      summary: Konfigurasi publik (client ID Google, URL game)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  googleClientId: { type: string }
+                  gameUrl: { type: string }
+
+  /api/auth/google:
+    post:
+      tags: [auth]
+      security: []
+      summary: Login dengan ID token Google (upsert user + sesi)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credential]
+              properties:
+                credential: { type: string, description: ID token dari Google Identity Services }
+      responses:
+        '200':
+          description: Sesi dibuat (cookie `aes_rt` + accessToken)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken: { type: string }
+                  user: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /api/auth/refresh:
+    post:
+      tags: [auth]
+      summary: Putar refresh cookie → access token baru
+      security:
+        - cookieAuth: []
+      requestBody: { required: false }
+      responses:
+        '200':
+          description: accessToken baru
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /api/auth/logout:
+    post:
+      tags: [auth]
+      summary: Revoke refresh cookie
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+
+  /api/auth/me:
+    get:
+      tags: [auth]
+      summary: User aktif (Bearer atau putar refresh)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { oneOf: [{ $ref: '#/components/schemas/User' }, { type: 'null' }] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/auth/account:
+    delete:
+      tags: [auth]
+      summary: Hapus akun + profil + sesi
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/profile:
+    get:
+      tags: [game]
+      summary: Ambil profil/cloud save
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profil: { $ref: '#/components/schemas/Profile' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [game]
+      summary: Simpan profil + data game (merge)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data: { type: object }
+                nama: { type: string, maxLength: 40, nullable: true }
+                kode: { type: string, maxLength: 16, nullable: true }
+                bab_max: { type: integer, minimum: 1, maximum: 99 }
+                lv_max: { type: integer, minimum: 0, maximum: 999 }
+                skor: { type: integer, minimum: 0, maximum: 99999 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profil: { $ref: '#/components/schemas/Profile' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/redeem/cek:
+    post:
+      tags: [game]
+      security: []
+      summary: Cek kode redeem (publik)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kode]
+              properties:
+                kode: { type: string, minLength: 3, maxLength: 16 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid: { type: boolean }
+                  hadiah: { type: object, nullable: true }
+                  pesan: { type: string, nullable: true }
+
+  /api/redeem:
+    post:
+      tags: [game]
+      summary: Pakai kode redeem (sekali per pemain)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kode]
+              properties:
+                kode: { type: string, minLength: 3, maxLength: 16 }
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  hadiah: { type: object }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/klaim:
+    post:
+      tags: [game]
+      summary: Klaim hadiah traktiran (otomatis cocok nama+nominal ≤3 hari, anonim boleh)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kode, nama, jumlah]
+              properties:
+                kode: { type: string, minLength: 3, maxLength: 16 }
+                nama: { type: string, minLength: 1, maxLength: 40 }
+                jumlah: { type: integer, minimum: 1, maximum: 1000 }
+      responses:
+        '200':
+          description: ok / sudah / tidak_cocok / terlalu_sering
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  id: { type: string, nullable: true }
+                  hadiah: { type: object, nullable: true }
+                  alasan: { type: string, nullable: true }
+
+  /api/hadiah:
+    post:
+      tags: [game]
+      summary: Buat kode hadiah dari traktiran target
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kode]
+              properties:
+                kode: { type: string, minLength: 3, maxLength: 16 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  kode: { type: string, nullable: true }
+
+  /api/traktir:
+    get:
+      tags: [game]
+      security: []
+      summary: Daftar para pentraktir (publik)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Traktir' }
+
+  /api/bug:
+    post:
+      tags: [game]
+      security: []
+      summary: Laporkan bug
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pesan]
+              properties:
+                pesan: { type: string, minLength: 1, maxLength: 2000 }
+                kode: { type: string, maxLength: 32 }
+                posisi: { type: string, maxLength: 200 }
+                perangkat: { type: string, maxLength: 300 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /api/stat:
+    post:
+      tags: [game]
+      security: []
+      summary: Catat batch event (upsert harian, maks 60 entri)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [p]
+              properties:
+                p:
+                  type: array
+                  maxItems: 60
+                  items:
+                    type: object
+                    required: [ev, bab, lv, n]
+                    properties:
+                      ev: { type: string, maxLength: 64 }
+                      bab: { type: integer }
+                      lv: { type: integer }
+                      n: { type: integer }
+      responses:
+        '200':
+          description: OK
+  /api/papan:
+    get:
+      tags: [game]
+      security: []
+      summary: 'Peringkat mingguan (urut bintang/lencana/lembur)'
+      parameters:
+        - name: urut
+          in: query
+          schema: { type: string, enum: [bintang, lencana, lembur], default: bintang }
+        - name: minggu
+          in: query
+          schema: { type: string, description: 'format YYYY-W' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PapanEntry' }
+    post:
+      tags: [game]
+      summary: Kirim/aktualkan skor mingguan (login; simpan nilai terbaik)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nama, bintang, lencana, lembur]
+              properties:
+                nama: { type: string, minLength: 1, maxLength: 40 }
+                bintang: { type: integer, minimum: 0, maximum: 9999 }
+                lencana: { type: integer, minimum: 0, maximum: 99 }
+                lembur: { type: integer, minimum: 0, maximum: 9999 }
+                minggu: { type: string, pattern: '^[0-9]{4}-[0-9]{1,2}$' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/ulasan:
+    get:
+      tags: [game]
+      security: []
+      summary: Daftar ulasan yang tampil (publik)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Ulasan' }
+    post:
+      tags: [game]
+      summary: Tulis ulasan (anon dengan kode atau login)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nama, rating, isi]
+              properties:
+                kode: { type: string, maxLength: 16 }
+                nama: { type: string, minLength: 1, maxLength: 40 }
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                isi: { type: string, minLength: 1, maxLength: 2000 }
+                pentraktir: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /api/ulasan/{id}/lapor:
+    post:
+      tags: [game]
+      security: []
+      summary: Laporkan ulasan (menambah laporan)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kode]
+              properties:
+                kode: { type: string, minLength: 3, maxLength: 16 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  laporan: { type: integer }
+
+  /api/ref/{kode}:
+    get:
+      tags: [game]
+      security: []
+      summary: Hitung teman sah dari kode referal (publik)
+      parameters:
+        - name: kode
+          in: path
+          required: true
+          schema: { type: string, minLength: 3, maxLength: 16 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jumlah: { type: integer }
+
+  /api/ref/sah:
+    post:
+      tags: [game]
+      summary: Ajak teman & tandai referral sah (login; sekali per pemain)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ref, kode_saya]
+              properties:
+                ref: { type: string, minLength: 3, maxLength: 16 }
+                kode_saya: { type: string, minLength: 3, maxLength: 16 }
+      responses:
+        '200':
+          description: hasil sah|sudah|tidak_valid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  hasil: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/rilis:
+    get:
+      tags: [game]
+      security: []
+      summary: Daftar jadwal bab
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Rilis' }
+
+  /api/info:
+    get:
+      tags: [game]
+      security: []
+      summary: Pengumuman & progres kopi (publik)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Info' }
+
+  /api/bab/{bab}:
+    get:
+      tags: [game]
+      security: []
+      summary: Ambil isi bab (terkunci kalau belum rilis/tanpa isi)
+      parameters:
+        - name: bab
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: kode
+          in: query
+          description: Kode akses bab/admin
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    properties:
+                      terkunci: { type: boolean }
+                      buka_pada: { type: string, nullable: true }
+                      pesan: { type: string }
+                  - $ref: '#/components/schemas/Bab'
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/kopi:
+    get:
+      tags: [game]
+      security: []
+      summary: Status patungan kopi (publik)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Info' }
+    post:
+      tags: [game]
+      summary: Menginjakan kopi / traktiran (anon atau login)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                jumlah: { type: integer, minimum: 1, maximum: 100 }
+                nama: { type: string, maxLength: 40 }
+                pesan: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /api/admin/ringkas:
+    get:
+      tags: [admin]
+      summary: Ringkasan dasbor (jumlah pemain/aktif/redeem/ref/klaim/bug/ulasan/kapasitas)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ringkas' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/ulasan:
+    get:
+      tags: [admin]
+      summary: 'Daftar ulasan (default belum tampil; ?semua=1 semua)'
+      parameters:
+        - name: semua
+          in: query
+          schema: { type: string, enum: ['0', '1'], default: '0' }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 200 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Ulasan' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/ulasan/{id}:
+    patch:
+      tags: [admin]
+      summary: Setelan ulasan (tampil, balasan, tinjau→reset laporan)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tampil: { type: boolean }
+                balasan: { type: string, nullable: true, maxLength: 500 }
+                tinjau: { type: boolean, description: 'true → laporan = 0' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ulasan' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [admin]
+      summary: Hapus ulasan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: No Content }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/kode:
+    get:
+      tags: [admin]
+      summary: Daftar kode redeem (200 terbaru)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/RedeemCode' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [admin]
+      summary: Buat banyak kode redeem (1–200)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                hadiah: { type: object }
+                maxUses: { type: integer, minimum: 1, maximum: 100000 }
+                jumlah: { type: integer, minimum: 1, maximum: 200 }
+                awalan: { type: string, minLength: 1, maxLength: 12 }
+                catatan: { type: string, maxLength: 120, nullable: true }
+                expiresAt: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Kode yang dibuat
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/RedeemCode' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/kode/{id}:
+    patch:
+      tags: [admin]
+      summary: Aktifkan/nonaktifkan kode
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                aktif: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RedeemCode' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [admin]
+      summary: Hapus kode redeem
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: No Content }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/rilis:
+    get:
+      tags: [admin]
+      summary: Daftar jadwal bab (urut bab)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Rilis' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/rilis/{bab}:
+    put:
+      tags: [admin]
+      summary: Buat/ubah jadwal bab (partial; rilis_at null = batal)
+      parameters:
+        - name: bab
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                judul: { type: string, minLength: 1, maxLength: 80 }
+                rilis_at: { type: string, format: date-time, nullable: true }
+                awal_jam: { type: integer, minimum: 0, maximum: 23 }
+                konten: { type: object }
+                terkunci: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Rilis' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/bab/{bab}:
+    get:
+      tags: [admin]
+      summary: Ambil judul + konten bab
+      parameters:
+        - name: bab
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bab: { type: integer }
+                  judul: { type: string }
+                  konten: { type: object, nullable: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/bab:
+    post:
+      tags: [admin]
+      summary: Unggah/overwrite isi bab (data berisi array lv; jadwal tetap)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bab, data]
+              properties:
+                bab: { type: integer, minimum: 1, maximum: 100 }
+                data: { type: object, description: 'Paket bab; wajib array lv' }
+                judul: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  bab: { type: integer }
+                  lv: { type: integer }
+                  judul: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/rilis/{bab}/kunci:
+    post:
+      tags: [admin]
+      summary: Kunci/buka bab (versi opsional)
+      parameters:
+        - name: bab
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                versi: { type: integer, minimum: 1 }
+                terkunci: { type: boolean, default: true }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Rilis' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/bug:
+    get:
+      tags: [admin]
+      summary: Daftar laporan bug (200 terbaru)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Bug' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/bug/{id}:
+    patch:
+      tags: [admin]
+      summary: Tandai bug selesai/buka lagi
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                selesai: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Bug' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [admin]
+      summary: Hapus laporan bug
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: No Content }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/klaim:
+    get:
+      tags: [admin]
+      summary: Daftar klaim hadiah (200 terbaru; otomatis, tanpa approve)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Klaim' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/traktir:
+    get:
+      tags: [admin]
+      summary: Daftar traktiran + relasi user (200 terbaru)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Traktir' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/traktir/{id}:
+    patch:
+      tags: [admin]
+      summary: Setelan tampil pesan traktiran
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tampil: { type: boolean }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Traktir' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [admin]
+      summary: Hapus traktiran
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: No Content }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/pemain:
+    get:
+      tags: [admin]
+      summary: Daftar pemain ber-akun (+ profil), pencarian q pada kode/nama/profil
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    user_id: { type: string }
+                    kode: { type: string }
+                    nama: { type: string, nullable: true }
+                    bab_max: { type: integer }
+                    lv_max: { type: integer }
+                    created_at: { type: string, format: date-time }
+                    updated_at: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/pemain/cek/{kode}:
+    get:
+      tags: [admin]
+      summary: Cek status pemain (sudah pentraktir? jumlah ref?)
+      parameters:
+        - name: kode
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pentraktir: { type: boolean }
+                  ref: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/stat:
+    get:
+      tags: [admin]
+      summary: Counter event harian (paginasi + filter from YYYY-MM-DD)
+      parameters:
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 5000, default: 500 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Stat' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/ref:
+    get:
+      tags: [admin]
+      summary: Dashboard ajakan teman (sah saja, 14 hari + top/terbaru)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RefDashboard' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/ref/{kode}:
+    get:
+      tags: [admin]
+      summary: Hitung teman sah kode referal (admin)
+      parameters:
+        - name: kode
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jumlah: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/info:
+    get:
+      tags: [admin]
+      summary: Ambil pengumuman & target kopi (snake_case)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Info' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    patch:
+      tags: [admin]
+      summary: Simpan pengumuman & target kopi (partial)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pengumuman: { type: string, maxLength: 2000, nullable: true }
+                pengumuman_aktif: { type: boolean }
+                kopi_target: { type: integer, minimum: 0, maximum: 100000 }
+                kopi_hadiah: { type: string, maxLength: 200, nullable: true }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Info' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 'Access token JWT 15 menit (Authorization: Bearer …)'
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: aes_rt
+      description: Refresh token httpOnly, rotasi, 30 hari
+
+  responses:
+    BadRequest:
+      description: Validasi gagal / permintaan tidak valid
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string }
+              message: { type: string }
+    Unauthorized:
+      description: Token/refresh tidak valid atau kedaluwarsa
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string }
+    Forbidden:
+      description: Bukan admin
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string }
+    NotFound:
+      description: Resource tidak ditemukan
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string }
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string }
+        nama: { type: string, nullable: true }
+        avatar: { type: string, nullable: true }
+        admin: { type: boolean }
+        kode: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    Profile:
+      type: object
+      properties:
+        userId: { type: string }
+        nama: { type: string, nullable: true }
+        data: { type: object, description: 'Save game utuh (jsonb)' }
+        babMax: { type: integer }
+        lvMax: { type: integer }
+        skor: { type: integer }
+        updatedAt: { type: string, format: date-time }
+
+    Rilis:
+      type: object
+      properties:
+        bab: { type: integer }
+        judul: { type: string }
+        rilis_at: { type: string, format: date-time, nullable: true }
+        awal_jam: { type: integer }
+        buka_mulai: { type: string, format: date-time, nullable: true }
+        terkunci: { type: boolean }
+
+    Bab:
+      type: object
+      properties:
+        terkunci: { type: boolean }
+        bab: { type: integer }
+        judul: { type: string }
+        versi: { type: integer }
+        konten: { type: object, nullable: true }
+
+    Info:
+      type: object
+      properties:
+        pengumuman: { type: string, nullable: true }
+        pengumuman_aktif: { type: boolean }
+        kopi_target: { type: integer }
+        kopi_hadiah: { type: string, nullable: true }
+        kopi_count: { type: integer }
+        updated_at: { type: string, format: date-time }
+
+    Stat:
+      type: object
+      properties:
+        id: { type: integer }
+        ev: { type: string }
+        bab: { type: integer }
+        lv: { type: integer }
+        n: { type: integer }
+        tgl: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Ulasan:
+      type: object
+      properties:
+        id: { type: integer }
+        userId: { type: string, nullable: true }
+        kode: { type: string, nullable: true }
+        nama: { type: string }
+        rating: { type: integer }
+        isi: { type: string }
+        pentraktir: { type: boolean }
+        tampil: { type: boolean }
+        balasan: { type: string, nullable: true }
+        balasAt: { type: string, format: date-time, nullable: true }
+        laporan: { type: integer }
+        dibuatAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Bug:
+      type: object
+      properties:
+        id: { type: integer }
+        pesan: { type: string }
+        selesai: { type: boolean }
+        kode: { type: string, nullable: true }
+        posisi: { type: string, nullable: true }
+        perangkat: { type: string, nullable: true }
+        userId: { type: string, nullable: true }
+        ip: { type: string, nullable: true }
+        dibuatAt: { type: string, format: date-time }
+
+    Klaim:
+      type: object
+      properties:
+        id: { type: string }
+        kode: { type: string, nullable: true }
+        userId: { type: string, nullable: true }
+        nama: { type: string, nullable: true }
+        kontak: { type: string, nullable: true }
+        ip: { type: string, nullable: true }
+        hadiah: { type: object }
+        traktirId: { type: string, nullable: true }
+        dibuatAt: { type: string, format: date-time }
+
+    RedeemCode:
+      type: object
+      properties:
+        id: { type: string }
+        kode: { type: string }
+        hadiah: { type: object }
+        maxUses: { type: integer }
+        dipakai: { type: integer }
+        aktif: { type: boolean }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        catatan: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    Traktir:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string, nullable: true }
+        user:
+          type: object
+          nullable: true
+          properties:
+            kode: { type: string }
+            nama: { type: string, nullable: true }
+        nama: { type: string, nullable: true }
+        pesan: { type: string, nullable: true }
+        jumlah: { type: integer }
+        ip: { type: string, nullable: true }
+        tampil: { type: boolean }
+        dibuatAt: { type: string, format: date-time }
+
+    PapanEntry:
+      type: object
+      properties:
+        id: { type: string }
+        nama: { type: string }
+        bintang: { type: integer }
+        lencana: { type: integer }
+        lembur: { type: integer }
+        minggu: { type: string }
+        dikirimAt: { type: string, format: date-time }
+
+    RefDashboard:
+      type: object
+      properties:
+        total: { type: integer }
+        tujuh: { type: integer }
+        hari_ini: { type: integer }
+        perekrut: { type: integer }
+        sah30: { type: integer }
+        harian:
+          type: array
+          items:
+            type: object
+            properties:
+              tgl: { type: string, format: date }
+              sah: { type: integer }
+        top:
+          type: array
+          items:
+            type: object
+            properties:
+              nama: { type: string, nullable: true }
+              kode: { type: string }
+              jumlah: { type: integer }
+              terakhir: { type: string, format: date-time }
+        terbaru:
+          type: array
+          items:
+            type: object
+            properties:
+              waktu: { type: string, format: date-time }
+              teman: { type: string, nullable: true }
+              perekrut: { type: string }
+              bab_max: { type: integer }
+              lv_max: { type: integer }
+
+    Ringkas:
+      type: object
+      description: Metrik dasbor referensi (snake_case) + db_mb
+      properties:
+        baru_total: { type: integer }
+        baru_7h: { type: integer }
+        baru_hari_ini: { type: integer }
+        aktif_hari_ini: { type: integer }
+        aktif_mulai: { type: string, nullable: true }
+        aktif_kemarin: { type: integer }
+        akun: { type: integer }
+        akun_7h: { type: integer }
+        akun_aktif_7h: { type: integer }
+        buka_hari_ini: { type: integer }
+        buka_7h: { type: integer }
+        menang_7h: { type: integer }
+        traktir: { type: integer }
+        traktir_7h: { type: integer }
+        traktir_rp: { type: number }
+        redeem_pakai: { type: integer }
+        ref: { type: integer }
+        klaim_baru: { type: integer }
+        klaim_hari_ini: { type: integer }
+        bug_baru: { type: integer }
+        bug_7hari: { type: integer }
+        ulasan_menunggu: { type: integer }
+        kode_aktif: { type: integer }
+        level_populer: { type: string, nullable: true }
+        db_mb: { type: number }
