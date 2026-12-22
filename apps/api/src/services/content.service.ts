@@ -92,19 +92,23 @@ export async function laporBug(input: { pesan: string; kode?: string; posisi?: s
 
 // == Klaim (Edge Function aes-klaim) ==
 
-export async function klaimHadiah(input: { kode: string; nama?: string; kontak?: string }, ip?: string, userId?: string | null) {
-  const kode = input.kode?.toUpperCase?.() ?? '';
-  if (!kode) throw badRequest('Kode wajib diisi');
-  const row = await prisma.redeemCode.findUnique({ where: { kode } });
-  if (!row || !row.aktif) throw notFound('Kode tidak valid');
-  if (row.expiresAt && row.expiresAt <= new Date()) throw badRequest('Kode kedaluwarsa');
-  if (row.dipakai >= row.maxUses) throw badRequest('Kuota kode habis');
-  const created = await prisma.$transaction(async (tx) => {
-    const k = await tx.klaim.create({
-      data: { kode, userId: userId ?? null, nama: input.nama?.slice(0, 60) ?? null, kontak: input.kontak?.slice(0, 120) ?? null, ip: ip ?? null, hadiah: (row.hadiah as object) },
-    });
-    await tx.redeemCode.update({ where: { id: row.id }, data: { dipakai: { increment: 1 } } });
-    return k;
+export async function klaimTraktir(input: { kode: string; nama?: string; jumlah?: number }, ip?: string, userId?: string | null) {
+  const nama = input.nama?.slice(0, 40) ?? '';
+  const jml = Math.max(1, Math.min(1000, (input.jumlah ?? 0) | 0));
+  if (!nama) return { ok: false, alasan: 'tidak_cocok' as const };
+  if (ip && (await prisma.klaim.count({ where: { ip, dibuatAt: { gte: new Date(Date.now() - 10 * 60e3) } } })) >= 3) {
+    return { ok: false, alasan: 'terlalu_sering' as const };
+  }
+  const dari = new Date(Date.now() - 3 * 864e5);
+  const target = await prisma.traktir.findFirst({
+    where: { nama, jumlah: jml, dibuatAt: { gte: dari }, ...(userId ? { userId } : {}) },
+    orderBy: { dibuatAt: 'desc' },
+  });
+  if (!target) return { ok: false, alasan: 'tidak_cocok' as const };
+  if (await prisma.klaim.findFirst({ where: { traktirId: target.id } })) return { ok: false, alasan: 'sudah' as const };
+  const info = await getInfo();
+  const created = await prisma.klaim.create({
+    data: { kode: (input.kode ?? '').slice(0, 16) || null, nama, ip: ip ?? null, userId: userId ?? null, traktirId: target.id, hadiah: { pesan: info.kopi_hadiah ?? 'Hadiah dari traktiran' } },
   });
   return { ok: true, id: created.id, hadiah: created.hadiah };
 }
@@ -116,11 +120,17 @@ export async function kopiInfo() {
   return { kopi_target: info.kopi_target, kopi_count: info.kopi_count, kopi_hadiah: info.kopi_hadiah };
 }
 
-export async function traktir(jumlah: number, nama?: string, ip?: string, userId?: string | null) {
+export async function traktir(jumlah: number, nama?: string, ip?: string, userId?: string | null, pesan?: string) {
   const n = Math.max(1, Math.min(100, jumlah | 0));
-  await prisma.traktir.create({ data: { jumlah: n, nama: nama?.slice(0, 40) ?? null, ip: ip ?? null, userId: userId ?? null } });
+  await prisma.traktir.create({ data: { jumlah: n, nama: nama?.slice(0, 40) ?? null, pesan: pesan?.slice(0, 500) ?? null, ip: ip ?? null, userId: userId ?? null } });
   const info = await prisma.info.upsert({ where: { id: 1 }, create: { id: 1 }, update: { kopiCount: { increment: n } } });
   return { ok: true, kopi_count: info.kopiCount };
+}
+
+// Daftar Para Pentraktir (dipakai halaman Pentraktir & kredit rapor)
+export async function daftarTraktir() {
+  const rows = await prisma.traktir.findMany({ orderBy: { dibuatAt: 'desc' }, take: 200, select: { nama: true, pesan: true, dibuatAt: true } });
+  return rows.map((r) => ({ nama: r.nama, pesan: r.pesan, created_at: r.dibuatAt }));
 }
 
 // aes_hadiah_buat: buat kode hadiah dari traktiran yang tercapai (admin-ish, sekali per target)

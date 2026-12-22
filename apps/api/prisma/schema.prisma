@@ -85,16 +85,18 @@ model RedeemUse {
 
 model Klaim {
   id        String   @id @default(uuid())
-  kode      String // kode redeem/klaim yang dipakai
+  kode      String? // kode redeem/klaim yang dipakai (boleh null saat klaim traktiran)
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   nama      String?
   kontak    String?
   ip        String?
   hadiah    Json
+  traktirId String? @unique // klaim ini menandai traktiran spesifik sudah dipakai
   dibuatAt  DateTime @default(now())
 
   @@index([kode])
+  @@index([traktirId])
 }
 
 // == Laporan bug (aes_bug) ==
@@ -209,6 +211,7 @@ model Traktir {
   id        String   @id @default(uuid())
   userId    String?
   nama      String?
+  pesan     String?
   jumlah    Int      @default(1)
   ip        String?
   dibuatAt  DateTime @default(now())
