@@ -10,7 +10,7 @@
   let lastSent = '';
   let mengirim = false, statGagal = 0, statLagi = 0, statT = 0;
 
-  const bearer = () => (access ? { Authorization: `Bearer ${access}` } : {});
+  const bearer = (): Record<string, string> => (access ? { Authorization: `Bearer ${access}` } : {});
 
   // fetch dengan refresh sekali kalau access token kedaluwarsa (401)
   async function api(path: string, opts: RequestInit & { retry?: boolean } = {}) {
@@ -32,10 +32,10 @@
   }
 
   // request JSON ter-autentikasi (dipakai panel admin); throw berisi message
-  async function req(path, opts = {}) {
+  async function req(path: string, opts: RequestInit = {}) {
     const res = await api(path, opts);
     const j = await res.json().catch(() => null);
-    if (!res.ok) { const e = new Error((j && (j.message || j.error)) || ('HTTP ' + res.status)); e.status = res.status; e.body = j; throw e; }
+    if (!res.ok) { const e = new Error((j && (j.message || j.error)) || ('HTTP ' + res.status)) as Error & { status: number; body: unknown }; e.status = res.status; e.body = j; throw e; }
     return j;
   }
 
@@ -73,7 +73,7 @@
 
   // ---------- Google OAuth (GIS -> /api/auth/google) ----------
   function muatGIS() {
-    if (window.google?.accounts?.id) return Promise.resolve();
+    if ((window as any).google?.accounts?.id) return Promise.resolve();
     return new Promise<void>((ok, gagal) => {
       const s = document.createElement('script');
       s.src = 'https://accounts.google.com/gsi/client';
@@ -358,7 +358,7 @@
     return origFetch(input, init);
   };
 
-  window.AES = {
+  (window as any).AES = {
     get user() { return user; },
     get client() { return null; },
     siap,

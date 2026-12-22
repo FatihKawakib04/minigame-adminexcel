@@ -1,4 +1,4 @@
-import { type NextRequest, type NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 // Game + halaman statis disimpan di public/game/ dan dijalankan di root domain.
 // Katakanlah / → /game/index.html, /admin → /game/admin.html, dan seterusnya (rokok tanpa kehilangan path relatif aset).
