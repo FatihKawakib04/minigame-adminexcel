@@ -1,7 +1,7 @@
 # Admin Excel Simulator — command standar
 # Pakai: make <target>
 
-.PHONY: help dev up down build lint test seed migrate db-reset logs clean
+.PHONY: help dev up down build lint test seed migrate db-reset logs clean e2e full
 
 help: ## Daftar command
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -45,6 +45,14 @@ db-reset: ## Reset database (hati-hati!)
 
 logs: ## Log stack
 	docker compose logs -f --tail=100
+
+e2e: ## E2E lokal: build, jalankan API+web, smoke HTTP (butuh Postgres di localhost:5432)
+	bash scripts/e2e.sh
+
+full: ## Pipeline lengkap: lint, test API, e2e
+	npm run lint
+	npm run test -w apps/api
+	bash scripts/e2e.sh
 
 clean: ## Bersihkan artefak build
 	rm -rf apps/web/.next apps/web/dist apps/api/dist node_modules/.cache
