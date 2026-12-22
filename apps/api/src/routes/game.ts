@@ -6,7 +6,7 @@ import { requireAuth, type AuthedRequest } from '../middleware/auth.js';
 import { cekKode, redeemKode } from '../services/redeem.service.js';
 import { catatStat, kirimPapan, papan, getProfil, simpanProfil } from '../services/game.service.js';
 import { daftarUlasan, laporUlasan, refHitung, refSah, tulisUlasan } from '../services/sosial.service.js';
-import { ambilBab, daftarRilis, getInfo, kopiInfo, klaimHadiah, laporBug, traktir } from '../services/content.service.js';
+import { ambilBab, daftarRilis, daftarTraktir, getInfo, hadiahBuat, kopiInfo, klaimTraktir, laporBug, traktir } from '../services/content.service.js';
 import { logAudit } from '../lib/audit.js';
 
 export const gameRouter = Router();
@@ -69,21 +69,34 @@ gameRouter.post(
   }),
 );
 
-// ===== Klaim (Edge Function aes-klaim) =====
+// ===== Klaim traktiran (Edge Function aes-klaim) =====
 
 gameRouter.post(
   '/klaim',
   writeLimiter,
-  validate(z.object({ kode: z.string().min(3).max(16), nama: z.string().max(60).optional(), kontak: z.string().max(120).optional() })),
+  validate(z.object({ kode: z.string().min(3).max(16), nama: z.string().min(1).max(40), jumlah: z.number().int().min(1).max(1000) })),
   wrap(async (req, res) => {
     let userId: string | null = null;
     try {
       requireAuth(req as AuthedRequest);
       userId = (req as AuthedRequest).auth!.sub;
     } catch { /* klaim boleh anonim, sama seperti referensi */ }
-    res.json(await klaimHadiah(req.body as { kode: string }, req.ip, userId));
+    res.json(await klaimTraktir(req.body as { kode: string; nama: string; jumlah: number }, req.ip, userId));
   }),
 );
+
+// ===== Hadiah (aes_hadiah_buat): kode hadiah dari traktiran yang mencapai target =====
+
+gameRouter.post(
+  '/hadiah',
+  writeLimiter,
+  validate(z.object({ kode: z.string().min(3).max(16) })),
+  wrap(async (req, res) => res.json(await hadiahBuat((req.body as { kode: string }).kode))),
+);
+
+// ===== Daftar Para Pentraktir (halaman Pentraktir) =====
+
+gameRouter.get('/traktir', wrap(async (_req, res) => res.json(await daftarTraktir())));
 
 // ===== Bug (aes_bug) =====
 
@@ -181,15 +194,15 @@ gameRouter.get('/kopi', wrap(async (_req, res) => res.json(await kopiInfo())));
 gameRouter.post(
   '/kopi',
   writeLimiter,
-  validate(z.object({ jumlah: z.number().int().min(1).max(100).optional(), nama: z.string().max(40).optional() })),
+  validate(z.object({ jumlah: z.number().int().min(1).max(100).optional(), nama: z.string().max(40).optional(), pesan: z.string().max(500).optional() })),
   wrap(async (req, res) => {
     let userId: string | null = null;
     try {
       requireAuth(req as AuthedRequest);
       userId = (req as AuthedRequest).auth!.sub;
     } catch { /* boleh anonim */ }
-    const b = (req.body ?? {}) as { jumlah?: number; nama?: string };
-    res.json(await traktir(b.jumlah ?? 1, b.nama, req.ip, userId));
+    const b = (req.body ?? {}) as { jumlah?: number; nama?: string; pesan?: string };
+    res.json(await traktir(b.jumlah ?? 1, b.nama, req.ip, userId, b.pesan));
   }),
 );
 

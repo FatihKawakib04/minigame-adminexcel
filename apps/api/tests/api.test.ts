@@ -248,14 +248,27 @@ describe('rilis & klaim', () => {
     expect(r.body.konten).toEqual({ soal: 'hello' });
   });
 
-  it('klaim hadiah kuota penuh gagal', async () => {
+  it('klaim traktiran: cocok sekali, lalu sudah / tak cocok', async () => {
     const { prisma } = await import('../src/lib/prisma.js');
-    await prisma.redeemCode.create({ data: { kode: 'KLAM1', hadiah: { kopi: 1 }, maxUses: 1 } });
-    const k1 = await request(app).post('/api/klaim').send({ kode: 'KLAM1', nama: 'X' });
+    await prisma.traktir.create({ data: { nama: 'Budi', jumlah: 2, pesan: 'kopi' } });
+    const k1 = await request(app).post('/api/klaim').send({ kode: 'KLAM1', nama: 'Budi', jumlah: 2 });
     expect(k1.status).toBe(200);
     expect(k1.body.ok).toBe(true);
-    const k2 = await request(app).post('/api/klaim').send({ kode: 'KLAM1' });
-    expect(k2.status).toBe(400);
+    const k2 = await request(app).post('/api/klaim').send({ kode: 'KLAM1', nama: 'Budi', jumlah: 2 });
+    expect(k2.body.alasan).toBe('sudah');
+    const k3 = await request(app).post('/api/klaim').send({ kode: 'KLAM1', nama: 'Budi', jumlah: 99 });
+    expect(k3.body.alasan).toBe('tidak_cocok');
+  });
+
+  it('traktir & hadiah: daftar para pentraktir + buat kode hadiah', async () => {
+    const { prisma } = await import('../src/lib/prisma.js');
+    await prisma.traktir.create({ data: { nama: 'Ana', jumlah: 1, pesan: 'makan' } });
+    const list = await request(app).get('/api/traktir');
+    expect(list.status).toBe(200);
+    expect(list.body.some((t: { nama: string }) => t.nama === 'Ana' && t.pesan === 'makan')).toBe(true);
+    const h = await request(app).post('/api/hadiah').send({ kode: 'HADIAH1' });
+    expect(h.status).toBe(200);
+    expect(typeof h.body.ok).toBe('boolean');
   });
 
   it('lapor bug tidak valid → 400', async () => {
