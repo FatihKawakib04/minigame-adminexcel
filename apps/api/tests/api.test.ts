@@ -248,6 +248,27 @@ describe('rilis & klaim', () => {
     expect(r.body.konten).toEqual({ soal: 'hello' });
   });
 
+  it('bab yang terjadwal tapi isinya belum diunggah tidak boleh terbuka kosong', async () => {
+    const { prisma } = await import('../src/lib/prisma.js');
+    await prisma.rilis.create({
+      data: { bab: 98, judul: 'Isi Belum', rilisAt: new Date('2020-01-01T12:00:00Z'), awalJam: 0 },
+    });
+    const r = await request(app).get('/api/bab/98');
+    expect(r.status).toBe(200);
+    expect(r.body.terkunci).toBe(true);
+    expect(String(r.body.pesan)).toMatch(/isi/i);
+  });
+
+  it('admin unggah isi bab → bab siap dimainkan setelah jadwal', async () => {
+    const a = await login('kk-admin-aaaaaaaaaaaaaaaaaaaa');
+    const up = await request(app).post('/api/admin/bab').set(bearer(a.accessToken)).send({ bab: 97, data: { t: 'Bab 97 uji', lv: [{ t: 'lv1' }, { t: 'lv2' }] } });
+    expect(up.status).toBe(200);
+    await request(app).put('/api/admin/rilis/97').set(bearer(a.accessToken)).send({ rilis_at: new Date('2020-01-01T12:00:00Z').toISOString(), awal_jam: 0 });
+    const r = await request(app).get('/api/bab/97');
+    expect(r.body.terkunci).toBe(false);
+    expect(r.body.konten.lv).toHaveLength(2);
+  });
+
   it('klaim traktiran: cocok sekali, lalu sudah / tak cocok', async () => {
     const { prisma } = await import('../src/lib/prisma.js');
     await prisma.traktir.create({ data: { nama: 'Budi', jumlah: 2, pesan: 'kopi' } });
@@ -258,6 +279,11 @@ describe('rilis & klaim', () => {
     expect(k2.body.alasan).toBe('sudah');
     const k3 = await request(app).post('/api/klaim').send({ kode: 'KLAM1', nama: 'Budi', jumlah: 99 });
     expect(k3.body.alasan).toBe('tidak_cocok');
+    const cek = await request(app).get('/api/klaim/cek/KLAM1');
+    expect(cek.status).toBe(200);
+    expect(cek.body.jumlah).toBe(1);
+    const cek0 = await request(app).get('/api/klaim/cek/TIDAKADA');
+    expect(cek0.body.jumlah).toBe(0);
   });
 
   it('traktir & hadiah: daftar para pentraktir + buat kode hadiah', async () => {

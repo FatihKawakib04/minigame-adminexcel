@@ -20,6 +20,10 @@ export async function ambilBab(bab: number, kode?: string | null, adminKode?: st
   const row = await prisma.rilis.findUnique({ where: { bab } });
   if (!row) throw notFound('Bab tidak ditemukan');
   const bukaPada = row.rilisAt ? new Date(row.rilisAt.getTime() + row.awalJam * 3600 * 1000) : null;
+  // bab yang terjadwal tapi isinya belum diunggah tidak boleh terbuka kosong
+  if (!row.konten) {
+    return { terkunci: true, buka_pada: bukaPada?.toISOString() ?? null, pesan: 'Bab ini belum punya isi. Admin belum mengunggah konten.' };
+  }
   const boleh = !row.terkunci && ((!!bukaPada && new Date() >= bukaPada) || (kode && (await kodeAksesValid(kode))));
   if (!boleh) {
     return { terkunci: true, buka_pada: bukaPada?.toISOString() ?? null, pesan: row.rilisAt ? 'Bab belum rilis. Nunggu ya!' : 'Bab belum dijadwalkan. Tinggal tunggu!' };
@@ -109,6 +113,11 @@ export async function klaimTraktir(input: { kode: string; nama?: string; jumlah?
     data: { kode: (input.kode ?? '').slice(0, 16) || null, nama, ip: ip ?? null, userId: userId ?? null, traktirId: target.id, hadiah: { pesan: info.kopi_hadiah ?? 'Hadiah dari traktiran' } },
   });
   return { ok: true, id: created.id, hadiah: created.hadiah };
+}
+
+// aes_cek(p_kode): jumlah klaim terkonfirmasi untuk kode pemain (membuka Paket Pentraktir)
+export async function klaimHitung(kode: string) {
+  return prisma.klaim.count({ where: { kode: kode.toUpperCase() } });
 }
 
 // == Kopi / traktir (aes_kopi, aes_traktir, aes_hadiah_buat) ==

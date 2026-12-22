@@ -6,7 +6,7 @@ import { requireAuth, type AuthedRequest } from '../middleware/auth.js';
 import { cekKode, redeemKode } from '../services/redeem.service.js';
 import { catatStat, kirimPapan, papan, getProfil, simpanProfil } from '../services/game.service.js';
 import { daftarUlasan, laporUlasan, refHitung, refSah, tulisUlasan } from '../services/sosial.service.js';
-import { ambilBab, daftarRilis, daftarTraktir, getInfo, hadiahBuat, kopiInfo, klaimTraktir, laporBug, traktir } from '../services/content.service.js';
+import { ambilBab, daftarRilis, daftarTraktir, getInfo, hadiahBuat, klaimHitung, kopiInfo, klaimTraktir, laporBug, traktir } from '../services/content.service.js';
 import { logAudit } from '../lib/audit.js';
 
 export const gameRouter = Router();
@@ -84,6 +84,9 @@ gameRouter.post(
     res.json(await klaimTraktir(req.body as { kode: string; nama: string; jumlah: number }, req.ip, userId));
   }),
 );
+
+// ===== Cek Paket Pentraktir (aes_cek): klaim terkonfirmasi untuk kode pemain =====
+gameRouter.get('/klaim/cek/:kode', wrap(async (req, res) => res.json({ jumlah: await klaimHitung(String(req.params.kode)) })));
 
 // ===== Hadiah (aes_hadiah_buat): kode hadiah dari traktiran yang mencapai target =====
 
