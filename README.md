@@ -2,7 +2,7 @@
 
 Rebuild produksi dari game statis "Admin Excel Simulator" (vanilla JS + Supabase) menjadi
 aplikasi full-stack: Next.js (frontend + engine game asli) + API modular Express/Prisma/Postgres,
-auth penuh (Google/GitHub OIDC, JWT+refresh, verifikasi email, reset, opsional MFA), RBAC admin,
+auth Google OIDC + JWT/refresh rotation, RBAC admin,
 dan panel admin untuk semua fitur (rilis bab, kode redeem, klaim, traktiran, analisis level,
 pemain, ajak teman, moderasi ulasan/bug, pengumuman).
 
