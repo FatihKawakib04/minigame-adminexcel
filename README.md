@@ -19,6 +19,8 @@ docker compose up --build
 # Web: http://localhost (Caddy) — API: http://localhost:3001
 ```
 
+> Deploy serverless alternatif: Vercel (web Next + API Express) + Neon Postgres — langkah, env, dan keterbatasan di `docs/deployment.md` §2b.
+
 Tanpa Docker (perlu PostgreSQL 16 yang berjalan di localhost:5432, database `aes`):
 
 ```bash
