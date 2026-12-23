@@ -53,14 +53,14 @@ Vercel menjalankan web Next dan API Express sebagai function serverless; databas
 ### 2. Project API
 1. Vercel → Add Project → import repo → Root Directory `apps/api`.
 2. Build Command: `prisma generate && npm run build`; Install Command default `npm ci`.
-3. Env: `DATABASE_URL` (pooled), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` (≥32 karakter), `GOOGLE_CLIENT_ID`, `ADMIN_EMAIL`, `CORS_ORIGINS=https://tih.biz.id`, `COOKIE_SECURE=true`, `NODE_ENV=production`.
+3. Env: `DATABASE_URL` (pooled), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` (≥32 karakter), `GOOGLE_CLIENT_ID`, `ADMIN_EMAIL`, `CORS_ORIGINS=https://adminexcel.tih.biz.id`, `COOKIE_SECURE=true`, `NODE_ENV=production`.
 4. Deploy sekali, lalu jalankan migrasi/seed dengan URL direct (lihat bawah) — jangan di build agar tidak berjalan lebih dari sekali.
 
 ### 3. Project Web
 1. Root Directory `apps/web`; framework auto-detect Next.js.
 2. `apps/web/vercel.json` sudah mengarah ke `https://api.tih.biz.id`; ganti jika API memakai domain/URL deployment lain.
-3. Env runtime tidak wajib (game memakai `/api` relative); `PUBLIC_GAME_URL=https://tih.biz.id` bila link/share perlu domain publik.
-4. Tambahkan domain `tih.biz.id` (dan `www` bila dipakai) di project web; tambahkan `api.tih.biz.id` di project API, atau pakai URL `*.vercel.app` dan perbarui rewrite di `vercel.json`.
+3. Env runtime tidak wajib (game memakai `/api` relative); `PUBLIC_GAME_URL=https://adminexcel.tih.biz.id` bila link/share perlu domain publik.
+4. Tambahkan domain `adminexcel.tih.biz.id` di project web; tambahkan `api.tih.biz.id` di project API, atau pakai URL `*.vercel.app` dan perbarui rewrite di `vercel.json`.
 
 ### 4. Migrate & seed (sekali)
 Dengan URL direct Neon:
@@ -73,10 +73,10 @@ Seed membuat baris `Info` (id 1), jadwal `Rilis` bab 4–9 (konten masih null), 
 
 ### 5. Verifikasi
 ```bash
-curl -fsS https://tih.biz.id/healthz
-curl -fsS https://tih.biz.id/api/info
+curl -fsS https://adminexcel.tih.biz.id/healthz
+curl -fsS https://adminexcel.tih.biz.id/api/info
 ```
-Lalu login Google (origin `https://tih.biz.id` wajib terdaftar di Google Cloud), buka `/admin`, dan uji redeem/klaim/traktir serta bab 4–9.
+Lalu login Google (origin `https://adminexcel.tih.biz.id` wajib terdaftar di Google Cloud), buka `/admin`, dan uji redeem/klaim/traktir serta bab 4–9.
 
 ### Keterbatasan
 - Rate limit `express-rate-limit` in-memory per instance serverless, bukan global; untuk batas global gunakan Upstash/Redis (mis. `@upstash/ratelimit`).
