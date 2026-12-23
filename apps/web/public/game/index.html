@@ -814,7 +814,7 @@ body.perak .grid td.sel{outline:3px solid #b8c4cc;box-shadow:0 0 0 1px #fff,0 0 
  .hb-lanjut{grid-area:lanjut}.hb-akhir{grid-area:akhir}.hb-hari{grid-area:hari}.hb-lain{grid-area:lain}
 }
 .hb-hari{order:1}.hb-akhir{order:2}.hb-lain{order:3}
-#sTitle .hb-akhir,#sTitle .hb-hari,#sTitle .hb-lain #bMap,#sTitle .hb-lain [data-pilihtema],#sTitle .hb-lain #bKamus,#sTitle .hb-lain [data-a="gameLain"],#sTitle .hb-lain [data-sup]{display:none}
+#sTitle .hb-akhir,#sTitle .hb-hari,#sTitle .hb-lain #bMap,#sTitle .hb-lain [data-pilihtema],#sTitle .hb-lain #bKamus,#sTitle .hb-lain [data-a="gameLain"],#sTitle .hb-lain [data-sup],#sMap .top [data-pilihtema],#sMap .top .modeb,#sMap .top .snd{display:none}
 #sTitle .hgo{background:var(--g);color:#fff;box-shadow:0 4px 12px #107c4140}#sTitle .hgo:hover{filter:brightness(1.07)}
 #sTitle .hrail button{border:0}
 .kbt{border-collapse:collapse;width:100%;font-size:14px}.kbt td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}.kbt td:first-child{white-space:nowrap}kbd{font:600 12.5px ui-monospace,monospace;background:var(--hd);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px}
@@ -1741,7 +1741,7 @@ function renderMap(){coins();sndUI();const t=totStars(),[r,n]=rankOf(t);
  $('#mRank').innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Jabatan: ${r[1]}</b><span class="st">★ ${t}/${LV.length*3}</span></div>
  <div class="meter"><i style="width:${n?Math.round((t-r[0])/(n[0]-r[0])*100):100}%"></i></div><div style="font-size:13px;color:var(--mute);margin-top:6px">${n?`Kumpulkan ${n[0]-t} bintang lagi untuk naik jadi ${n[1]}.`:`Jabatan tertinggi di Bab ${bab}!`}</div>`;
  $('#mRows').innerHTML=(bab===1?`<tr class="lv" data-i="-1"><td>0</td><td>Orientasi</td><td>Cara main</td><td class="st">${S.tut?'Selesai':'–'}</td></tr>`:'')+LV.map((l,i)=>{const lock=i+1>ST().unlocked;
- return `<tr class="${lock?'lock':'lv'}" data-i="${i}"><td>${i+1}</td><td>${lock?'Terkunci':esc(l.t)}</td><td>${esc(l.skill)}</td><td class="st">${ST().stars[i+1]?stars(ST().stars[i+1]):(S.lewat||{})[bab+'-'+(i+1)]?'Dilewati':'–'}</td></tr>`}).join('')}
+ return `<tr class="${lock?'lock':'lv'}" data-i="${i}"><td>${i+1}</td><td>${lock?(i===LV.length-1?'BOSS FINAL ':i===9?'BOSS ':'')+'Terkunci':esc(l.t)}</td><td>${esc(l.skill)}</td><td class="st">${ST().stars[i+1]?stars(ST().stars[i+1]):(S.lewat||{})[bab+'-'+(i+1)]?'Dilewati':'–'}</td></tr>`}).join('')}
 
 // ---------- tampilan sheet ----------
 const serDate=n=>{const d=new Date(Date.UTC(1899,11,30)+n*864e5);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear()};
@@ -2361,7 +2361,7 @@ async function muatRilis(){if(!window.AES)return;await muatDaftar();
   if((t&&now>=t)||AES.admin){let d=null;try{d=await ambilIsi(r.bab)}catch(e){}if(d){try{localStorage.setItem('aes-bab-'+r.bab,JSON.stringify(d))}catch(e){}if(!addBab(r.bab,d))break}else break}else break}
  newsUI();if(!$('#sTitle').classList.contains('hide'))renderTitle();if(!$('#sMap').classList.contains('hide'))renderMap()}
 function newsUI(){const adm=window.AES&&AES.admin,belum=x=>!x.rilis_at||new Date(x.rilis_at).getTime()>Date.now(),r=RILIS.find(x=>x.bab>BAB.length||(adm&&belum(x))),row=$('#hNewsRow'),catAdm=adm&&r&&r.bab<=BAB.length?' · Kamu admin, bab ini sudah bisa kamu mainkan':'';
- if(r&&r.rilis_at){row.classList.remove('hide');$('#hNewsT').innerHTML='Bab '+r.bab+' "'+esc(r.judul)+'" rilis dalam <span class="cd" data-cd="'+r.rilis_at+'">'+cdTeks(r.rilis_at)+'</span>';$('#hNewsS').textContent=tglRilis(r.rilis_at)+' · semua pemain main bersamaan'+catAdm}
+ if(r&&r.rilis_at){const due=new Date(r.rilis_at).getTime()<=Date.now();row.classList.remove('hide');if(due&&r.bab>BAB.length){$('#hNewsT').textContent='Bab '+r.bab+' "'+r.judul+'" segera hadir';$('#hNewsS').textContent='Konten sedang disiapkan oleh admin'+catAdm}else{$('#hNewsT').innerHTML='Bab '+r.bab+' "'+esc(r.judul)+'" rilis dalam <span class="cd" data-cd="'+r.rilis_at+'">'+cdTeks(r.rilis_at)+'</span>';$('#hNewsS').textContent=tglRilis(r.rilis_at)+' · semua pemain main bersamaan'+catAdm}}
  else if(INFO&&INFO.pengumuman_aktif&&INFO.pengumuman){row.classList.remove('hide');$('#hNewsT').textContent='Pengumuman';$('#hNewsS').textContent=INFO.pengumuman}
  else if(r){row.classList.remove('hide');$('#hNewsT').textContent='Bab '+r.bab+' "'+r.judul+'" sedang ditulis';$('#hNewsS').textContent='Tanggal rilis segera diumumkan di sini'+catAdm}
  else row.classList.add('hide');renum()}
