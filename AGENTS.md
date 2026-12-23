@@ -13,7 +13,7 @@ Single source of truth for any AI coding agent working in `minigame-adminexcel` 
   - API: Vercel project `aes-api` (root `apps/api`) → `https://api.tih.biz.id`.
   - DB: Neon Postgres `aes-db` (`sin1` Singapore, Free tier).
   - DNS: Cloudflare zone `tih.biz.id` (DNS-only CNAMEs for `adminexcel.tih.biz.id` and `api.tih.biz.id`, plus TXT `google-site-verification` on `adminexcel.tih.biz.id`).
-  - Auth: Google Cloud project `kawakib-access`, Web OAuth 2.0 Client ID `Admin Excel Simulator` (origin `https://adminexcel.tih.biz.id`). Keep separate from `Kawakib Panel`.
+  - Auth: Google Cloud project `kawakib-access`, Branding `Kawakib Apps` (`In production`, External, \$0, no app logo to avoid manual verification), Web OAuth 2.0 Client ID `Admin Excel Simulator` (origin `https://adminexcel.tih.biz.id`). Keep separate from `Kawakib Panel`.
 - **Local DB**: PostgreSQL 16 (`postgresql://aes:aes@localhost:5432/aes?schema=public`; Docker internal: `postgresql://aes:aes@db:5432/aes?schema=public`).
 
 ## 2. Core Behavior & Engineering Discipline (Ponytail / Senior Dev)
@@ -30,6 +30,7 @@ Single source of truth for any AI coding agent working in `minigame-adminexcel` 
 
 - **Auth scope (A4 only)**: Google OIDC ID token verification + JWT access (15m) + refresh rotation (`aes_rt` httpOnly cookie) + RBAC (`ADMIN_EMAIL`) + rate limiting + audit log. Email/password, registration, password reset, email verification, MFA, GitHub OAuth, and PKCE are out of scope unless explicitly requested.
 - **Game & reference integrity**: keep `apps/web/public/game/index.html` vanilla gameplay 1:1; all online API integration belongs in `apps/web/src/aes-shim.ts`. Never reintroduce old Supabase keys/URLs or `adminexcel.pages.dev` references. `public/game/offline.js` is reference-only and must not be routed or indexed.
+- **Branding & identity invariant**: owner/operator is **Kawakib** (`https://kawakib.ai.id/`), `ADMIN_EMAIL=kwkbkartono@gmail.com`, Threads `https://www.threads.com/@kwakibk`, Saweria `https://saweria.co/kwakibk`. Never reintroduce `adzoel@gmail.com`, `@ahmddzul`, `saweria.co/ahmddzul`, old Supabase keys/URLs, or `adminexcel.pages.dev` references; keep the 6 upstream `FREEkitiw` `pages.dev` `Game Lain` links hidden.
 - **Secrets & security**:
   - Never commit `.env` or print, log, copy, or paste secrets (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, Google OAuth Client Secret, tokens, passwords).
   - Never weaken auth, RBAC, input validation (Zod), `loginLimiter`, CORS, CSP, HSTS, or `X-Frame-Options: DENY`.
@@ -75,7 +76,9 @@ docker compose up --build -d                    # Full stack + Caddy HTTPS (self
   - Seeded chapters 4–9 intentionally have `konten = NULL` until an admin uploads `babN.json` via `/admin`.
 - **SEO & Google Search Console**: preserve `apps/web/public/robots.txt`, `apps/web/public/sitemap.xml`, `<link rel="canonical">`, `<meta name="robots">`, absolute OG/Twitter tags, JSON-LD `VideoGame`/`WebApplication` in `apps/web/public/game/index.html`, `metadataBase` in `apps/web/app/layout.tsx`, and the Cloudflare `TXT google-site-verification` record on `adminexcel.tih.biz.id`. Keep `/admin` marked `noindex` and disallowed in `robots.txt`.
 - **Rate limit limitation**: `express-rate-limit` is currently in-memory per serverless instance (not globally shared across Vercel instances; Upstash Redis is optional/deferred).
-- **OAuth consent warning**: if `kawakib-access` consent screen is in Testing mode, non-test Google accounts cannot sign in until published under Google Auth Platform → Audience.
+- **Responsive 1:1 & CSS hiding**: keep legacy `Beranda` sections (`#sTitle .hb-akhir`, `.hb-hari`, duplicated `.hb-lain` rows), `#sTitle .hrail [data-a="gameLain"]`, and extra `#sMap .top` buttons hidden via CSS (`display:none`) rather than deleting DOM nodes, so vanilla JS handlers (`renderTitle()`, `misiUI()`, `mejaUI()`, `oyenHome()`) never hit null errors.
+- **No `/rest/v1/` or unprefixed API calls**: `api(path, opts)` in `apps/web/src/aes-shim.ts` must always prefix relative paths with `/api`, `sb()` inline in `index.html` must route straight to `/api/traktir` and `/api/klaim/cek/`, and `muatDaftar()` must stay a no-op (chapters come from `/api/bab/:bab`, not `bab/daftar.json`).
+- **OAuth consent status**: `kawakib-access` is now `In production` (`Kawakib Apps`, Home/Privacy/Terms on `https://adminexcel.tih.biz.id/`). Leave the App logo empty so Google does not trigger manual verification for basic email/profile scopes.
 
 ### macOS Local Shell Gotchas
 
