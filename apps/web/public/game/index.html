@@ -2323,7 +2323,7 @@ $('#rMap').onclick=()=>{show('sMap');renderMap()};
 sndUI();
 // ---------- online: Halaman Pentraktir & paket kosmetik (REST API kita via shim) ----------
 const GAME_URL=location.origin;
-const SAWERIA='https://www.threads.com/@kwakibk';
+const SAWERIA='https://saweria.co/kwakibk';
 async function sb(path,body){
  const opts={credentials:'include',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000)};
  if(path.startsWith('aes_traktir')){const r=await fetch('/api/traktir'+path.slice('aes_traktir'.length),{...opts,method:'GET'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
@@ -2788,7 +2788,7 @@ function supDlg(){const k=kodeSaya();if(window.AES)AES.catat('tawar');const baru
  ${S.pack?'<div class="row"><button class="bg" data-a="hadiah">🎁 Hadiahkan paket ke 1 teman</button></div>':`<div class="pkg"><b class="pkgt">Paket Pentraktir, langsung aktif:</b><div class="pkgg"><span><i>🎨</i>4 tema meja kerja</span><span><i>🐱</i>Oyen + kostum</span><span><i>🏅</i>Rapor emas</span><span><i>📛</i>Namamu tampil di cerita</span></div><small>Namamu masuk Halaman Pentraktir, kredit, dan tabel karyawan di dalam cerita. Bonus 1 kode hadiah untuk temanmu. Cerita tetap sama untuk semua pemain.</small></div>`}
  <p class="kecil" style="text-align:center">Contoh: seharga segelas kopi. Tapi traktiran berapa pun tetap dapat paket lengkap, otomatis.</p>
  <div class="kode big"><span>Kode Pemain kamu</span><b>${k}</b></div>
- <a class="bg btnlink supgo" href="${SAWERIA}" target="_blank" rel="noopener" data-a="supGo">☕ Salin kode & hubungi @kwakibk</a>
+ <a class="bg btnlink supgo" href="${SAWERIA}" target="_blank" rel="noopener" data-a="supGo">☕ Salin kode & buka Saweria</a>
  <ol class="steps"><li>Kode tersalin otomatis saat tombol di atas ditekan.</li><li>Di Saweria: isi nominal, lalu <b>tempel kode di kolom PESAN</b>.</li><li>Kembali ke sini. Paket terbuka sendiri dalam 1–2 menit.</li></ol>
  ${!S.pack&&!S.trial?'<div class="row" style="justify-content:center"><button class="ghost" data-pilihtema>Coba gratis dulu (1 level)</button></div>':''}
  <details class="rd"><summary>Sudah bayar, lupa kode, atau punya kode redeem?</summary><div class="row"><button class="ghost" data-a="cek">Cek paket sekarang</button><button class="ghost" data-a="klaim">Lupa tempel kode?</button><button class="ghost" data-a="pen">Halaman Pentraktir</button></div><div class="row"><input id="rdIn" maxlength="24" placeholder="Contoh: TRAKTIR-AB12CD" autocapitalize="characters" style="flex:1;min-width:0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"><button class="bg" data-a="redeem">Pakai</button></div></details>
