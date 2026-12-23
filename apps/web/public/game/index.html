@@ -192,7 +192,7 @@ body.dark .fxtip{background:#2a2a1f;color:#eee;border-color:#6b5f2a}body.dark .f
   </div>
   <div class="sp-load"><div class="sp-bar"><i id="spBar"></i></div><div id="spMsg">Membuka Lembur.xlsx…</div></div>
   <div class="sp-tap">Ketuk untuk lewati</div>
-  <div class="sp-cr">Dibuat oleh @ahmddzul</div>
+  <div class="sp-cr">Dikelola oleh @kwakibk</div>
 </section>
 <section id="sOpen" class="op hide" aria-live="polite"></section>
 
@@ -301,7 +301,7 @@ body.dark .fxtip{background:#2a2a1f;color:#eee;border-color:#6b5f2a}body.dark .f
      <div class="htog"><button class="modeb">Mode gelap</button><button class="snd">Suara: nyala</button></div>
      <div id="hAdminRow" class="hide"><button id="bAdmin" class="hfile"><span class="hi">🛠️</span><span class="ht"><b>Dasbor Admin</b><small>Rilis bab, kode redeem, statistik</small></span><span class="chev">›</span></button></div>
     </div>
-    <div class="hfoot"><a class="credit" href="https://www.threads.com/@kwakibk" target="_blank" rel="noopener"><span>Dikelola oleh <b>@kwakibk</b></span></a><span>Progres tersimpan di perangkat ini · <a href="#" id="bBug">Lapor bug</a> · <a href="privasi.html">Privasi</a> · <a href="ketentuan.html">Ketentuan</a></span><span><a href="https://kawakib.ai.id/" target="_blank" rel="noopener">kawakib.ai.id</a> · Berdasarkan game karya @ahmddzul</span></div>
+    <div class="hfoot"><a class="credit" href="https://www.threads.com/@kwakibk" target="_blank" rel="noopener"><span>Dikelola oleh <b>@kwakibk</b></span></a><span>Progres tersimpan di perangkat ini · <a href="#" id="bBug">Lapor bug</a> · <a href="privasi.html">Privasi</a> · <a href="ketentuan.html">Ketentuan</a></span><span><a href="https://kawakib.ai.id/" target="_blank" rel="noopener">kawakib.ai.id</a></span></div>
    </div>
   </div>
  </div>
@@ -814,7 +814,7 @@ body.perak .grid td.sel{outline:3px solid #b8c4cc;box-shadow:0 0 0 1px #fff,0 0 
  .hb-lanjut{grid-area:lanjut}.hb-akhir{grid-area:akhir}.hb-hari{grid-area:hari}.hb-lain{grid-area:lain}
 }
 .hb-hari{order:1}.hb-akhir{order:2}.hb-lain{order:3}
-#sTitle .hb-akhir,#sTitle .hb-hari,#sTitle .hb-lain #bMap,#sTitle .hb-lain [data-pilihtema],#sTitle .hb-lain #bKamus,#sTitle .hb-lain [data-a="gameLain"],#sTitle .hb-lain [data-sup],#sMap .top [data-pilihtema],#sMap .top .modeb,#sMap .top .snd{display:none}
+#sTitle .hb-akhir,#sTitle .hb-hari,#sTitle .hb-lain #bMap,#sTitle .hb-lain [data-pilihtema],#sTitle .hb-lain #bKamus,#sTitle .hb-lain [data-a="gameLain"],#sTitle .hb-lain [data-sup],#sTitle .hrail [data-a="gameLain"],#sMap .top [data-pilihtema],#sMap .top .modeb,#sMap .top .snd{display:none}
 #sTitle .hgo{background:var(--g);color:#fff;box-shadow:0 4px 12px #107c4140}#sTitle .hgo:hover{filter:brightness(1.07)}
 #sTitle .hrail button{border:0}
 .kbt{border-collapse:collapse;width:100%;font-size:14px}.kbt td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}.kbt td:first-child{white-space:nowrap}kbd{font:600 12.5px ui-monospace,monospace;background:var(--hd);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px}
@@ -2323,7 +2323,7 @@ $('#rMap').onclick=()=>{show('sMap');renderMap()};
 sndUI();
 // ---------- online: Halaman Pentraktir & paket kosmetik (REST API kita via shim) ----------
 const GAME_URL=location.origin;
-const SAWERIA='https://saweria.co/ahmddzul';
+const SAWERIA='https://www.threads.com/@kwakibk';
 async function sb(path,body){
  const opts={credentials:'include',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000)};
  if(path.startsWith('aes_traktir')){const r=await fetch('/api/traktir'+path.slice('aes_traktir'.length),{...opts,method:'GET'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
@@ -2776,7 +2776,7 @@ async function drawCard(title,tot,max){const W=1080,H=1350,c=document.createElem
  if(rn>=3&&!packOn()){await new Promise(r=>{const im=new Image();im.onload=()=>{x.save();x.translate(820,880);x.rotate(-.12);x.fillStyle='#fff';x.beginPath();x.arc(80,80,96,0,7);x.fill();x.strokeStyle='#e2e8f0';x.lineWidth=4;x.stroke();x.drawImage(im,0,0,160,160);x.restore();r()};im.onerror=r;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(oyenSVG(rn>=10?'bos':'kaca'))})}
  x.fillStyle=ink;x.font='500 34px Inter, sans-serif';['Belajar Excel sambil','memecahkan misteri','kantor berhantu.'].forEach((l,i)=>x.fillText(l,120,790+i*50));
  x.fillStyle=g;x.font='700 36px Inter, sans-serif';x.fillText('Main gratis: '+GAME_URL.replace('https://',''),120,1180);
- x.fillStyle=ink;x.font='500 28px Inter, sans-serif';x.fillText('Dibuat oleh @ahmddzul',120,1230);
+ x.fillStyle=ink;x.font='500 28px Inter, sans-serif';x.fillText('Dikelola oleh @kwakibk',120,1230);
  return c.toDataURL('image/png')}
 // --- ajakan lihat paket (untuk pemain gratis) ---
 function teaseCard(){const d=document.createElement('div');d.className='askc';d.innerHTML=`<b>Sari:</b><p>Eh, lihat meja Rangga deh. Dia pakai tema Sakura, terus ada Oyen kecil pakai dasi nemenin dia kerja. Lucu banget!</p><div class="row"><button class="bg" data-pilihtema>Lihat & coba gratis</button><button class="ghost" data-x>Nanti</button></div>`;d.querySelector('[data-x]').onclick=()=>d.remove();chat.append(d);chat.scrollTop=1e6}
@@ -2788,7 +2788,7 @@ function supDlg(){const k=kodeSaya();if(window.AES)AES.catat('tawar');const baru
  ${S.pack?'<div class="row"><button class="bg" data-a="hadiah">🎁 Hadiahkan paket ke 1 teman</button></div>':`<div class="pkg"><b class="pkgt">Paket Pentraktir, langsung aktif:</b><div class="pkgg"><span><i>🎨</i>4 tema meja kerja</span><span><i>🐱</i>Oyen + kostum</span><span><i>🏅</i>Rapor emas</span><span><i>📛</i>Namamu tampil di cerita</span></div><small>Namamu masuk Halaman Pentraktir, kredit, dan tabel karyawan di dalam cerita. Bonus 1 kode hadiah untuk temanmu. Cerita tetap sama untuk semua pemain.</small></div>`}
  <p class="kecil" style="text-align:center">Contoh: seharga segelas kopi. Tapi traktiran berapa pun tetap dapat paket lengkap, otomatis.</p>
  <div class="kode big"><span>Kode Pemain kamu</span><b>${k}</b></div>
- <a class="bg btnlink supgo" href="${SAWERIA}" target="_blank" rel="noopener" data-a="supGo">☕ Salin kode & buka Saweria</a>
+ <a class="bg btnlink supgo" href="${SAWERIA}" target="_blank" rel="noopener" data-a="supGo">☕ Salin kode & hubungi @kwakibk</a>
  <ol class="steps"><li>Kode tersalin otomatis saat tombol di atas ditekan.</li><li>Di Saweria: isi nominal, lalu <b>tempel kode di kolom PESAN</b>.</li><li>Kembali ke sini. Paket terbuka sendiri dalam 1–2 menit.</li></ol>
  ${!S.pack&&!S.trial?'<div class="row" style="justify-content:center"><button class="ghost" data-pilihtema>Coba gratis dulu (1 level)</button></div>':''}
  <details class="rd"><summary>Sudah bayar, lupa kode, atau punya kode redeem?</summary><div class="row"><button class="ghost" data-a="cek">Cek paket sekarang</button><button class="ghost" data-a="klaim">Lupa tempel kode?</button><button class="ghost" data-a="pen">Halaman Pentraktir</button></div><div class="row"><input id="rdIn" maxlength="24" placeholder="Contoh: TRAKTIR-AB12CD" autocapitalize="characters" style="flex:1;min-width:0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"><button class="bg" data-a="redeem">Pakai</button></div></details>

@@ -31,7 +31,7 @@ npm run dev -w apps/api      # http://localhost:3001
 npm run dev -w apps/web      # http://localhost:3000
 ```
 
-Akun admin: login dengan Google memakai email yang ada di `ADMIN_EMAIL` (default `adzoel@gmail.com`).
+Akun admin: login dengan Google memakai email yang ada di `ADMIN_EMAIL` (default `kwkbkartono@gmail.com`).
 Panel: `/admin` (di root web, direkriKe ke `public/game/admin.html`).
 
 ## Variabel lingkungan (`.env.example`)

@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import request from 'supertest';
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'adzoel@gmail.com';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'kwkbkartono@gmail.com';
 
 const GoogleMock = vi.hoisted(() => {
-  const ADMIN_EMAIL_LITERAL = 'adzoel@gmail.com';
+  const ADMIN_EMAIL_LITERAL = 'kwkbkartono@gmail.com';
   const tokens: Record<string, { sub: string; email: string; name?: string; picture?: string }> = {
     'kk-admin-aaaaaaaaaaaaaaaaaaaa': { sub: 'sub-admin', email: ADMIN_EMAIL_LITERAL, name: 'Admin Demo' },
     'kk-player1-bbbbbbbbbbbbbbbbbbbb': { sub: 'sub-p1', email: 'p1@example.com', name: 'Player Satu' },
