@@ -10,7 +10,8 @@
     let mengirim = false, statGagal = 0, statLagi = 0, statT = 0;
     const bearer = () => access ? { Authorization: `Bearer ${access}` } : {};
     async function api(path, opts = {}) {
-      const send = () => fetch(path, {
+      const url = path.startsWith("/api/") || path === "/api" ? path : "/api" + (path.startsWith("/") ? path : "/" + path);
+      const send = () => fetch(url, {
         ...opts,
         credentials: "include",
         headers: { "Content-Type": "application/json", ...bearer(), ...opts.headers || {} }

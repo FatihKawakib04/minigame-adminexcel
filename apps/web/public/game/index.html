@@ -814,6 +814,7 @@ body.perak .grid td.sel{outline:3px solid #b8c4cc;box-shadow:0 0 0 1px #fff,0 0 
  .hb-lanjut{grid-area:lanjut}.hb-akhir{grid-area:akhir}.hb-hari{grid-area:hari}.hb-lain{grid-area:lain}
 }
 .hb-hari{order:1}.hb-akhir{order:2}.hb-lain{order:3}
+#sTitle .hb-akhir,#sTitle .hb-hari,#sTitle .hb-lain #bMap,#sTitle .hb-lain [data-pilihtema],#sTitle .hb-lain #bKamus,#sTitle .hb-lain [data-a="gameLain"],#sTitle .hb-lain [data-sup]{display:none}
 #sTitle .hgo{background:var(--g);color:#fff;box-shadow:0 4px 12px #107c4140}#sTitle .hgo:hover{filter:brightness(1.07)}
 #sTitle .hrail button{border:0}
 .kbt{border-collapse:collapse;width:100%;font-size:14px}.kbt td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}.kbt td:first-child{white-space:nowrap}kbd{font:600 12.5px ui-monospace,monospace;background:var(--hd);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px}
@@ -2323,7 +2324,11 @@ sndUI();
 // ---------- online: Halaman Pentraktir & paket kosmetik (REST API kita via shim) ----------
 const GAME_URL=location.origin;
 const SAWERIA='https://saweria.co/ahmddzul';
-async function sb(path,body){const r=await fetch('/rest/v1/'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(8000)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function sb(path,body){
+ const opts={credentials:'include',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000)};
+ if(path.startsWith('aes_traktir')){const r=await fetch('/api/traktir'+path.slice('aes_traktir'.length),{...opts,method:'GET'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+ if(path==='rpc/aes_cek'){const r=await fetch('/api/klaim/cek/'+encodeURIComponent((body&&body.p_kode)||''),{...opts,method:'GET'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();return j.jumlah}
+ const r=await fetch('/api/'+path.replace(/^\/+/,''),{...opts,method:body?'POST':'GET',body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 function kodeSaya(){if(S.kode&&S.kode.startsWith('LB-')){S.kode='AE-'+S.kode.slice(3);save()}if(!S.kode){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(8);crypto.getRandomValues(b);S.kode='AE-'+[...b].map(x=>a[x%a.length]).join('');save()}return S.kode}
 async function cekPaket(diam){try{const n=await sb('rpc/aes_cek',{p_kode:kodeSaya()});if(n>0&&!S.pack){S.pack=true;save();applyTheme();snd('coin');modal(`<h3>Paket Pentraktir terbuka!</h3><p>Terima kasih sudah mentraktir. Oyen sampai pakai dasi untuk menyambutmu.</p><ul class="goals"><li><b>Tema</b> Malam Jumat, Kantor Sakura, Retro 98, Batik Senin</li><li><b>Oyen</b> Pendamping kerja + kostum</li><li><b>Rapor</b> Bingkai emas dan gelar Karyawan Teladan</li><li><b>Terima kasih</b> Namamu masuk kredit akhir bab dan Halaman Pentraktir</li></ul><div class="row"><button class="bg" data-a="tema">Pilih tema</button><button class="ghost" data-a="close">Nanti</button></div>`)}else if(!diam)toast(n>0?'Paket sudah terbuka. Terima kasih!':'Belum ada traktiran dengan kode '+S.kode+'. Kalau baru saja mentraktir, tunggu 1 menit lalu cek lagi.');return n>0}catch(e){if(!diam)toast('Tidak bisa mengecek. Pastikan internet menyala, lalu coba lagi.');return null}}
 
@@ -2336,7 +2341,7 @@ function renum(){let i=1;document.querySelectorAll('#sTitle .hg tbody tr').forEa
 function addBab(n,d){if(!d||!d.lv||BAB.some(b=>b.n===n)||n!==BAB.length+1)return false;BAB.push({n,t:d.t,sub:d.sub,lv:d.lv});if(d.chars)Object.assign(P,d.chars);if(d.kamus)d.kamus.forEach(k=>{if(!KAMUS.some(x=>x.id===k.id))KAMUS.push(k)});$('#kList').innerHTML=KAMUS.map((k,i)=>kCard(k,i===0)).join('');$('#hSub').textContent='Bab 1–'+BAB.length+' · Belajar Excel + misteri kantor';return true}
 // Isi bab diunduh dari Cloudflare (folder bab/). Bab yang belum rilis terkunci; kuncinya diminta ke server saat rilis.
 let DAFTAR={};
-async function muatDaftar(){try{const r=await fetch('bab/daftar.json',{cache:'no-cache'});if(r.ok)DAFTAR=await r.json()}catch(e){}}
+async function muatDaftar(){}
 async function ambilIsi(n){const e=DAFTAR[n];if(!e)return AES.ambilBab(n,kodeSaya());let d=null,kunci=null;
  if(e.k){try{kunci=await AES.kunciBab(n,e.v)}catch(x){if(e.c&&Date.now()>=Date.parse(e.at))kunci=e.c} // server mati: pakai jadwal cadangan
   if(!kunci)return null}

@@ -14,8 +14,10 @@
 
   // fetch dengan refresh sekali kalau access token kedaluwarsa (401)
   async function api(path: string, opts: RequestInit & { retry?: boolean } = {}) {
+    // Prefix all relative API paths with /api so calls never hit root 404s.
+    const url = path.startsWith('/api/') || path === '/api' ? path : '/api' + (path.startsWith('/') ? path : '/' + path);
     const send = () =>
-      fetch(path, {
+      fetch(url, {
         ...opts,
         credentials: 'include',
         headers: { 'Content-Type': 'application/json', ...bearer(), ...(opts.headers || {}) },
