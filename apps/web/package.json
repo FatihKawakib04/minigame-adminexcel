@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "npm run build:shim && next build",
     "start": "next start",
-    "lint": "next lint || tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit",
     "test:unit": "vitest run"
   },
   "dependencies": {
