@@ -28,16 +28,20 @@ test.describe('Admin Excel Simulator E2E', () => {
     await page.waitForFunction(() => typeof (window as unknown as { AES?: unknown }).AES === 'object');
 
     const assetStatuses = await page.evaluate(async () => {
-      const paths = ['/online.js', '/manifest.json', '/sw.js', '/assets/icon-192.png'];
+      const paths = ['/online.js', '/manifest.json', '/sw.js', '/assets/icon-192.png', '/robots.txt', '/sitemap.xml'];
       return Promise.all(
         paths.map(async (p) => {
           const r = await fetch(p);
-          return { path: p, status: r.status };
+          const text = p === '/sitemap.xml' ? await r.text() : '';
+          return { path: p, status: r.status, text };
         }),
       );
     });
     for (const a of assetStatuses) {
       expect(a.status, `asset ${a.path}`).toBe(200);
+      if (a.path === '/sitemap.xml') {
+        expect(a.text).toContain('https://adminexcel.tih.biz.id/');
+      }
     }
 
     const brokenImages = await page.evaluate(() =>

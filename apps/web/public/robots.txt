@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /api/
+Disallow: /game/admin.html
+Disallow: /game/offline.js
+
+Sitemap: https://adminexcel.tih.biz.id/sitemap.xml

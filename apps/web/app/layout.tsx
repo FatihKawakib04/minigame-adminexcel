@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://adminexcel.tih.biz.id'),
   title: 'Admin Excel Simulator',
   description:
     'Karyawan yang sudah meninggal masih absen tiap hari. Belajar Excel sambil memecahkan misteri kantor berhantu. Gratis, main di HP.',
+  alternates: { canonical: '/' },
   icons: {
     icon: '/game/assets/icon-192.png',
     apple: '/game/assets/icon-180.png',
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Admin Excel Simulator',
     description: 'Belajar Excel sambil memecahkan misteri kantor berhantu.',
+    url: 'https://adminexcel.tih.biz.id',
     images: ['/game/assets/og-image.png'],
     type: 'website',
   },
