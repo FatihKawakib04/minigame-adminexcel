@@ -26,7 +26,7 @@ services:
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-me-access-secret-min-32-chars!!}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-me-refresh-secret-min-32-chars!}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-adzoel@gmail.com}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-kwkbkartono@gmail.com}
       CORS_ORIGINS: http://localhost:3000,http://localhost:8080
       COOKIE_SECURE: 'false'
     depends_on:
