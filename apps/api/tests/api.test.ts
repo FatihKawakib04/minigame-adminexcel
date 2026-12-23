@@ -431,5 +431,26 @@ describe('admin', () => {
     expect(balas.body.balasAt).toBeTruthy();
     const del = await request(app).delete(`/api/admin/ulasan/${ul.body.id}`).set(bearer(a.accessToken));
     expect(del.status).toBe(204);
+
+    // Extra branch coverage without exceeding loginLimiter (20/15m)
+    const cfg = await request(app).get('/api/auth/config');
+    expect(cfg.status).toBe(200);
+    expect(cfg.body).toHaveProperty('googleClientId');
+    const meCookie = await request(app).get('/api/auth/me').set('Cookie', a.cookie);
+    expect(meCookie.status).toBe(200);
+    expect(meCookie.body.user.email).toBe(ADMIN_EMAIL);
+    const cekMissing = await request(app).post('/api/redeem/cek').send({ kode: 'NOPE999' });
+    expect(cekMissing.status).toBe(200);
+    expect(cekMissing.body.valid).toBe(false);
+    const redeemMissing = await request(app).post('/api/redeem').set(bearer(a.accessToken)).send({ kode: 'NOPE999' });
+    expect(redeemMissing.status).toBe(400);
+    expect(redeemMissing.body.ok).toBe(false);
+    expect((await request(app).get('/api/info')).status).toBe(200);
+    expect((await request(app).get('/api/kopi')).status).toBe(200);
+    expect((await request(app).get('/api/does-not-exist')).status).toBe(404);
+    expect((await request(app).get('/api/admin/bab/9999').set(bearer(a.accessToken))).status).toBe(404);
+    expect((await request(app).get('/api/admin/ref/NOPE999').set(bearer(a.accessToken))).status).toBe(200);
+    expect((await request(app).get('/api/admin/info').set(bearer(a.accessToken))).status).toBe(200);
+    expect((await request(app).get('/api/admin/ringkas').set(bearer(a.accessToken))).status).toBe(200);
   });
 });

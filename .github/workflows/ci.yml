@@ -44,6 +44,10 @@ jobs:
         run: npm run lint
       - name: Build web (incl. shim)
         run: npm run build --workspace apps/web
-      - name: Test API
+      - name: Test API (with coverage gate)
         working-directory: apps/api
-        run: npm test
+        run: npm run test:coverage
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: E2E browser tests (Playwright)
+        run: npm run test:e2e:browser
