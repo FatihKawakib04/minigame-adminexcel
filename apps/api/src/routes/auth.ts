@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { env } from '../config.js';
 import { errorHandler, validate, wrap } from '../middleware/http.js';

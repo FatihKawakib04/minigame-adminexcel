@@ -3,7 +3,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { pinoHttp } from 'pino-http';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { env } from './config.js';
 import { logger } from './lib/logger.js';
 import { errorHandler } from './middleware/http.js';
@@ -15,8 +15,12 @@ export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
 
+  // Support both ESM default export and Vercel's CJS/namespace TS check for helmet.
+  const helmetFn = (
+    (helmet as unknown as { default?: (opts?: Record<string, unknown>) => express.RequestHandler }).default ?? helmet
+  ) as (opts?: Record<string, unknown>) => express.RequestHandler;
   app.use(
-    helmet({
+    helmetFn({
       contentSecurityPolicy: false, // game statis inline-script; CSP ketat dipasang di reverse proxy (Caddy)
       crossOriginEmbedderPolicy: false,
     }),
