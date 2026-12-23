@@ -61,10 +61,12 @@ docs/         audit, arsitektur, ERD, OpenAPI, alur auth, deployment, runbook
 ```bash
 npm run lint -w apps/api && npm run lint -w apps/web   # tsc --noEmit
 npm run build -w apps/web                              # build shim + Next
-cd apps/api && npm test                                # vitest (butuh Postgres)
+cd apps/api && npm run test:coverage                   # vitest + coverage gate >=70% (butuh Postgres)
+npm run test:e2e:browser                               # Playwright E2E browser → API → DB (butuh Postgres)
+bash scripts/e2e.sh                                    # smoke HTTP (butuh Postgres)
 ```
 
-CI (`.github/workflows/ci.yml`) menjalankan migrate, lint, build, dan test di setiap push/PR.
+CI (`.github/workflows/ci.yml`) menjalankan migrate, lint, build, coverage gate API, dan Playwright E2E di setiap push/PR.
 
 ## Dokumentasi
 

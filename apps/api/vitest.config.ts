@@ -17,5 +17,17 @@ export default defineConfig({
     pool: 'forks',
     hookTimeout: 30_000,
     testTimeout: 30_000,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: ['src/index.ts'],
+      reporter: ['text', 'json-summary'],
+      thresholds: {
+        lines: 70,
+        statements: 70,
+        functions: 70,
+        branches: 70,
+      },
+    },
   },
 });
