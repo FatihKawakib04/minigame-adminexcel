@@ -17,8 +17,9 @@ COPY apps/api/package.json apps/api/
 COPY apps/api/prisma ./apps/api/prisma
 RUN npm ci --workspace apps/api
 COPY --from=build /app/apps/api/dist ./apps/api/dist
-COPY --from=build /app/apps/api/node_modules/.prisma ./node_modules/.prisma
-COPY --from=build /app/apps/api/node_modules/@prisma/client ./node_modules/@prisma/client
+COPY --from=build /app/apps/api/dist ./apps/api/dist
+COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
+COPY --from=build /app/node_modules/@prisma/client ./node_modules/@prisma/client
 EXPOSE 3001
 # migrate deploy lalu jalankan server (idempotent, aman dipanggil berulang)
-CMD ["sh", "-c", "npx prisma migrate deploy && node apps/api/dist/index.js"]
+CMD ["sh", "-c", "cd apps/api && npx prisma migrate deploy && npx prisma db seed && node dist/index.js"]
