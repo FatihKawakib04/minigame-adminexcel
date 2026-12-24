@@ -33,6 +33,7 @@ export function DeskCanvas({
   const [selected, setSelected] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [tab, setTab] = useState<'laci' | 'toko'>('toko');
+  const draggingRef = useRef<string | null>(null);
   const dragOffset = useRef<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
 
   const placedIds = Object.keys(layout)
@@ -51,13 +52,14 @@ export function DeskCanvas({
     const px = ((e.clientX - rect.left) / rect.width) * 100;
     const py = ((e.clientY - rect.top) / rect.height) * 100;
     dragOffset.current = { dx: cur[0] - px, dy: cur[1] - py };
+    draggingRef.current = id;
     setSelected(id);
     setDragging(id);
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
 
   const handlePointerMove = (id: string, e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragging !== id || !stageRef.current) return;
+    if (draggingRef.current !== id || !stageRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
     const px = ((e.clientX - rect.left) / rect.width) * 100 + dragOffset.current.dx;
     const py = ((e.clientY - rect.top) / rect.height) * 100 + dragOffset.current.dy;
@@ -69,7 +71,8 @@ export function DeskCanvas({
   };
 
   const handlePointerUp = () => {
-    if (dragging) {
+    if (draggingRef.current) {
+      draggingRef.current = null;
       setDragging(null);
       onSound('tap');
     }
