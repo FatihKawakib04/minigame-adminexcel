@@ -1,5 +1,5 @@
 // Admin Excel Simulator — lapisan online (window.AES) untuk REST API kita.
-// Game vanilla di public/game/index.html tidak berubah: ia memanggil window.AES,
+// Game vanilla di public/game/game.js tidak berubah: ia memanggil window.AES,
 // dan file ini memetakan setiap fungsi ke endpoint /api (JWT access 15 menit +
 // refresh rotation httpOnly cookie `aes_rt`). Dibundle dengan esbuild menjadi public/game/online.js.
 (() => {
