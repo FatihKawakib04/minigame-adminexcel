@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 // Backward-compatible rewrites for legacy URLs (OAuth consent, GSC sitemap, static assets).
 // Core routes (/, /admin, /ketentuan, /privasi) are served directly by Next.js App Router.
 const RULES: Record<string, string> = {
+  '/': '/game/index.html',
   '/admin.html': '/admin',
   '/ketentuan.html': '/ketentuan',
   '/privasi.html': '/privasi',
@@ -24,6 +25,22 @@ function buildEnforcingCsp(nonce: string): string {
     'frame-src https://accounts.google.com',
     "manifest-src 'self'",
     "worker-src 'self'",
+  ].join('; ');
+}
+
+// shortcut: the original single-file game uses inline scripts/styles, so "/" gets 'unsafe-inline' instead of a nonce; move to hashes if the engine is ever split.
+function buildGameCsp(): string {
+  return [
+    "default-src 'self'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com",
+    "connect-src 'self' https://accounts.google.com https://apis.google.com",
+    'frame-src https://accounts.google.com',
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "media-src 'self' data: blob:",
   ].join('; ');
 }
 
@@ -49,7 +66,7 @@ export function middleware(req: NextRequest) {
   }
 
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  const csp = buildEnforcingCsp(nonce);
+  const csp = pathname === '/' ? buildGameCsp() : buildEnforcingCsp(nonce);
   const reqHeaders = new Headers(req.headers);
   reqHeaders.set('x-nonce', nonce);
   reqHeaders.set('Content-Security-Policy', csp);
