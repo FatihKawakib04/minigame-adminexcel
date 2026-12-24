@@ -13,7 +13,7 @@ const RULES: Record<string, string> = {
 
 const API_URL = process.env.API_URL || 'http://localhost:3001';
 
-function buildReportOnlyCsp(nonce: string): string {
+function buildEnforcingCsp(nonce: string): string {
   return [
     "default-src 'self'",
     "img-src 'self' data:",
@@ -49,8 +49,10 @@ export function middleware(req: NextRequest) {
   }
 
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const csp = buildEnforcingCsp(nonce);
   const reqHeaders = new Headers(req.headers);
   reqHeaders.set('x-nonce', nonce);
+  reqHeaders.set('Content-Security-Policy', csp);
 
   const dst = RULES[pathname];
   const res = dst
@@ -70,7 +72,7 @@ export function middleware(req: NextRequest) {
     !pathname.endsWith('.json') &&
     !pathname.endsWith('.webmanifest')
   ) {
-    res.headers.set('Content-Security-Policy-Report-Only', buildReportOnlyCsp(nonce));
+    res.headers.set('Content-Security-Policy', csp);
   }
 
   return res;

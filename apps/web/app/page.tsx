@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import GameClientLoader from '@/components/GameClientLoader';
 
 const jsonLd = {
@@ -12,11 +13,13 @@ const jsonLd = {
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const nonce = (await headers()).get('x-nonce') || undefined;
   return (
     <>
       <script
         type="application/ld+json"
+        nonce={nonce}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <GameClientLoader />
