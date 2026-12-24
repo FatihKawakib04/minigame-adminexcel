@@ -3,13 +3,14 @@
 import { useEffect, useState } from 'react';
 import {
   BADGES,
-  DESK_ITEMS,
+  type DeskLayoutMap,
   getRank,
   THEMES,
 } from '@/data/game-extras';
 import type { SoundKind, ThemeId } from '@/lib/audio';
 import { apiJson, type AuthUser } from '@/lib/auth-client';
 import type { GameProgress } from '@/lib/game-types';
+import { DeskCanvas } from './DeskCanvas';
 import styles from './game.module.css';
 
 export type ModalKind = 'meja' | 'lencana' | 'papan' | 'ulasan' | 'redeem' | 'tema' | null;
@@ -39,6 +40,7 @@ export interface GameModalsProps {
   onSound: (kind: SoundKind) => void;
   onThemeChange: (t: ThemeId) => void;
   onBuyDeskItem: (id: string, price: number) => void;
+  onUpdateDeskLayout: (next: DeskLayoutMap) => void;
   onRedeemSuccess: () => void;
 }
 
@@ -52,6 +54,7 @@ export function GameModals({
   onSound,
   onThemeChange,
   onBuyDeskItem,
+  onUpdateDeskLayout,
   onRedeemSuccess,
 }: GameModalsProps) {
   const [papan, setPapan] = useState<PapanRow[]>([]);
@@ -85,8 +88,9 @@ export function GameModals({
 
   if (!active) return null;
 
-  const meja = (progress.meja ?? {}) as { punya?: Record<string, number> };
+  const meja = (progress.meja ?? {}) as { punya?: Record<string, number>; l?: Record<string, DeskLayoutMap> };
   const owned = meja.punya ?? {};
+  const deskLayout: DeskLayoutMap = meja.l?.['1'] ?? {};
   const badgeMap = (progress.lencana ?? {}) as Record<string, number>;
   const rank = getRank(totalStars);
 
@@ -178,33 +182,15 @@ export function GameModals({
       <div className={`${styles.modal} ${styles.modalWide}`} onClick={(e) => e.stopPropagation()}>
         {active === 'meja' && (
           <>
-            <h3>Meja Kerjaku · Koin: {progress.coins ?? 0}</h3>
-            <div className={styles.itemGrid}>
-              {DESK_ITEMS.map((item) => {
-                const isOwned = Boolean(owned[item.id]);
-                const canAfford = (progress.coins ?? 0) >= item.price;
-                return (
-                  <div key={item.id} className={styles.shopCard}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={item.image} alt={item.name} className={styles.shopImg} />
-                    <strong>{item.name}</strong>
-                    <small>{item.desc}</small>
-                    {isOwned ? (
-                      <span className={styles.ownedTag}>Dimiliki ✓</span>
-                    ) : (
-                      <button
-                        type="button"
-                        className={styles.btnCheck}
-                        disabled={!canAfford}
-                        onClick={() => onBuyDeskItem(item.id, item.price)}
-                      >
-                        Beli ({item.price} koin)
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <h3>Meja Kerjaku</h3>
+            <DeskCanvas
+              coins={progress.coins ?? 0}
+              owned={owned}
+              layout={deskLayout}
+              onSound={onSound}
+              onBuy={onBuyDeskItem}
+              onUpdateLayout={onUpdateDeskLayout}
+            />
           </>
         )}
 
