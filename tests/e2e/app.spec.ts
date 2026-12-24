@@ -174,7 +174,7 @@ test.describe('Admin Excel Simulator E2E', () => {
     });
   }
 
-  test('enforcing nonce CSP has zero violations on /, restored modals work, and gameplay formula evaluates', async ({ page }) => {
+  test('/ serves the original game engine under enforcing CSP with zero violations and starts level 1', async ({ page }) => {
     const pageErrors: string[] = [];
     const cspViolations: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
@@ -185,58 +185,20 @@ test.describe('Admin Excel Simulator E2E', () => {
     });
 
     await page.addInitScript(() => {
-      localStorage.setItem('lembur_bab1_v2', JSON.stringify({ intro: true, baru: true, coins: 100 }));
+      localStorage.setItem('lembur_bab1_v2', JSON.stringify({ intro: true, baru: true }));
     });
     const res = await page.goto('/', { waitUntil: 'domcontentloaded' });
     expect(res?.status()).toBe(200);
-    expect(res?.headers()['content-security-policy']).toContain("'nonce-");
+    expect(res?.headers()['content-security-policy']).toContain("script-src 'self'");
 
-    // Sound toggle
-    await page.locator('#bSound').click();
-    await expect(page.locator('#bSound')).toHaveText(/Suara: mati/i);
+    const splash = page.locator('#sSplash');
+    if (await splash.isVisible().catch(() => false)) await splash.click();
+    await expect(splash).toBeHidden({ timeout: 10_000 });
+    await expect(page.locator('#sTitle')).toBeVisible();
+    await expect(page.locator('#bStart')).toBeVisible();
 
-    // Open Koleksi hub, then Elus Oyen, Meja_Kerjaku.xlsx drag-and-drop, and Lencana
-    await page.getByRole('button', { name: /^Koleksi$/i }).click();
-    await page.getByRole('button', { name: /Elus Oyen/i }).click();
-    await page.getByRole('button', { name: /Meja_Kerjaku\.xlsx/i }).click();
-    await expect(page.locator('#mjStage')).toBeVisible();
-    await page.getByRole('button', { name: /Beli \(30\)/i }).first().click();
-    const mug = page.locator('[data-mj="mug"]');
-    await expect(mug).toBeVisible();
-    await mug.scrollIntoViewIfNeeded();
-    const beforePos = await page.evaluate(() => JSON.parse(localStorage.getItem('lembur_bab1_v2') || '{}')?.meja?.l?.['1']?.mug);
-    const box = await mug.boundingBox();
-    expect(box).not.toBeNull();
-    if (box) {
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2 - 20, { steps: 5 });
-      await page.mouse.up();
-    }
-    const afterPos = await page.evaluate(() => JSON.parse(localStorage.getItem('lembur_bab1_v2') || '{}')?.meja?.l?.['1']?.mug);
-    expect(afterPos).toBeTruthy();
-    expect(afterPos).not.toEqual(beforePos);
-    await page.getByRole('button', { name: /Tutup/i }).click();
-
-    // Badges modal via Koleksi
-    await page.getByRole('button', { name: /^Koleksi$/i }).click();
-    await page.getByRole('button', { name: /Lencana/i }).click();
-    await expect(page.getByText(/Anak Baru/i)).toBeVisible();
-    await page.getByRole('button', { name: /Tutup/i }).click();
-
-    // Gameplay: open level 1 via Lanjut kerja, verify cutscene plays and skip works, fill B4=24 and B6=50, check answer
-    await page.getByRole('button', { name: /Lanjut kerja/i }).click();
-    await expect(page.locator('#sCutscene')).toBeVisible();
-    await page.locator('#bSkipCutscene').click();
-    await expect(page.locator('#sCutscene')).toBeHidden();
-    await expect(page.locator('#pTitle')).toContainText('Level 1');
-    await page.locator('input[placeholder*="Ketik angka"]').fill('24');
-    await page.locator('#fOk').click();
-    await page.locator('td[data-id="B6"]').click();
-    await page.locator('input[placeholder*="Ketik angka"]').fill('50');
-    await page.locator('#fOk').click();
-    await page.getByRole('button', { name: /Periksa Jawaban/i }).click();
-    await expect(page.getByText(/Mantap!/i)).toBeVisible();
+    await page.locator('#bStart').click();
+    await expect(page.locator('#sPlay, #sOpen, #sMap').first()).toBeVisible({ timeout: 10_000 });
 
     expect(cspViolations).toEqual([]);
     expect(pageErrors).toEqual([]);

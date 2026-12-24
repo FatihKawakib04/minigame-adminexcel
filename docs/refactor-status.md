@@ -12,3 +12,6 @@ Refactor penuh dari arsitektur HTML vanilla ke **Next.js 15 + React 19 + TypeScr
 7. **Legal Pages App Router** (`apps/web/app/ketentuan/page.tsx`, `apps/web/app/privasi/page.tsx`) — rewrite kompatibilitas `/ketentuan.html` & `/privasi.html`.
 8. **Enforcing Nonce-based CSP** — header `Content-Security-Policy` enforcing per-request di `apps/web/middleware.ts` (`force-dynamic` di `app/layout.tsx`, `nonce` pada JSON-LD `app/page.tsx`, CSP statis duplikat di `vercel.json` dihapus).
 9. **Legacy Cleanup & Docs** — 0 file `.html` tersisa di repo; `AGENTS.md` diperbarui sesuai arsitektur Next.js App Router.
+
+## Update: pemulihan engine asli
+UI game React (`ExcelGame` dkk) dihapus karena jauh dari referensi 1:1. `/` kembali menyajikan engine asli `public/game/index.html` (dipulihkan dari commit `d6ffc66^`); admin dan legal tetap App Router.
