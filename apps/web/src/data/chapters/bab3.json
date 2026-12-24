@@ -1,0 +1,1843 @@
+{
+  "bab": 3,
+  "judul": "Sang Kepala Gudang",
+  "sub": "Senin sampai Rabu: mengikuti jejak barang yang hilang.",
+  "lv": [
+    {
+      "t": "Kode barang",
+      "skill": "Gabung teks &",
+      "goal": "Susun kode barang kantor untuk dicocokkan dengan iklan di internet.",
+      "par": 75,
+      "cols": "ABC",
+      "rows": 6,
+      "edit": [
+        "C2"
+      ],
+      "drag": {
+        "src": "C2",
+        "to": 6
+      },
+      "kamus": [
+        "gabung",
+        "isi"
+      ],
+      "data": {
+        "A1": "Kategori",
+        "B1": "Nomor",
+        "C1": "Kode barang",
+        "A2": "LAP",
+        "B2": 41,
+        "A3": "LAP",
+        "B3": 42,
+        "A4": "PRJ",
+        "B4": 12,
+        "A5": "LAP",
+        "B5": 44,
+        "A6": "CAM",
+        "B6": 7
+      },
+      "ans": {
+        "C2": [
+          "LAP-41",
+          "&"
+        ],
+        "C3": [
+          "LAP-42"
+        ],
+        "C4": [
+          "PRJ-12"
+        ],
+        "C5": [
+          "LAP-44"
+        ],
+        "C6": [
+          "CAM-7"
+        ]
+      },
+      "task": "Di C2: =A2&\"-\"&B2 (kategori, tanda strip, nomor), lalu tarik sampai C6.",
+      "chips": [
+        "=",
+        "&",
+        "\"-\""
+      ],
+      "intro": [
+        [
+          "sys",
+          "Senin, pukul 07.30. Minggu kedua."
+        ],
+        [
+          "sari",
+          "Pagi! Aku taruh Madu Habbat HNI di pantry. Oyen, itu bukan untukmu."
+        ],
+        [
+          "darto",
+          "Sebelum saya bicara dengan direksi, kita butuh bukti yang rapi. Bukan dugaan."
+        ],
+        [
+          "r",
+          "Akhir pekan aku mencari di internet. Ada iklan laptop bekas yang nomor serinya mirip punya kantor."
+        ],
+        {
+          "choice": [
+            "Kamu kerja akhir pekan juga?",
+            "Rangga, kamu nggak punya kehidupan di luar kantor ya?"
+          ],
+          "who": "r",
+          "reply": [
+            "{mas:Penasaran. Dan aku ingin ini cepat selesai. Kasihan kamu lembur terus, Bro.|mbak:Penasaran. Dan... aku ingin ini cepat selesai, demi kamu juga.}",
+            "{mas:Ada. Tapi akhir pekan ini aku memilih kasus Bayu. Lagian partner debug-ku cuma kamu, Bro.|mbak:Ada. Tapi akhir pekan ini aku memilih kasus Bayu. Dan sedikit memikirkanmu.}"
+          ],
+          "rel": [
+            {
+              "rangga": 1
+            },
+            {
+              "rangga": 2
+            }
+          ]
+        },
+        [
+          "sari",
+          "Pertama, susun kode barang kantor. Gabungkan kategori dan nomor pakai &: =A2&\"-\"&B2."
+        ]
+      ],
+      "hints": [
+        "Tanda & menyambung teks.",
+        "Rumusnya: <code>=A2&\"-\"&B2</code>.",
+        "Simpan, lalu tarik sampai C6."
+      ],
+      "win": [
+        [
+          "r",
+          "Rapi. LAP-41, LAP-42, LAP-44... sekarang tinggal dicocokkan dengan iklan."
+        ],
+        [
+          "oyen",
+          "Meong. (Oyen duduk di atas keyboard Rangga. Lagi.)"
+        ]
+      ]
+    },
+    {
+      "t": "Iklan laptop",
+      "skill": "LEFT",
+      "goal": "Ambil kategori dari nomor seri di iklan internet.",
+      "par": 75,
+      "cols": "AB",
+      "rows": 6,
+      "edit": [
+        "B2"
+      ],
+      "drag": {
+        "src": "B2",
+        "to": 6
+      },
+      "kamus": [
+        "teks",
+        "isi"
+      ],
+      "data": {
+        "A1": "Nomor seri di iklan",
+        "B1": "Kategori",
+        "A2": "LAP-41-JKT",
+        "A3": "PRJ-12-JKT",
+        "A4": "LAP-44-BDG",
+        "A5": "CAM-07-JKT",
+        "A6": "LAP-45-JKT"
+      },
+      "ans": {
+        "B2": [
+          "LAP",
+          "LEFT"
+        ],
+        "B3": [
+          "PRJ"
+        ],
+        "B4": [
+          "LAP"
+        ],
+        "B5": [
+          "CAM"
+        ],
+        "B6": [
+          "LAP"
+        ]
+      },
+      "task": "Di B2: =LEFT(A2,3) untuk mengambil 3 huruf pertama, lalu tarik sampai B6.",
+      "chips": [
+        "=",
+        "LEFT(",
+        ",",
+        "3",
+        ")"
+      ],
+      "intro": [
+        [
+          "r",
+          "Ini nomor seri dari lima iklan yang kutemukan. Formatnya: kategori, nomor, kota."
+        ],
+        [
+          "sari",
+          "LEFT mengambil huruf dari kiri. =LEFT(A2,3) artinya ambil 3 huruf pertama."
+        ]
+      ],
+      "hints": [
+        "Bentuknya: <code>LEFT(teks, berapa huruf)</code>.",
+        "Rumusnya: <code>=LEFT(A2,3)</code>.",
+        "Simpan, lalu tarik sampai B6."
+      ],
+      "win": [
+        [
+          "sari",
+          "Tiga laptop, satu proyektor, satu kamera. Sama persis dengan jenis barang yang hilang."
+        ]
+      ]
+    },
+    {
+      "t": "Nomor seri",
+      "skill": "MID",
+      "goal": "Ambil nomor barang dari tengah nomor seri.",
+      "par": 75,
+      "cols": "AB",
+      "rows": 6,
+      "edit": [
+        "B2"
+      ],
+      "drag": {
+        "src": "B2",
+        "to": 6
+      },
+      "kamus": [
+        "teks",
+        "isi"
+      ],
+      "data": {
+        "A1": "Nomor seri di iklan",
+        "B1": "Nomor",
+        "A2": "LAP-41-JKT",
+        "A3": "PRJ-12-JKT",
+        "A4": "LAP-44-BDG",
+        "A5": "CAM-07-JKT",
+        "A6": "LAP-45-JKT"
+      },
+      "ans": {
+        "B2": [
+          "41",
+          "MID"
+        ],
+        "B3": [
+          "12"
+        ],
+        "B4": [
+          "44"
+        ],
+        "B5": [
+          "07"
+        ],
+        "B6": [
+          "45"
+        ]
+      },
+      "task": "Di B2: =MID(A2,5,2) (mulai huruf ke-5, ambil 2), lalu tarik sampai B6.",
+      "chips": [
+        "=",
+        "MID(",
+        ",",
+        "5",
+        "2",
+        ")"
+      ],
+      "intro": [
+        [
+          "sari",
+          "Nomornya ada di tengah. Pakai MID: =MID(teks, mulai dari huruf ke berapa, berapa huruf)."
+        ],
+        [
+          "sari",
+          "\"LAP-41-JKT\": L-A-P-strip itu 4 huruf, jadi nomornya mulai di huruf ke-5."
+        ]
+      ],
+      "hints": [
+        "Hitung posisinya: L(1) A(2) P(3) -(4) 4(5).",
+        "Rumusnya: <code>=MID(A2,5,2)</code>.",
+        "Simpan, lalu tarik sampai B6."
+      ],
+      "win": [
+        [
+          "r",
+          "41, 44, 45... itu nomor laptop yang hilang dari gudang kita. Ditambah proyektor 12 dan kamera 07."
+        ],
+        [
+          "darto",
+          "Jadi barang kita dijual lagi di internet. Siapa penjualnya?"
+        ]
+      ]
+    },
+    {
+      "t": "Nama penjual",
+      "skill": "TRIM + PROPER",
+      "goal": "Rapikan nama penjual yang ditulis berantakan.",
+      "par": 75,
+      "cols": "AB",
+      "rows": 5,
+      "edit": [
+        "B2"
+      ],
+      "drag": {
+        "src": "B2",
+        "to": 5
+      },
+      "kamus": [
+        "teks",
+        "isi"
+      ],
+      "data": {
+        "A1": "Nama penjual (asli)",
+        "B1": "Nama rapi",
+        "A2": "  cv SUMBER   rejeki",
+        "A3": "CV sumber rejeki ",
+        "A4": "toko maju  JAYA",
+        "A5": "cv sumber rejeki"
+      },
+      "ans": {
+        "B2": [
+          "Cv Sumber Rejeki",
+          "PROPER"
+        ],
+        "B3": [
+          "Cv Sumber Rejeki"
+        ],
+        "B4": [
+          "Toko Maju Jaya"
+        ],
+        "B5": [
+          "Cv Sumber Rejeki"
+        ]
+      },
+      "task": "Di B2: =PROPER(TRIM(A2)), lalu tarik sampai B5.",
+      "chips": [
+        "=",
+        "PROPER(",
+        "TRIM(",
+        ")"
+      ],
+      "intro": [
+        [
+          "r",
+          "Nama penjualnya ditulis berantakan di tiap iklan. Spasi ke mana-mana, huruf besar kecil campur."
+        ],
+        [
+          "sari",
+          "TRIM membuang spasi berlebih. PROPER membuat huruf depan tiap kata kapital. Gabungkan: =PROPER(TRIM(A2))."
+        ]
+      ],
+      "hints": [
+        "TRIM dulu, baru PROPER: <code>PROPER(TRIM(A2))</code>.",
+        "Kurungnya ada dua, tutup dua-duanya.",
+        "Simpan, lalu tarik sampai B5."
+      ],
+      "win": [
+        [
+          "sari",
+          "Tiga dari empat iklan dijual oleh penjual yang sama: Cv Sumber Rejeki."
+        ],
+        [
+          "darto",
+          "Sumber Rejeki... nama itu saya pernah dengar."
+        ]
+      ]
+    },
+    {
+      "t": "Rumus kepanjangan",
+      "skill": "Detektif: LEFT",
+      "goal": "Kategori hasil LEFT kelebihan satu karakter. Perbaiki!",
+      "par": 60,
+      "cols": "AB",
+      "rows": 6,
+      "edit": [
+        "B2"
+      ],
+      "drag": {
+        "src": "B2",
+        "to": 6
+      },
+      "kamus": [
+        "teks"
+      ],
+      "boss2": "sari",
+      "data": {
+        "A1": "Nomor seri",
+        "B1": "Kategori",
+        "A2": "MON-03-JKT",
+        "A3": "LAP-41-JKT",
+        "A4": "SPK-09-BDG",
+        "A5": "LAP-44-BDG",
+        "A6": "PRJ-12-JKT",
+        "B2": "=LEFT(A2,4)",
+        "B3": "=LEFT(A3,4)",
+        "B4": "=LEFT(A4,4)",
+        "B5": "=LEFT(A5,4)",
+        "B6": "=LEFT(A6,4)"
+      },
+      "ans": {
+        "B2": [
+          "MON",
+          "LEFT"
+        ],
+        "B3": [
+          "LAP"
+        ],
+        "B4": [
+          "SPK"
+        ],
+        "B5": [
+          "LAP"
+        ],
+        "B6": [
+          "PRJ"
+        ]
+      },
+      "task": "Hasil kolom B ikut membawa tanda \"-\". Perbaiki B2, lalu tarik sampai B6.",
+      "chips": [
+        "=",
+        "LEFT(",
+        ",",
+        "3",
+        ")",
+        "Hapus isi"
+      ],
+      "intro": [
+        [
+          "sari",
+          "Aku coba sendiri, tapi hasilnya \"MON-\", \"LAP-\". Ada strip-nya. Kenapa ya?"
+        ],
+        {
+          "choice": [
+            "Sini aku lihat, Mbak.",
+            "Mbak Sari minta tolong? Ini hari bersejarah."
+          ],
+          "who": "sari",
+          "reply": [
+            "Makasih!",
+            "Jangan bilang Pak Darto."
+          ],
+          "rel": [
+            {
+              "sari": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "Ketuk B2, rumusnya <code>LEFT(A2,4)</code>.",
+        "Kategori hanya 3 huruf, jadi angkanya 3.",
+        "Perbaiki jadi <code>=LEFT(A2,3)</code>, lalu tarik sampai B6."
+      ],
+      "win": [
+        [
+          "sari",
+          "Nah, bersih. Ternyata cuma kelebihan satu huruf."
+        ]
+      ]
+    },
+    {
+      "t": "Siapa penjualnya",
+      "skill": "XLOOKUP",
+      "goal": "Cek apakah Cv Sumber Rejeki ada di daftar pemasok kantor.",
+      "par": 90,
+      "cols": "ABCDE",
+      "rows": 5,
+      "edit": [
+        "B2"
+      ],
+      "kamus": [
+        "xlookup"
+      ],
+      "data": {
+        "A1": "Dicari",
+        "B1": "Status di kantor",
+        "A2": "Cv Sumber Rejeki",
+        "D1": "Nama pemasok",
+        "E1": "Status",
+        "D2": "PT Elektronik Jaya",
+        "E2": "Pemasok resmi sejak 2019",
+        "D3": "Cv Sumber Rejeki",
+        "E3": "Pemasok sejak Juni",
+        "D4": "Toko Maju Jaya",
+        "E4": "Bukan pemasok",
+        "D5": "PT Kertas Abadi",
+        "E5": "Pemasok resmi sejak 2020"
+      },
+      "ans": {
+        "B2": [
+          "Pemasok sejak Juni",
+          "XLOOKUP"
+        ]
+      },
+      "task": "Di B2: =XLOOKUP(A2,D2:D5,E2:E5,\"Tidak terdaftar\").",
+      "chips": [
+        "=",
+        "XLOOKUP(",
+        ":",
+        ",",
+        "\"Tidak terdaftar\"",
+        ")"
+      ],
+      "intro": [
+        [
+          "darto",
+          "Saya ingat sekarang. Cek daftar pemasok kantor."
+        ],
+        [
+          "sari",
+          "XLOOKUP itu versi baru VLOOKUP: =XLOOKUP(yang dicari, kolom pencarian, kolom hasil, \"kalau tidak ketemu\"). Tidak perlu menghitung kolom ke berapa."
+        ]
+      ],
+      "hints": [
+        "Yang dicari A2, kolom pencarian D2:D5, kolom hasil E2:E5.",
+        "Bagian terakhir untuk kalau tidak ketemu: <code>\"Tidak terdaftar\"</code>.",
+        "Rumusnya: <code>=XLOOKUP(A2,D2:D5,E2:E5,\"Tidak terdaftar\")</code>"
+      ],
+      "win": [
+        [
+          "darto",
+          "Pemasok sejak Juni. Bulan yang sama saat kecurangan dimulai."
+        ],
+        [
+          "r",
+          "Jadi barang dicuri dari gudang, dijual di internet, dan perusahaan yang sama juga menjual barang ke kantor kita."
+        ],
+        [
+          "sari",
+          "Mencuri dari kita, lalu menjual lagi ke kita. Itu jahat sekaligus kreatif."
+        ]
+      ]
+    },
+    {
+      "t": "Berapa hari",
+      "skill": "Selisih tanggal",
+      "goal": "Berapa hari sejak barang hilang sampai iklannya muncul?",
+      "par": 90,
+      "cols": "ABCD",
+      "rows": 5,
+      "fmt": {
+        "B": "date",
+        "C": "date"
+      },
+      "edit": [
+        "D2"
+      ],
+      "drag": {
+        "src": "D2",
+        "to": 5
+      },
+      "kamus": [
+        "tanggal",
+        "isi"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Hilang",
+        "C1": "Iklan muncul",
+        "D1": "Selisih (hari)",
+        "A2": "Laptop 41",
+        "B2": 46238,
+        "C2": 46240,
+        "A3": "Proyektor 12",
+        "B3": 46245,
+        "C3": 46248,
+        "A4": "Kamera 07",
+        "B4": 46252,
+        "C4": 46254,
+        "A5": "Laptop 45",
+        "B5": 46259,
+        "C5": 46261
+      },
+      "ans": {
+        "D2": [
+          2,
+          "-"
+        ],
+        "D3": [
+          3
+        ],
+        "D4": [
+          2
+        ],
+        "D5": [
+          2
+        ]
+      },
+      "task": "Selisih hari = tanggal iklan − tanggal hilang. Di D2: =C2-B2, lalu tarik sampai D5.",
+      "chips": [
+        "=",
+        "-"
+      ],
+      "intro": [
+        [
+          "r",
+          "Aku cocokkan tanggal barang hilang dengan tanggal iklannya muncul di internet."
+        ],
+        [
+          "sari",
+          "Di Excel, tanggal sebenarnya angka. Jadi selisih hari tinggal dikurangkan: =C2-B2."
+        ]
+      ],
+      "hints": [
+        "Tanggal yang lebih baru dikurangi yang lebih lama.",
+        "Rumusnya: <code>=C2-B2</code>.",
+        "Simpan, lalu tarik sampai D5."
+      ],
+      "win": [
+        [
+          "r",
+          "Selalu 2 atau 3 hari setelah hilang. Barangnya langsung dijual, rapi dan terencana."
+        ],
+        [
+          "darto",
+          "Laptop 45 hilang tanggal 25 Agustus. Malam Bayu meninggal."
+        ]
+      ]
+    },
+    {
+      "t": "Harga beli kantor",
+      "skill": "Latihan: XLOOKUP + $",
+      "goal": "Berapa kantor membayar untuk barang yang ternyata miliknya sendiri?",
+      "par": 90,
+      "cols": "ABCDE",
+      "rows": 5,
+      "fmt": {
+        "B": "rp",
+        "E": "rp"
+      },
+      "edit": [
+        "B2"
+      ],
+      "drag": {
+        "src": "B2",
+        "to": 4
+      },
+      "kamus": [
+        "xlookup",
+        "absolut"
+      ],
+      "data": {
+        "A1": "Dibeli kantor",
+        "B1": "Harga",
+        "A2": "LAP-41",
+        "A3": "PRJ-12",
+        "A4": "LAP-44",
+        "D1": "Kode",
+        "E1": "Harga dari Cv Sumber Rejeki",
+        "D2": "LAP-41",
+        "E2": 8500000,
+        "D3": "LAP-44",
+        "E3": 8200000,
+        "D4": "PRJ-12",
+        "E4": 5000000,
+        "D5": "CAM-07",
+        "E5": 3000000
+      },
+      "absHint": "Hasil bawah salah karena kolomnya ikut bergeser saat ditarik. Kunci dengan $: $D$2:$D$5 dan $E$2:$E$5.",
+      "ans": {
+        "B2": [
+          8500000,
+          "$D$2"
+        ],
+        "B3": [
+          5000000
+        ],
+        "B4": [
+          8200000
+        ]
+      },
+      "task": "Di B2 cari harga A2 dari tabel D2:E5. Kunci kolomnya supaya bisa ditarik sampai B4.",
+      "chips": [
+        "=",
+        "XLOOKUP(",
+        ":",
+        ",",
+        "\"-\"",
+        ")",
+        "F4 ($)"
+      ],
+      "intro": [
+        [
+          "darto",
+          "Saya minta Sari mengambil faktur pembelian dari Cv Sumber Rejeki bulan September."
+        ],
+        [
+          "sari",
+          "Ternyata kantor membeli laptop dan proyektor dari mereka. Dengan kode yang sama dengan barang yang hilang."
+        ]
+      ],
+      "hints": [
+        "Rumus B2: <code>=XLOOKUP(A2,$D$2:$D$5,$E$2:$E$5,\"-\")</code>.",
+        "Ketuk D2, tekan <code>:</code>, ketuk D5, lalu tekan <code>F4 ($)</code>. Lakukan juga untuk E2:E5.",
+        "Simpan, lalu tarik sampai B4."
+      ],
+      "win": [
+        [
+          "sari",
+          "Kantor membayar Rp21,7 juta untuk barang yang sebenarnya milik kantor sendiri."
+        ],
+        [
+          "darto",
+          "Ini sudah bukan pencurian biasa. Ini penipuan."
+        ]
+      ]
+    },
+    {
+      "t": "Total ke Sumber Rejeki",
+      "skill": "SUMIFS",
+      "goal": "Total pembayaran ke Cv Sumber Rejeki khusus bulan Agustus.",
+      "par": 90,
+      "cols": "ABC",
+      "rows": 8,
+      "fmt": {
+        "C": "rp"
+      },
+      "edit": [
+        "C8"
+      ],
+      "kamus": [
+        "sumifs"
+      ],
+      "data": {
+        "A1": "Pemasok",
+        "B1": "Bulan",
+        "C1": "Dibayar",
+        "A2": "Cv Sumber Rejeki",
+        "B2": "Juni",
+        "C2": 12000000,
+        "A3": "PT Elektronik Jaya",
+        "B3": "Juni",
+        "C3": 8000000,
+        "A4": "Cv Sumber Rejeki",
+        "B4": "Agustus",
+        "C4": 16000000,
+        "A5": "Cv Sumber Rejeki",
+        "B5": "Agustus",
+        "C5": 10000000,
+        "A6": "PT Elektronik Jaya",
+        "B6": "Agustus",
+        "C6": 5000000,
+        "A7": "Cv Sumber Rejeki",
+        "B7": "Desember",
+        "C7": 8000000,
+        "A8": "Total CV, Agustus"
+      },
+      "ans": {
+        "C8": [
+          26000000,
+          "SUMIFS"
+        ]
+      },
+      "task": "Di C8: =SUMIFS(C2:C7,A2:A7,\"Cv Sumber Rejeki\",B2:B7,\"Agustus\").",
+      "chips": [
+        "=",
+        "SUMIFS(",
+        ":",
+        ",",
+        "\"Cv Sumber Rejeki\"",
+        "\"Agustus\"",
+        ")"
+      ],
+      "intro": [
+        [
+          "darto",
+          "Direksi pasti bertanya: berapa uang yang kita bayarkan ke Cv Sumber Rejeki di bulan terparah, Agustus?"
+        ],
+        [
+          "sari",
+          "SUMIFS seperti SUMIF, tapi syaratnya bisa lebih dari satu: =SUMIFS(yang dijumlah, kolom syarat 1, syarat 1, kolom syarat 2, syarat 2)."
+        ]
+      ],
+      "hints": [
+        "Yang dijumlah C2:C7.",
+        "Syarat 1: A2:A7 = \"Cv Sumber Rejeki\". Syarat 2: B2:B7 = \"Agustus\".",
+        "Rumusnya: <code>=SUMIFS(C2:C7,A2:A7,\"Cv Sumber Rejeki\",B2:B7,\"Agustus\")</code>"
+      ],
+      "win": [
+        [
+          "darto",
+          "Rp26 juta dalam satu bulan."
+        ],
+        [
+          "r",
+          "Pertanyaannya sekarang: siapa pemilik Cv Sumber Rejeki?"
+        ]
+      ]
+    },
+    {
+      "t": "BOSS: Pemilik rekening",
+      "skill": "Ujian 1 Bab 3",
+      "boss": true,
+      "goal": "Rangga dapat data rekening penjual dari marketplace. Selesaikan dalam 180 detik!",
+      "par": 0,
+      "time": 180,
+      "ask": true,
+      "cols": "ABCDE",
+      "rows": 8,
+      "kamus": [
+        "teks",
+        "xlookup"
+      ],
+      "data": {
+        "A1": "Nomor seri",
+        "B1": "Nomor",
+        "A2": "LAP-41-JKT",
+        "A3": "LAP-44-BDG",
+        "A4": "LAP-45-JKT",
+        "A5": "CAM-07-JKT",
+        "D1": "Penjual",
+        "E1": "Pemilik rekening",
+        "D2": "Cv Sumber Rejeki",
+        "E2": "W. Santoso",
+        "D3": "PT Elektronik Jaya",
+        "E3": "Hendra Wijaya",
+        "D4": "Toko Maju Jaya",
+        "E4": "Rina Lestari",
+        "A7": "Pemilik rekening CV",
+        "A8": "Inisial"
+      },
+      "phases": [
+        {
+          "task": "Tahap 1/3: di B2 ambil 2 angka nomor barang dari tengah A2, lalu tarik sampai B5.",
+          "edit": [
+            "B2"
+          ],
+          "drag": {
+            "src": "B2",
+            "to": 5
+          },
+          "chips": [
+            "=",
+            "MID(",
+            ",",
+            "5",
+            "2",
+            ")"
+          ],
+          "ans": {
+            "B2": [
+              "41",
+              "MID"
+            ],
+            "B3": [
+              "44"
+            ],
+            "B4": [
+              "45"
+            ],
+            "B5": [
+              "07"
+            ]
+          },
+          "done": [
+            "r",
+            "Nomor cocok semua. Sekarang pemilik rekeningnya."
+          ]
+        },
+        {
+          "task": "Tahap 2/3: di B7 cari pemilik rekening \"Cv Sumber Rejeki\" dari tabel D2:E4.",
+          "edit": [
+            "B7"
+          ],
+          "chips": [
+            "=",
+            "XLOOKUP(",
+            ":",
+            ",",
+            "\"Cv Sumber Rejeki\"",
+            ")"
+          ],
+          "ans": {
+            "B7": [
+              "W. Santoso",
+              "XLOOKUP"
+            ]
+          },
+          "done": [
+            "sari",
+            "W. Santoso... Ambil huruf depannya."
+          ]
+        },
+        {
+          "task": "Tahap 3/3: di B8 ambil huruf pertama dari nama di B7.",
+          "edit": [
+            "B8"
+          ],
+          "chips": [
+            "=",
+            "LEFT(",
+            ",",
+            "1",
+            ")"
+          ],
+          "ans": {
+            "B8": [
+              "W",
+              "LEFT"
+            ]
+          }
+        }
+      ],
+      "intro": [
+        [
+          "sys",
+          "Senin, pukul 16.30."
+        ],
+        [
+          "r",
+          "Pihak marketplace mau memberi data rekening penjual setelah aku lapor ada barang curian. Tapi aksesnya cuma 3 menit."
+        ],
+        {
+          "choice": [
+            "Ayo, cepat!",
+            "Tiga menit? Kayak masak mi instan."
+          ],
+          "who": "r",
+          "reply": [
+            "Ayo!",
+            "...Tolong fokus. Tapi iya, mirip."
+          ],
+          "rel": [
+            {
+              "rangga": 1
+            },
+            {
+              "rangga": 1
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "Tahap 1: <code>=MID(A2,5,2)</code>, tarik sampai B5.",
+        "Tahap 2: <code>=XLOOKUP(\"Cv Sumber Rejeki\",D2:D4,E2:E4)</code>.",
+        "Tahap 3: <code>=LEFT(B7,1)</code>."
+      ],
+      "win": [
+        [
+          "sys",
+          "W."
+        ],
+        [
+          "darto",
+          "W. Santoso. Nama lengkap Pak Wiryo adalah... Wiryo Santoso."
+        ],
+        [
+          "sari",
+          "Inisial di sheet Bayu waktu itu juga W."
+        ],
+        [
+          "darto",
+          "Saya akan lapor ke direksi besok pagi. Dengan data, bukan perasaan."
+        ],
+        [
+          "darto",
+          "Ngomong-ngomong, mesin kopi masih rusak. Developer game ini juga masih menerima traktiran. Tombolnya di bawah."
+        ]
+      ]
+    },
+    {
+      "t": "Angka kembar",
+      "skill": "Hapus duplikat",
+      "goal": "Temukan cara angka di sistem dibuat lebih besar.",
+      "par": 75,
+      "cols": "ABC",
+      "rows": 9,
+      "edit": [],
+      "dup": {
+        "r1": 2,
+        "r2": 9,
+        "expect": 3
+      },
+      "kamus": [
+        "duplikat"
+      ],
+      "data": {
+        "A1": "Tanggal input",
+        "B1": "Barang",
+        "C1": "Jumlah masuk",
+        "A2": "01 Jun",
+        "B2": "Laptop",
+        "C2": 4,
+        "A3": "01 Jun",
+        "B3": "Laptop",
+        "C3": 4,
+        "A4": "08 Jun",
+        "B4": "Proyektor",
+        "C4": 2,
+        "A5": "15 Jun",
+        "B5": "Laptop",
+        "C5": 2,
+        "A6": "15 Jun",
+        "B6": "Laptop",
+        "C6": 2,
+        "A7": "22 Jun",
+        "B7": "Kamera",
+        "C7": 3,
+        "A8": "22 Jun",
+        "B8": "Kamera",
+        "C8": 3,
+        "A9": "29 Jun",
+        "B9": "Monitor",
+        "C9": 2
+      },
+      "task": "Ada baris yang diinput dua kali. Buka menu Data › Hapus Duplikat.",
+      "intro": [
+        [
+          "sys",
+          "Selasa, pukul 08.00."
+        ],
+        [
+          "darto",
+          "Rapat dengan direksi ditunda ke Kamis. Direktur Operasional sedang di luar kota."
+        ],
+        [
+          "r",
+          "Sambil menunggu, ayo cari tahu cara angka stok di sistem dibuat lebih besar dari aslinya."
+        ],
+        [
+          "sari",
+          "Coba lihat data barang masuk bulan Juni. Ada yang aneh: beberapa baris kembar."
+        ]
+      ],
+      "hints": [
+        "Baris kembar: isinya sama persis di semua kolom.",
+        "Tekan tombol <code>Data › Hapus Duplikat</code>.",
+        "Excel menyimpan satu baris asli dan menghapus kembarannya."
+      ],
+      "win": [
+        [
+          "sari",
+          "Tiga baris kembar! Barang masuk dicatat dua kali, jadi stok di sistem terlihat lebih banyak."
+        ],
+        [
+          "r",
+          "Jadi selisihnya bisa diambil tanpa ketahuan. Di atas kertas, stoknya tetap cukup."
+        ]
+      ]
+    },
+    {
+      "t": "Tandai yang dobel",
+      "skill": "Latihan: IF + COUNTIF + $",
+      "goal": "Tandai transaksi yang dobel tanpa menghapusnya, untuk bukti.",
+      "par": 120,
+      "cols": "AB",
+      "rows": 8,
+      "edit": [
+        "B2"
+      ],
+      "drag": {
+        "src": "B2",
+        "to": 8
+      },
+      "kamus": [
+        "if",
+        "countif",
+        "absolut"
+      ],
+      "data": {
+        "A1": "Kode transaksi",
+        "B1": "Status",
+        "A2": "TRX-01",
+        "A3": "TRX-02",
+        "A4": "TRX-02",
+        "A5": "TRX-03",
+        "A6": "TRX-04",
+        "A7": "TRX-04",
+        "A8": "TRX-05"
+      },
+      "absHint": "Baris bawah salah karena rentang COUNTIF ikut bergeser. Kunci dengan $: $A$2:$A$8.",
+      "ans": {
+        "B2": [
+          "Aman",
+          "$A$2"
+        ],
+        "B3": [
+          "Dobel"
+        ],
+        "B4": [
+          "Dobel"
+        ],
+        "B5": [
+          "Aman"
+        ],
+        "B6": [
+          "Dobel"
+        ],
+        "B7": [
+          "Dobel"
+        ],
+        "B8": [
+          "Aman"
+        ]
+      },
+      "task": "Di B2 tulis \"Dobel\" kalau kode A2 muncul lebih dari sekali di A2:A8, selain itu \"Aman\". Tarik sampai B8.",
+      "chips": [
+        "=",
+        "IF(",
+        "COUNTIF(",
+        ":",
+        ",",
+        ">",
+        "1",
+        "\"Dobel\"",
+        "\"Aman\"",
+        ")",
+        "F4 ($)"
+      ],
+      "intro": [
+        [
+          "darto",
+          "Jangan dihapus dulu. Untuk bukti, saya perlu yang dobel ditandai."
+        ],
+        [
+          "sari",
+          "Hitung berapa kali kode muncul. Kalau lebih dari sekali, berarti dobel. Gabungkan IF dan COUNTIF, dan jangan lupa kunci rentangnya."
+        ]
+      ],
+      "hints": [
+        "COUNTIF menghitung berapa kali kode A2 muncul di seluruh kolom.",
+        "Rentangnya harus dikunci: <code>$A$2:$A$8</code>.",
+        "Rumusnya: <code>=IF(COUNTIF($A$2:$A$8,A2)>1,\"Dobel\",\"Aman\")</code>"
+      ],
+      "win": [
+        [
+          "darto",
+          "Semua transaksi dobel diinput dari akun lama saya. Akun yang seharusnya sudah mati sejak Juni."
+        ],
+        [
+          "r",
+          "Akun itu aktif lagi setiap Selasa malam. Aku akan cari dari komputer mana."
+        ]
+      ]
+    },
+    {
+      "t": "Ringkasan untuk direksi",
+      "skill": "Pivot sederhana",
+      "goal": "Ringkas kerugian per bulan dalam satu tabel kecil.",
+      "par": 90,
+      "cols": "ABCDEF",
+      "rows": 13,
+      "fmt": {
+        "C": "rp",
+        "F": "rp"
+      },
+      "edit": [],
+      "pivot": {
+        "rows": "A",
+        "val": "C",
+        "agg": "SUM",
+        "out": "E",
+        "out2": "F"
+      },
+      "kamus": [
+        "pivot"
+      ],
+      "data": {
+        "A1": "Bulan",
+        "B1": "Barang",
+        "C1": "Nilai selisih",
+        "A2": "Juni",
+        "B2": "Laptop",
+        "C2": 8000000,
+        "A3": "Juni",
+        "B3": "Proyektor",
+        "C3": 4000000,
+        "A4": "Juli",
+        "B4": "Laptop",
+        "C4": 32000000,
+        "A5": "Juli",
+        "B5": "Printer",
+        "C5": 6000000,
+        "A6": "Juli",
+        "B6": "Proyektor",
+        "C6": 10000000,
+        "A7": "Juli",
+        "B7": "Kamera",
+        "C7": 9000000,
+        "A8": "Juli",
+        "B8": "Monitor",
+        "C8": 6000000,
+        "A9": "Agustus",
+        "B9": "Laptop",
+        "C9": 16000000,
+        "A10": "Agustus",
+        "B10": "Proyektor",
+        "C10": 10000000,
+        "A11": "Agustus",
+        "B11": "Kamera",
+        "C11": 9000000,
+        "A12": "Agustus",
+        "B12": "Laptop",
+        "C12": 16000000,
+        "A13": "Desember",
+        "B13": "Laptop",
+        "C13": 8000000
+      },
+      "task": "Buka Sisipkan › PivotTable, kelompokkan berdasarkan Bulan, angka dari Nilai selisih, dan pilih Jumlahkan.",
+      "intro": [
+        [
+          "darto",
+          "Direksi tidak mau membaca dua belas baris. Mereka mau satu tabel kecil: total kerugian per bulan."
+        ],
+        [
+          "sari",
+          "Itu gunanya pivot: mengelompokkan dan menjumlahkan otomatis, tanpa rumus."
+        ]
+      ],
+      "hints": [
+        "Tekan <code>Sisipkan › PivotTable</code>.",
+        "Kelompokkan: <code>Bulan</code>. Angka: <code>Nilai selisih</code>.",
+        "Pilih <code>Jumlahkan</code>, lalu Buat."
+      ],
+      "win": [
+        [
+          "darto",
+          "Juni 12 juta, Juli 63 juta, Agustus 51 juta, Desember 8 juta. Jelas."
+        ],
+        [
+          "sari",
+          "Total Rp134 juta. Pantas Bayu tidak bisa diam."
+        ]
+      ]
+    },
+    {
+      "t": "Grafik kerugian",
+      "skill": "Grafik",
+      "goal": "Buat grafik supaya direksi langsung paham polanya.",
+      "par": 60,
+      "cols": "AB",
+      "rows": 9,
+      "fmt": {
+        "B": "rp"
+      },
+      "edit": [],
+      "chart": {
+        "x": "A",
+        "y": "B",
+        "r1": 2,
+        "r2": 9,
+        "type": "line"
+      },
+      "kamus": [
+        "grafik"
+      ],
+      "data": {
+        "A1": "Bulan",
+        "B1": "Kerugian",
+        "A2": "Mei",
+        "B2": 0,
+        "A3": "Juni",
+        "B3": 12000000,
+        "A4": "Juli",
+        "B4": 63000000,
+        "A5": "Agustus",
+        "B5": 51000000,
+        "A6": "September",
+        "B6": 0,
+        "A7": "Oktober",
+        "B7": 0,
+        "A8": "November",
+        "B8": 0,
+        "A9": "Desember",
+        "B9": 8000000
+      },
+      "task": "Buka Sisipkan › Bagan dan pilih jenis yang paling tepat untuk melihat naik-turun dari bulan ke bulan.",
+      "intro": [
+        [
+          "darto",
+          "Satu gambar lebih kuat dari seribu angka. Buatkan grafiknya."
+        ],
+        [
+          "sari",
+          "Untuk naik-turun dari waktu ke waktu, grafik garis paling pas. Grafik kolom untuk membandingkan, lingkaran untuk bagian dari keseluruhan."
+        ]
+      ],
+      "hints": [
+        "Buka menu <code>Sisipkan › Bagan</code>.",
+        "Datanya per bulan, jadi yang dilihat adalah tren.",
+        "Pilih <code>Garis</code>."
+      ],
+      "win": [
+        [
+          "r",
+          "Lihat. Naik tajam Juni sampai Agustus, lalu nol tiga bulan setelah Bayu meninggal, dan naik lagi minggu lalu."
+        ],
+        [
+          "sari",
+          "Seperti pelakunya menunggu suasana tenang dulu."
+        ]
+      ]
+    },
+    {
+      "t": "Harga yang meleset",
+      "skill": "Detektif: XLOOKUP",
+      "goal": "Harga laptop di laporan salah. Cari kesalahan rumusnya.",
+      "par": 75,
+      "cols": "ABCDE",
+      "rows": 5,
+      "fmt": {
+        "B": "rp",
+        "E": "rp"
+      },
+      "edit": [
+        "B2"
+      ],
+      "kamus": [
+        "xlookup"
+      ],
+      "boss2": "sari",
+      "data": {
+        "A1": "Kode",
+        "B1": "Harga",
+        "A2": "LAP-44",
+        "D1": "Kode",
+        "E1": "Harga",
+        "D2": "PRJ-12",
+        "E2": 5000000,
+        "D3": "LAP-41",
+        "E3": 8500000,
+        "D4": "LAP-44",
+        "E4": 8200000,
+        "D5": "CAM-07",
+        "E5": 3000000,
+        "B2": "=XLOOKUP(A2,D2:D5,E3:E6,\"-\")"
+      },
+      "ans": {
+        "B2": [
+          8200000,
+          "XLOOKUP"
+        ]
+      },
+      "task": "Harga LAP-44 seharusnya Rp8.200.000, tapi muncul Rp3.000.000. Perbaiki rumus di B2.",
+      "chips": [
+        "=",
+        "XLOOKUP(",
+        ":",
+        ",",
+        "\"-\"",
+        ")",
+        "Hapus isi"
+      ],
+      "intro": [
+        [
+          "sari",
+          "Laporan untuk direksi bilang harga LAP-44 cuma Rp3 juta. Padahal di faktur Rp8,2 juta."
+        ],
+        [
+          "sari",
+          "Coba ketuk B2. Perhatikan: kolom pencarian dan kolom hasil harus dimulai di baris yang sama."
+        ]
+      ],
+      "hints": [
+        "Kolom pencarian D2:D5, tapi kolom hasilnya E3:E6. Bergeser satu baris.",
+        "Kolom hasil seharusnya <code>E2:E5</code>.",
+        "Rumusnya: <code>=XLOOKUP(A2,D2:D5,E2:E5,\"-\")</code>"
+      ],
+      "win": [
+        [
+          "sari",
+          "Rp8,2 juta. Hampir saja laporan kita salah di depan direksi."
+        ],
+        [
+          "darto",
+          "Satu sel salah bisa membuat seluruh laporan diragukan. Terima kasih."
+        ]
+      ]
+    },
+    {
+      "t": "Kode kilat",
+      "skill": "Kilat: LEFT",
+      "goal": "Satpam butuh kategori barang di truk yang mau keluar. 60 detik!",
+      "par": 0,
+      "time": 60,
+      "cols": "AB",
+      "rows": 7,
+      "edit": [
+        "B2"
+      ],
+      "drag": {
+        "src": "B2",
+        "to": 7
+      },
+      "kamus": [
+        "teks"
+      ],
+      "data": {
+        "A1": "Nomor seri di truk",
+        "B1": "Kategori",
+        "A2": "KRT-01-JKT",
+        "A3": "LAP-46-JKT",
+        "A4": "KRT-02-JKT",
+        "A5": "LAP-47-JKT",
+        "A6": "TNT-05-JKT",
+        "A7": "LAP-48-JKT"
+      },
+      "ans": {
+        "B2": [
+          "KRT",
+          "LEFT"
+        ],
+        "B3": [
+          "LAP"
+        ],
+        "B4": [
+          "KRT"
+        ],
+        "B5": [
+          "LAP"
+        ],
+        "B6": [
+          "TNT"
+        ],
+        "B7": [
+          "LAP"
+        ]
+      },
+      "task": "Di B2 ambil 3 huruf kategori dari A2, lalu tarik sampai B7. Cepat!",
+      "chips": [
+        "=",
+        "LEFT(",
+        ",",
+        "3",
+        ")"
+      ],
+      "intro": [
+        [
+          "sys",
+          "Selasa, pukul 16.55."
+        ],
+        [
+          "r",
+          "Satpam menahan truk pengiriman yang mau keluar gudang. Katanya isinya kertas dan tinta. Cek kategorinya, cepat!"
+        ]
+      ],
+      "hints": [
+        "<code>=LEFT(A2,3)</code>.",
+        "Simpan, lalu tarik sampai B7.",
+        "Lihat berapa yang kategorinya LAP."
+      ],
+      "win": [
+        [
+          "r",
+          "Tiga laptop disembunyikan di antara kardus kertas. Satpam menahan truknya."
+        ],
+        [
+          "darto",
+          "Surat jalan truk itu ditandatangani... Pak Wiryo."
+        ]
+      ]
+    },
+    {
+      "t": "Iklan per penjual",
+      "skill": "Latihan: pivot hitung",
+      "goal": "Berapa iklan barang kantor dari setiap penjual?",
+      "par": 75,
+      "cols": "ABCDE",
+      "rows": 7,
+      "edit": [],
+      "pivot": {
+        "rows": "A",
+        "val": "B",
+        "agg": "COUNT",
+        "out": "D",
+        "out2": "E"
+      },
+      "kamus": [
+        "pivot"
+      ],
+      "data": {
+        "A1": "Penjual",
+        "B1": "Barang",
+        "A2": "Cv Sumber Rejeki",
+        "B2": "Laptop 41",
+        "A3": "Toko Maju Jaya",
+        "B3": "Speaker",
+        "A4": "Cv Sumber Rejeki",
+        "B4": "Laptop 44",
+        "A5": "Cv Sumber Rejeki",
+        "B5": "Kamera 07",
+        "A6": "PT Gadget Murah",
+        "B6": "Monitor",
+        "A7": "Cv Sumber Rejeki",
+        "B7": "Laptop 45"
+      },
+      "task": "Buat PivotTable: kelompokkan berdasarkan Penjual, angka dari Barang, pilih Hitung banyaknya.",
+      "intro": [
+        [
+          "r",
+          "Aku menemukan beberapa penjual lain. Bisa jadi bukan cuma satu pelaku."
+        ],
+        [
+          "sari",
+          "Pivot juga bisa menghitung banyaknya, bukan cuma menjumlahkan."
+        ]
+      ],
+      "hints": [
+        "Kelompokkan: <code>Penjual</code>.",
+        "Angka dari: <code>Barang</code>.",
+        "Pilih <code>Hitung banyaknya</code>."
+      ],
+      "win": [
+        [
+          "r",
+          "Cv Sumber Rejeki 4 iklan. Yang lain masing-masing cuma 1, dan barangnya beda dari daftar kita."
+        ],
+        [
+          "sari",
+          "Berarti pelakunya fokus di satu jalur."
+        ]
+      ]
+    },
+    {
+      "t": "Daftar hadir direksi",
+      "skill": "Latihan: PROPER + &",
+      "goal": "Rapikan nama peserta rapat direksi hari Kamis.",
+      "par": 90,
+      "cols": "ABC",
+      "rows": 5,
+      "edit": [
+        "C2"
+      ],
+      "drag": {
+        "src": "C2",
+        "to": 5
+      },
+      "kamus": [
+        "teks",
+        "gabung"
+      ],
+      "boss2": "sari",
+      "data": {
+        "A1": "Nama depan",
+        "B1": "Nama belakang",
+        "C1": "Nama lengkap",
+        "A2": "gunawan",
+        "B2": "HARTONO",
+        "A3": "darto",
+        "B3": "susilo",
+        "A4": "RATNA",
+        "B4": "dewi",
+        "A5": "wiryo",
+        "B5": "santoso"
+      },
+      "ans": {
+        "C2": [
+          "Gunawan Hartono",
+          "PROPER"
+        ],
+        "C3": [
+          "Darto Susilo"
+        ],
+        "C4": [
+          "Ratna Dewi"
+        ],
+        "C5": [
+          "Wiryo Santoso"
+        ]
+      },
+      "task": "Di C2 gabungkan nama depan dan belakang dengan spasi, huruf depan kapital. Tarik sampai C5.",
+      "chips": [
+        "=",
+        "PROPER(",
+        ")",
+        "&",
+        "\" \""
+      ],
+      "intro": [
+        [
+          "sys",
+          "Rabu, pukul 09.00."
+        ],
+        [
+          "sari",
+          "Aku disuruh siapkan daftar hadir rapat direksi besok. Namanya diketik asal-asalan."
+        ],
+        {
+          "choice": [
+            "Siap, aku bantu.",
+            "Pak Wiryo diundang ke rapat yang membahas dirinya sendiri?"
+          ],
+          "who": "sari",
+          "reply": [
+            "Makasih!",
+            "Iya. Pak Darto bilang biar dia bisa menjelaskan."
+          ],
+          "rel": [
+            {
+              "sari": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "PROPER untuk tiap nama, lalu sambung dengan spasi.",
+        "Rumusnya: <code>=PROPER(A2)&\" \"&PROPER(B2)</code>.",
+        "Simpan, lalu tarik sampai C5."
+      ],
+      "win": [
+        [
+          "sari",
+          "Rapi. Gunawan Hartono itu Direktur Operasional. Yang meminta rapatnya ditunda."
+        ]
+      ]
+    },
+    {
+      "t": "Absen hari ini",
+      "skill": "Kilat: XLOOKUP",
+      "goal": "Pak Wiryo tidak terlihat sejak pagi. Cek absensinya, 60 detik!",
+      "par": 0,
+      "time": 60,
+      "cols": "ABCDE",
+      "rows": 6,
+      "edit": [
+        "B2"
+      ],
+      "kamus": [
+        "xlookup"
+      ],
+      "data": {
+        "A1": "Dicari",
+        "B1": "Status hari ini",
+        "A2": "Pak Wiryo",
+        "D1": "Nama",
+        "E1": "Status",
+        "D2": "Pak Darto",
+        "E2": "Hadir",
+        "D3": "Sari",
+        "E3": "Hadir",
+        "D4": "Rangga",
+        "E4": "Hadir",
+        "D5": "Pak Wiryo",
+        "E5": "Cuti mendadak (diajukan semalam)",
+        "D6": "Andi",
+        "E6": "Hadir"
+      },
+      "ans": {
+        "B2": [
+          "Cuti mendadak (diajukan semalam)",
+          "XLOOKUP"
+        ]
+      },
+      "task": "Di B2 cari status A2 dari tabel D2:E6 (kalau tidak ketemu, tulis \"-\"). Cepat!",
+      "chips": [
+        "=",
+        "XLOOKUP(",
+        ":",
+        ",",
+        "\"-\"",
+        ")"
+      ],
+      "intro": [
+        [
+          "r",
+          "Pak Wiryo tidak terlihat sejak pagi. HRD baru membuka sistem absensi 1 menit lagi, setelah itu terkunci untuk rekap."
+        ]
+      ],
+      "hints": [
+        "Yang dicari A2, pencarian D2:D6, hasil E2:E6.",
+        "<code>=XLOOKUP(A2,D2:D6,E2:E6,\"-\")</code>.",
+        "Cepat sebelum terkunci!"
+      ],
+      "win": [
+        [
+          "darto",
+          "Cuti mendadak, diajukan semalam. Setelah truknya ditahan satpam."
+        ],
+        [
+          "sari",
+          "Kabur?"
+        ],
+        [
+          "darto",
+          "Kita tidak menuduh. Kita siapkan laporan."
+        ]
+      ]
+    },
+    {
+      "t": "BOSS FINAL: Laporan malam",
+      "skill": "Ujian akhir Bab 3",
+      "boss": true,
+      "goal": "Rabu malam. Siapkan laporan final untuk rapat direksi besok pagi.",
+      "par": 0,
+      "time": 180,
+      "night": true,
+      "cols": "ABCDEF",
+      "rows": 10,
+      "fmt": {
+        "C": "rp",
+        "F": "rp"
+      },
+      "kamus": [
+        "duplikat",
+        "pivot",
+        "grafik"
+      ],
+      "data": {
+        "A1": "Tanggal",
+        "B1": "Barang",
+        "C1": "Nilai selisih",
+        "A2": "01 Des",
+        "B2": "Laptop",
+        "C2": 8000000,
+        "A3": "01 Des",
+        "B3": "Laptop",
+        "C3": 8000000,
+        "A4": "01 Des",
+        "B4": "Kardus",
+        "C4": 25000,
+        "A5": "01 Des",
+        "B5": "Kardus",
+        "C5": 25000,
+        "A6": "01 Des",
+        "B6": "Lakban",
+        "C6": 60000
+      },
+      "phases": [
+        {
+          "task": "Tahap 1/3: hapus baris kembar dari tabel.",
+          "edit": [],
+          "dup": {
+            "r1": 2,
+            "r2": 6,
+            "expect": 2
+          },
+          "done": [
+            "darto",
+            "Bersih. Sekarang ringkas per barang."
+          ]
+        },
+        {
+          "task": "Tahap 2/3: buat ringkasan per Barang, angka dari Nilai selisih, Jumlahkan.",
+          "edit": [],
+          "pivot": {
+            "rows": "B",
+            "val": "C",
+            "agg": "SUM",
+            "out": "E",
+            "out2": "F",
+            "end": 6
+          },
+          "done": [
+            "darto",
+            "Terakhir, grafik untuk membandingkan antar barang."
+          ]
+        },
+        {
+          "task": "Tahap 3/3: buat grafik dari ringkasan untuk membandingkan antar barang.",
+          "edit": [],
+          "chart": {
+            "x": "E",
+            "y": "F",
+            "r1": 2,
+            "r2": 4,
+            "type": "bar"
+          }
+        }
+      ],
+      "intro": [
+        [
+          "sys",
+          "Rabu, pukul 20.10. Kamu, Rangga, dan Pak Darto masih di kantor."
+        ],
+        [
+          "darto",
+          "Data minggu ini juga ada baris kembar. Bersihkan, ringkas, dan buat grafiknya. Rapat jam 8 pagi."
+        ],
+        {
+          "choice": [
+            "Kita selesaikan malam ini.",
+            "Pak, kalau laporan ini beres, saya boleh minta nasi padang?"
+          ],
+          "who": "darto",
+          "reply": [
+            "Bagus.",
+            "...Boleh. Saya yang traktir. Sekali ini saja."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "darto": 2
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "Tahap 1: tekan <code>Data › Hapus Duplikat</code>.",
+        "Tahap 2: pivot, Barang, Nilai selisih, Jumlahkan.",
+        "Tahap 3: untuk membandingkan antar barang, pilih <code>Kolom</code>."
+      ],
+      "win": [
+        [
+          "darto",
+          "Laporan siap. Besok pagi kita bawa ke direksi."
+        ]
+      ],
+      "ending": {
+        "cell": "A9",
+        "text": "dia hanya disuruh."
+      },
+      "after": [
+        [
+          "sys",
+          "Lampu kantor berkedip sekali. Sel A9 terisi sendiri: \"dia hanya disuruh.\""
+        ],
+        [
+          "r",
+          "Disuruh... siapa?"
+        ],
+        [
+          "darto",
+          "(telepon berdering) ...Baik, Pak."
+        ],
+        [
+          "darto",
+          "Itu Pak Gunawan, Direktur Operasional. Katanya: \"Besok jangan bawa laporan apa pun ke rapat. Kita bicara berdua dulu.\""
+        ],
+        [
+          "r",
+          "Dari mana beliau tahu kita sedang menyiapkan laporan?"
+        ],
+        [
+          "sari",
+          "(pesan masuk) Aku baru ingat. Cv Sumber Rejeki didaftarkan sebagai pemasok bulan Juni... atas persetujuan Direktur Operasional."
+        ],
+        {
+          "ifRel": [
+            "rangga",
+            12
+          ],
+          "line": [
+            "r",
+            "{nama}, apa pun yang terjadi besok, aku di pihakmu."
+          ]
+        },
+        {
+          "ifRel": [
+            "darto",
+            10
+          ],
+          "line": [
+            "darto",
+            "{nama}, laporan ini tetap saya bawa. Saya tidak akan diam seperti dulu."
+          ]
+        },
+        [
+          "sys",
+          "Bersambung ke Bab 4."
+        ]
+      ]
+    }
+  ]
+}

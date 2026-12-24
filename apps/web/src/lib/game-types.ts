@@ -10,22 +10,41 @@ export interface ChapterMeta {
   hasContent?: boolean;
 }
 
+export type ChatEntry = [string, string] | { choice?: Array<[string, ...unknown[]]>; [key: string]: unknown };
+
 export interface LevelDef {
   t: string;
+  skill?: string;
+  goal?: string;
+  par?: number;
   task?: string;
   cols?: string;
   rows?: number;
   data?: CellMap;
   edit?: string[];
   chips?: string[];
+  ans?: Record<string, CellPrimitive[]>;
+  phases?: Array<{
+    task?: string;
+    edit?: string[];
+    ans?: Record<string, CellPrimitive[]>;
+    after?: ChatEntry[];
+    [key: string]: unknown;
+  }>;
+  hints?: string[];
+  intro?: ChatEntry[];
+  after?: ChatEntry[];
   boss?: boolean;
-  final?: boolean;
-  expected?: Record<string, CellPrimitive>;
+  boss2?: boolean;
+  time?: number;
+  night?: boolean;
+  [key: string]: unknown;
 }
 
 export interface ChapterContent {
   bab: number;
   judul: string;
+  sub?: string;
   lv: LevelDef[];
   kunci?: Record<string, unknown>;
 }

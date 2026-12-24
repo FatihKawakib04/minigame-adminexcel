@@ -1,0 +1,2187 @@
+{
+  "bab": 1,
+  "judul": "Dasar-dasar Excel",
+  "sub": "Tiga hari pertama di kantor.",
+  "lv": [
+    {
+      "t": "Isi data stok",
+      "skill": "Isi sel",
+      "goal": "Hari pertama kerja. Buat kesan pertama yang baik di depan bos.",
+      "par": 60,
+      "cols": "AB",
+      "rows": 6,
+      "edit": [
+        "B4",
+        "B6"
+      ],
+      "kamus": [
+        "sel"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Jumlah",
+        "A2": "Kertas A4",
+        "B2": 40,
+        "A3": "Tinta printer",
+        "B3": 15,
+        "A4": "Lakban",
+        "A5": "Pulpen",
+        "B5": 120,
+        "A6": "Kardus"
+      },
+      "ans": {
+        "B4": [
+          24
+        ],
+        "B6": [
+          50
+        ]
+      },
+      "task": "Isi B4 dengan 24 (lakban) dan B6 dengan 50 (kardus).",
+      "chips": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "0"
+      ],
+      "intro": [
+        [
+          "sys",
+          "Senin, pukul 08.00. Hari pertamamu sebagai admin di PT Mencari Cinta Sejati."
+        ],
+        [
+          "sari",
+          "Selamat datang! Aku Sari, rekan satu mejamu. Iya, nama PT-nya memang begitu. Katanya pemiliknya sampai sekarang belum ketemu jodoh."
+        ],
+        [
+          "darto",
+          "Selamat pagi, {nama}. Saya Pak Darto, atasanmu. Saya tidak galak, saya cuma tegas. Sama seperti Excel."
+        ],
+        {
+          "choice": [
+            "Siap, Pak! Saya siap bekerja.",
+            "Pagi, Pak! Kopi untuk karyawan baru di mana ya?"
+          ],
+          "who": "darto",
+          "reply": [
+            "Bagus. Semangat seperti itu yang saya suka.",
+            "Kopi ada di pantry. Bayar sendiri."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        },
+        [
+          "darto",
+          "Tugas pertama: data stok gudang ada yang kosong. Lakban jumlahnya 24, kardus 50. Tolong isi."
+        ],
+        [
+          "sari",
+          "Ketuk sel kuning lalu isi angkanya. Pindah ke sel lain otomatis tersimpan, sama seperti Excel beneran."
+        ]
+      ],
+      "hints": [
+        "Sel kuning adalah tempat jawaban. Ketuk sel B4 dulu.",
+        "Tekan 2 lalu 4, kemudian ketuk sel B6. Isi 50.",
+        "Jawabannya: B4 diisi <code>24</code>, B6 diisi <code>50</code>."
+      ],
+      "win": [
+        [
+          "darto",
+          "Bagus. Kamu lebih cepat dari admin sebelumnya."
+        ],
+        [
+          "sari",
+          "Admin sebelumnya resign karena ditanya \"sudah belum?\" 47 kali sehari sama Pak Darto."
+        ],
+        [
+          "darto",
+          "Saya dengar itu, Sari."
+        ]
+      ]
+    },
+    {
+      "t": "Ulah Oyen",
+      "skill": "Ubah & hapus isi",
+      "goal": "Oyen merusak data. Bereskan sebelum Pak Darto marah.",
+      "par": 60,
+      "cols": "AB",
+      "rows": 6,
+      "edit": [
+        "B3",
+        "B5"
+      ],
+      "kamus": [
+        "edit"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Jumlah",
+        "A2": "Kertas A4",
+        "B2": 40,
+        "A3": "Tinta printer",
+        "B3": 15555555,
+        "A4": "Lakban",
+        "B4": 24,
+        "A5": "Stapler",
+        "B5": "meongmeong",
+        "A6": "Kardus",
+        "B6": 50
+      },
+      "ans": {
+        "B3": [
+          15
+        ],
+        "B5": [
+          ""
+        ]
+      },
+      "task": "Ubah B3 menjadi 15, lalu kosongkan isi B5.",
+      "chips": [
+        "Hapus isi",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "0"
+      ],
+      "intro": [
+        [
+          "sys",
+          "Oyen, kucing kantor, baru saja tidur di atas keyboard-mu."
+        ],
+        [
+          "oyen",
+          "Meong."
+        ],
+        [
+          "darto",
+          "Kenapa stok tinta jadi 15 JUTA?! Kita ini kantor, bukan pabrik tinta!"
+        ],
+        {
+          "choice": [
+            "Akan saya rapikan, Pak.",
+            "Pak, kayaknya Oyen lebih jago Excel dari saya."
+          ],
+          "who": "sari",
+          "reply": [
+            "Sip. Oyen memang suka cari perhatian.",
+            "Hahaha. Jangan bilang begitu, nanti Oyen minta gaji."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        },
+        [
+          "sari",
+          "Stok tinta yang benar 15. Terus tulisan \"meongmeong\" di B5 hapus saja. Caranya: pilih sel, tekan \"Hapus isi\"."
+        ]
+      ],
+      "hints": [
+        "Ketuk B3, tekan <code>Hapus isi</code>, lalu tekan 1 dan 5.",
+        "Ketuk B5, tekan <code>Hapus isi</code>, lalu tekan ✓.",
+        "Jawabannya: B3 = <code>15</code>, B5 kosong."
+      ],
+      "win": [
+        [
+          "darto",
+          "Bagus. Oyen, jatah ikan asinmu minggu ini dipotong."
+        ],
+        [
+          "oyen",
+          "Meong. (Oyen terlihat tersinggung.)"
+        ],
+        [
+          "sari",
+          "Tenang, nanti aku kasih ikan asin diam-diam."
+        ]
+      ]
+    },
+    {
+      "t": "Sisa stok",
+      "skill": "Rumus + dan −",
+      "goal": "Hitung sisa stok kertas di gudang.",
+      "par": 60,
+      "cols": "ABCDE",
+      "rows": 5,
+      "edit": [
+        "E2"
+      ],
+      "kamus": [
+        "rumus"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Awal",
+        "C1": "Masuk",
+        "D1": "Keluar",
+        "E1": "Sisa",
+        "A2": "Kertas A4",
+        "B2": 40,
+        "C2": 10,
+        "D2": 25,
+        "A3": "Tinta",
+        "B3": 15,
+        "C3": 5,
+        "D3": 12,
+        "A4": "Lakban",
+        "B4": 24,
+        "C4": 0,
+        "D4": 6,
+        "A5": "Kardus",
+        "B5": 50,
+        "C5": 20,
+        "D5": 30
+      },
+      "ans": {
+        "E2": [
+          25,
+          "-"
+        ]
+      },
+      "task": "Di E2, hitung sisa stok kertas: Awal + Masuk − Keluar.",
+      "chips": [
+        "=",
+        "+",
+        "-"
+      ],
+      "intro": [
+        [
+          "darto",
+          "Hitung sisa stok kertas. Rumusnya: Sisa = Awal + Masuk − Keluar."
+        ],
+        {
+          "choice": [
+            "Baik, Pak. Tidak pakai kalkulator.",
+            "Pak, kalkulator HP saya sudah pensiun kok."
+          ],
+          "who": "darto",
+          "reply": [
+            "Bagus.",
+            "...Kerjakan saja."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        },
+        [
+          "sari",
+          "Rumus selalu diawali tanda =. Jadi di E2 tulis =B2+C2-D2. Ketuk sel-selnya saja, tidak perlu mengetik huruf."
+        ]
+      ],
+      "hints": [
+        "Rumus diawali <code>=</code>.",
+        "Tekan <code>=</code>, ketuk B2, tekan <code>+</code>, ketuk C2, tekan <code>-</code>, ketuk D2.",
+        "Jawabannya: <code>=B2+C2-D2</code>"
+      ],
+      "win": [
+        [
+          "darto",
+          "Benar. Kertas keluar 25 rim seminggu? Kalian ini makan kertas?"
+        ],
+        [
+          "sari",
+          "Itu buat cetak undangan nikahan anaknya Pak Direktur, Pak."
+        ],
+        [
+          "darto",
+          "Oh. Lanjutkan."
+        ]
+      ]
+    },
+    {
+      "t": "Tarik ke bawah",
+      "skill": "Tarik-isi rumus",
+      "goal": "Masih ada 3 barang lagi. Jangan tulis rumus satu per satu!",
+      "par": 60,
+      "cols": "ABCDE",
+      "rows": 5,
+      "edit": [],
+      "startSel": "E2",
+      "drag": {
+        "src": "E2",
+        "to": 5
+      },
+      "kamus": [
+        "isi"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Awal",
+        "C1": "Masuk",
+        "D1": "Keluar",
+        "E1": "Sisa",
+        "A2": "Kertas A4",
+        "B2": 40,
+        "C2": 10,
+        "D2": 25,
+        "A3": "Tinta",
+        "B3": 15,
+        "C3": 5,
+        "D3": 12,
+        "A4": "Lakban",
+        "B4": 24,
+        "C4": 0,
+        "D4": 6,
+        "A5": "Kardus",
+        "B5": 50,
+        "C5": 20,
+        "D5": 30,
+        "E2": "=B2+C2-D2"
+      },
+      "ans": {
+        "E3": [
+          8
+        ],
+        "E4": [
+          18
+        ],
+        "E5": [
+          40
+        ]
+      },
+      "task": "Pilih E2, lalu tarik kotak kecil di pojok kanan bawahnya ke bawah sampai E5.",
+      "chips": [],
+      "intro": [
+        [
+          "darto",
+          "Bagus, tapi masih ada tinta, lakban, dan kardus."
+        ],
+        [
+          "sari",
+          "Jangan tulis rumus tiga kali. Lihat kotak kecil di pojok kanan bawah sel E2? Itu namanya fill handle. Tarik ke bawah, rumusnya ikut tersalin."
+        ],
+        {
+          "choice": [
+            "Oke, aku coba tarik.",
+            "Tarik? Kayak tarik tambang 17-an?"
+          ],
+          "who": "sari",
+          "reply": [
+            "Iya, pelan-pelan saja.",
+            "Mirip! Bedanya ini nggak bikin tangan lecet."
+          ],
+          "rel": [
+            {},
+            {
+              "sari": 1
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "Ketuk sel E2 dulu.",
+        "Tekan dan tahan kotak kecil di pojok kanan bawah E2, lalu geser ke bawah sampai E5.",
+        "Di HP: tekan dan tahan kotaknya dulu sampai terasa \"menempel\", baru geser. Atau ketuk dua kali kotaknya untuk mengisi otomatis sampai baris terakhir."
+      ],
+      "win": [
+        [
+          "sari",
+          "Mantap! Excel otomatis mengganti B2 jadi B3, B4, B5 saat ditarik."
+        ],
+        [
+          "darto",
+          "Satu tarikan, tiga baris. Ini baru efisien."
+        ]
+      ]
+    },
+    {
+      "t": "Total per barang",
+      "skill": "Rumus × + tarik",
+      "goal": "Pak Darto minta total harga tiap barang.",
+      "par": 75,
+      "cols": "ABCD",
+      "rows": 6,
+      "fmt": {
+        "B": "rp",
+        "D": "rp"
+      },
+      "edit": [
+        "D2"
+      ],
+      "drag": {
+        "src": "D2",
+        "to": 6
+      },
+      "kamus": [
+        "rumus",
+        "isi"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Harga",
+        "C1": "Jumlah",
+        "D1": "Total",
+        "A2": "Kertas A4",
+        "B2": 50000,
+        "C2": 4,
+        "A3": "Tinta printer",
+        "B3": 90000,
+        "C3": 2,
+        "A4": "Pulpen",
+        "B4": 3000,
+        "C4": 12,
+        "A5": "Map plastik",
+        "B5": 5000,
+        "C5": 10,
+        "A6": "Stapler",
+        "B6": 35000,
+        "C6": 1
+      },
+      "ans": {
+        "D2": [
+          200000,
+          "*"
+        ],
+        "D3": [
+          180000
+        ],
+        "D4": [
+          36000
+        ],
+        "D5": [
+          50000
+        ],
+        "D6": [
+          35000
+        ]
+      },
+      "task": "Tulis =B2*C2 di D2, lalu tarik ke bawah sampai D6.",
+      "chips": [
+        "=",
+        "*",
+        "+",
+        "-",
+        "/"
+      ],
+      "intro": [
+        [
+          "darto",
+          "Hitung total harga tiap barang. Total = Harga × Jumlah."
+        ],
+        {
+          "choice": [
+            "Siap, Pak.",
+            "Total harga, total semangat, Pak!"
+          ],
+          "who": "darto",
+          "reply": [
+            "Lanjutkan.",
+            "Semangatmu tidak dihitung di laporan."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        },
+        [
+          "sari",
+          "Tanda kali pakai bintang (*). Tulis di D2, simpan, lalu tarik kotak kecilnya ke bawah."
+        ]
+      ],
+      "hints": [
+        "Di D2: tekan <code>=</code>, ketuk B2, tekan <code>*</code>, ketuk C2, lalu ✓.",
+        "Setelah tersimpan, tarik kotak kecil di pojok D2 sampai D6.",
+        "Rumusnya: <code>=B2*C2</code>, lalu tarik ke bawah."
+      ],
+      "win": [
+        [
+          "darto",
+          "Pulpen 12 biji Rp36.000? Pulpen apa itu, pulpen emas?"
+        ],
+        [
+          "sari",
+          "Pulpen yang tintanya bisa dihapus, Pak. Biar kalau salah tanda tangan bisa diulang."
+        ],
+        [
+          "darto",
+          "Hmm. Masuk akal."
+        ]
+      ]
+    },
+    {
+      "t": "Daftar hadir rapat",
+      "skill": "Isi seri 1, 2, 3",
+      "goal": "Rapat bulanan butuh nomor urut peserta.",
+      "par": 60,
+      "cols": "AB",
+      "rows": 9,
+      "edit": [],
+      "startSel": "A2",
+      "drag": {
+        "src": "A2",
+        "to": 9,
+        "num": true
+      },
+      "kamus": [
+        "seri"
+      ],
+      "data": {
+        "A1": "No",
+        "B1": "Peserta",
+        "A2": 1,
+        "B2": "Pak Darto",
+        "B3": "Sari",
+        "B4": "Andi",
+        "B5": "Citra",
+        "B6": "Dedi",
+        "B7": "Eka",
+        "B8": "Rangga",
+        "B9": "Oyen"
+      },
+      "ans": {
+        "A3": [
+          2
+        ],
+        "A4": [
+          3
+        ],
+        "A5": [
+          4
+        ],
+        "A6": [
+          5
+        ],
+        "A7": [
+          6
+        ],
+        "A8": [
+          7
+        ],
+        "A9": [
+          8
+        ]
+      },
+      "task": "Tarik A2 ke bawah sampai A9, lalu pilih \"Isi seri\" supaya nomornya urut 1 sampai 8.",
+      "chips": [],
+      "intro": [
+        [
+          "darto",
+          "Nanti siang rapat bulanan. Beri nomor urut di daftar hadir."
+        ],
+        {
+          "choice": [
+            "Siap, Pak.",
+            "Rapatnya ada snack, Pak?"
+          ],
+          "who": "darto",
+          "reply": [
+            "Bagus.",
+            "Ada. Kerupuk. Satu orang satu."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        },
+        [
+          "sari",
+          "Tarik angka 1 ke bawah. Excel awalnya menyalin angka yang sama. Setelah itu pilih \"Isi seri\" supaya jadi 1, 2, 3, dan seterusnya."
+        ],
+        [
+          "sari",
+          "Iya, Oyen ikut rapat. Dia peserta tetap."
+        ]
+      ],
+      "hints": [
+        "Ketuk A2, lalu tarik kotak kecil di pojoknya sampai A9.",
+        "Setelah ditarik muncul pilihan <code>Salin sel</code> dan <code>Isi seri</code>.",
+        "Pilih <code>Isi seri</code>."
+      ],
+      "win": [
+        [
+          "darto",
+          "Rapi. Oyen nomor 8, posisi strategis dekat kerupuk."
+        ],
+        [
+          "oyen",
+          "Meong."
+        ]
+      ]
+    },
+    {
+      "t": "Jadwal piket",
+      "skill": "Isi seri hari",
+      "goal": "Buat jadwal piket bersih-bersih kantor.",
+      "par": 50,
+      "cols": "AB",
+      "rows": 6,
+      "edit": [],
+      "startSel": "A2",
+      "drag": {
+        "src": "A2",
+        "to": 6
+      },
+      "kamus": [
+        "seri"
+      ],
+      "data": {
+        "A1": "Hari",
+        "B1": "Petugas piket",
+        "A2": "Senin",
+        "B2": "Andi",
+        "B3": "Citra",
+        "B4": "Sari",
+        "B5": "Kamu",
+        "B6": "Pak Darto"
+      },
+      "ans": {
+        "A3": [
+          "Selasa"
+        ],
+        "A4": [
+          "Rabu"
+        ],
+        "A5": [
+          "Kamis"
+        ],
+        "A6": [
+          "Jumat"
+        ]
+      },
+      "task": "Tarik \"Senin\" di A2 ke bawah sampai A6. Excel akan mengisi nama hari otomatis.",
+      "chips": [],
+      "intro": [
+        [
+          "sari",
+          "Kita bikin jadwal piket. Tulis \"Senin\", tarik ke bawah, Excel isi sendiri Selasa, Rabu, dan seterusnya."
+        ],
+        [
+          "sari",
+          "Pak Darto pasti dapat hari Jumat. Terus \"lupa\"."
+        ],
+        {
+          "choice": [
+            "Hush, nanti beliau dengar.",
+            "Pak Darto kutaruh hari Senin aja biar nggak bisa kabur."
+          ],
+          "who": "sari",
+          "reply": [
+            "Hehe, iya iya.",
+            "Berani juga kamu. Aku suka."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "Ketuk A2 yang berisi Senin.",
+        "Tarik kotak kecil di pojoknya sampai A6.",
+        "Excel mengenali nama hari, jadi otomatis berurutan."
+      ],
+      "win": [
+        [
+          "darto",
+          "Saya hari Jumat? Hmm. Jumat saya biasanya ada... rapat penting."
+        ],
+        [
+          "sari",
+          "Tuh kan."
+        ]
+      ]
+    },
+    {
+      "t": "Total belanja",
+      "skill": "SUM",
+      "goal": "Laporan harus sampai ke direktur sebelum makan siang.",
+      "par": 60,
+      "cols": "AB",
+      "rows": 7,
+      "fmt": {
+        "B": "rp"
+      },
+      "edit": [
+        "B7"
+      ],
+      "kamus": [
+        "sum"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Total",
+        "A2": "Kertas A4",
+        "B2": 200000,
+        "A3": "Tinta printer",
+        "B3": 180000,
+        "A4": "Pulpen",
+        "B4": 36000,
+        "A5": "Map plastik",
+        "B5": 50000,
+        "A6": "Stapler",
+        "B6": 35000,
+        "A7": "TOTAL"
+      },
+      "ans": {
+        "B7": [
+          501000,
+          "SUM"
+        ]
+      },
+      "task": "Isi B7 dengan total semua belanja. Pakai SUM.",
+      "chips": [
+        "=",
+        "SUM(",
+        ":",
+        ")"
+      ],
+      "intro": [
+        [
+          "darto",
+          "Saya perlu total semua belanja bulan ini untuk laporan ke direktur."
+        ],
+        {
+          "choice": [
+            "Siap, Pak.",
+            "Kalau cepat, boleh makan siang lebih awal, Pak?"
+          ],
+          "who": "darto",
+          "reply": [
+            "Bagus.",
+            "Boleh. Lima menit lebih awal."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        },
+        [
+          "sari",
+          "Pakai SUM. B2:B6 artinya semua sel dari B2 sampai B6. Ketuk B2, tekan tanda : (titik dua), lalu ketuk B6. Di PC, bisa juga klik B2 lalu seret sampai B6."
+        ]
+      ],
+      "hints": [
+        "<code>SUM(</code> menjumlahkan semua angka di dalam kurung.",
+        "Tekan <code>=</code>, <code>SUM(</code>, ketuk B2, tekan <code>:</code>, ketuk B6, lalu <code>)</code>.",
+        "Jawabannya: <code>=SUM(B2:B6)</code>"
+      ],
+      "win": [
+        [
+          "darto",
+          "Rp501.000. Sebagai hadiah, saya traktir... ucapan terima kasih."
+        ],
+        [
+          "sari",
+          "Itu artinya kita nggak ditraktir."
+        ]
+      ]
+    },
+    {
+      "t": "Nilai tim gudang",
+      "skill": "AVERAGE",
+      "goal": "Ada yang aneh dengan nilai tim gudang.",
+      "par": 60,
+      "cols": "AB",
+      "rows": 7,
+      "edit": [
+        "B7"
+      ],
+      "kamus": [
+        "average"
+      ],
+      "data": {
+        "A1": "Nama",
+        "B1": "Nilai",
+        "A2": "Andi",
+        "B2": 80,
+        "A3": "Bayu",
+        "B3": 0,
+        "A4": "Citra",
+        "B4": 90,
+        "A5": "Dedi",
+        "B5": 75,
+        "A6": "Eka",
+        "B6": 85,
+        "A7": "Rata-rata"
+      },
+      "ans": {
+        "B7": [
+          66,
+          "AVERAGE"
+        ]
+      },
+      "task": "Isi B7 dengan rata-rata nilai tim gudang. Pakai AVERAGE.",
+      "chips": [
+        "=",
+        "AVERAGE(",
+        ":",
+        ")"
+      ],
+      "intro": [
+        [
+          "sys",
+          "Senin sore."
+        ],
+        [
+          "darto",
+          "Hitung rata-rata nilai kinerja tim gudang bulan ini."
+        ],
+        [
+          "sari",
+          "AVERAGE untuk rata-rata. Caranya sama seperti SUM."
+        ]
+      ],
+      "hints": [
+        "<code>AVERAGE(</code> menghitung rata-rata.",
+        "Rentangnya B2 sampai B6.",
+        "Jawabannya: <code>=AVERAGE(B2:B6)</code>"
+      ],
+      "win": [
+        [
+          "darto",
+          "Rata-ratanya turun gara-gara nilai 0. Itu Bayu lagi. Sudah tiga kali saya minta HRD menghapus namanya, tetap muncul."
+        ],
+        [
+          "sari",
+          "{nama}, Bayu itu staf gudang yang juga pegang administrasi stok. Dia meninggal karena kecelakaan di gudang 3 bulan lalu."
+        ],
+        [
+          "sari",
+          "Meja yang kamu pakai sekarang dulu mejanya. Dan sejak kecelakaan itu, namanya terus muncul lagi di file kantor, padahal sudah dihapus."
+        ],
+        [
+          "r",
+          "Halo, aku Rangga dari tim IT. Aku yang biasa disuruh menghapus nama Bayu dari sistem. Kalau kamu menemukan data aneh, kabari aku ya."
+        ],
+        {
+          "choice": [
+            "Siap, nanti aku kabari.",
+            "Kamu tahu sesuatu soal Bayu?"
+          ],
+          "who": "r",
+          "reply": [
+            "Makasih, {nama}. Senang bisa kenalan.",
+            "Bayu sahabatku. Nanti aku ceritakan langsung, jangan lewat chat kantor."
+          ],
+          "rel": [
+            {
+              "rangga": 1
+            },
+            {
+              "rangga": 1
+            }
+          ]
+        },
+        [
+          "sari",
+          "{mas:Wah. Rangga itu jarang menyapa orang. Selamat, kamu teman pertamanya selain printer.|mbak:Cieee. Rangga itu jarang menyapa orang. Biasanya dia cuma ngobrol sama printer.}"
+        ]
+      ]
+    },
+    {
+      "t": "BOSS: Audit mendadak",
+      "skill": "Ujian 1: rumus, tarik, SUM",
+      "boss": true,
+      "goal": "Auditor datang besok pagi. Laporan belanja tambahan minggu ini harus beres dalam 150 detik!",
+      "par": 0,
+      "time": 150,
+      "ask": true,
+      "cols": "ABCDE",
+      "rows": 7,
+      "fmt": {
+        "B": "rp",
+        "D": "rp"
+      },
+      "kamus": [
+        "rumus",
+        "isi",
+        "sum"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Harga",
+        "C1": "Jumlah",
+        "D1": "Total",
+        "E1": "Dibeli oleh",
+        "A2": "Kopi Sevel",
+        "B2": 1500,
+        "C2": 40,
+        "E2": "Pak Darto",
+        "A3": "Gula 1 kg",
+        "B3": 18000,
+        "C3": 2,
+        "E3": "Sari",
+        "A4": "Lilin aromaterapi",
+        "B4": 45000,
+        "C4": 3,
+        "E4": "Bayu",
+        "A5": "Tisu",
+        "B5": 12000,
+        "C5": 5,
+        "E5": "Andi",
+        "A6": "Detergent Green Wash HNI",
+        "B6": 15000,
+        "C6": 2,
+        "E6": "Sari",
+        "A7": "TOTAL"
+      },
+      "phases": [
+        {
+          "task": "Tahap 1/2: di D2 kalikan kolom B dan C, lalu tarik sampai D6.",
+          "edit": [
+            "D2"
+          ],
+          "drag": {
+            "src": "D2",
+            "to": 6
+          },
+          "chips": [
+            "=",
+            "*"
+          ],
+          "ans": {
+            "D2": [
+              60000,
+              "*"
+            ],
+            "D3": [
+              36000
+            ],
+            "D4": [
+              135000
+            ],
+            "D5": [
+              60000
+            ],
+            "D6": [
+              30000
+            ]
+          },
+          "done": [
+            "darto",
+            "Bagus, total per barang beres. Sekarang total semuanya!"
+          ]
+        },
+        {
+          "task": "Tahap 2/2: isi D7 dengan total semua belanja (SUM).",
+          "edit": [
+            "D7"
+          ],
+          "chips": [
+            "=",
+            "SUM(",
+            ":",
+            ")"
+          ],
+          "ans": {
+            "D7": [
+              321000,
+              "SUM"
+            ]
+          }
+        }
+      ],
+      "intro": [
+        [
+          "sys",
+          "Selasa, pukul 16.00. Hari kedua."
+        ],
+        [
+          "darto",
+          "GAWAT. Auditor datang besok pagi. Laporan belanja tambahan minggu ini harus beres sekarang!"
+        ],
+        {
+          "choice": [
+            "Tenang, Pak. Saya bereskan.",
+            "Pak, kalau ada audit, saya boleh pura-pura sakit perut?"
+          ],
+          "who": "darto",
+          "reply": [
+            "Saya pegang kata-katamu.",
+            "TIDAK."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        },
+        [
+          "sari",
+          "Ini ujian pertamamu: rumus, tarik ke bawah, lalu SUM. Waktunya terbatas. Semangat!"
+        ]
+      ],
+      "hints": [
+        "Tahap 1: <code>=B2*C2</code> di D2, lalu tarik sampai D6.",
+        "Tahap 2: <code>=SUM(D2:D6)</code> di D7.",
+        "Tips: ketuk dua kali kotak kecil di pojok sel untuk mengisi otomatis sampai baris terakhir."
+      ],
+      "win": [
+        [
+          "darto",
+          "Rp321.000, beres sebelum auditor datang. Tunggu... lilin aromaterapi, dibeli oleh BAYU? Itu tidak mungkin."
+        ],
+        [
+          "sari",
+          "Akun belanja kantor milik Bayu belum dinonaktifkan, Pak?"
+        ],
+        [
+          "r",
+          "Sudah kunonaktifkan sejak 3 bulan lalu. Tapi log sistem mencatat akun itu masuk kemarin malam, pukul 23.13."
+        ],
+        [
+          "r",
+          "Pukul 23.13... itu jam yang sama dengan kecelakaannya."
+        ],
+        [
+          "darto",
+          "Rangga, cek lagi besok. Ngomong-ngomong, mesin kopi kantor rusak. Kalau ada yang mau traktir developer game ini... eh, maksud saya kantor ini, tombolnya di bawah."
+        ]
+      ]
+    },
+    {
+      "t": "Jam lembur terbalik",
+      "skill": "Detektif: MAX · MIN",
+      "goal": "Laporan jam lembur dari admin lama hasilnya terbalik. Perbaiki!",
+      "par": 75,
+      "cols": "AB",
+      "rows": 9,
+      "edit": [
+        "B8",
+        "B9"
+      ],
+      "kamus": [
+        "maxmin"
+      ],
+      "cameo": [
+        "A2",
+        "A4"
+      ],
+      "data": {
+        "A1": "Nama",
+        "B1": "Jam lembur",
+        "A2": "Andi",
+        "B2": 10,
+        "A3": "Citra",
+        "B3": 12,
+        "A4": "Dedi",
+        "B4": 8,
+        "A5": "Eka",
+        "B5": 14,
+        "A6": "Sari",
+        "B6": 6,
+        "A8": "Tertinggi",
+        "B8": "=MIN(B2:B6)",
+        "A9": "Terendah",
+        "B9": "=MAX(B2:B6)"
+      },
+      "ans": {
+        "B8": [
+          14,
+          "MAX"
+        ],
+        "B9": [
+          6,
+          "MIN"
+        ]
+      },
+      "task": "B8 (tertinggi) dan B9 (terendah) hasilnya terbalik. Perbaiki kedua rumusnya.",
+      "chips": [
+        "=",
+        "MAX(",
+        "MIN(",
+        ":",
+        ")",
+        "Hapus isi"
+      ],
+      "intro": [
+        [
+          "sys",
+          "Rabu, pukul 09.00. Hari ketiga."
+        ],
+        [
+          "darto",
+          "HRD protes. Di laporan jam lembur, yang \"tertinggi\" 6 jam dan yang \"terendah\" 14 jam. Itu kebalik!"
+        ],
+        [
+          "sari",
+          "Laporan itu template buatan admin lama. MAX mencari angka paling besar, MIN paling kecil. Sepertinya rumusnya tertukar."
+        ],
+        {
+          "choice": [
+            "Siap, aku periksa rumusnya.",
+            "Admin lama resign karena ini ya, Mbak?"
+          ],
+          "who": "sari",
+          "reply": [
+            "Makasih, detektif.",
+            "Salah satu alasannya. Alasan lainnya Pak Darto."
+          ],
+          "rel": [
+            {
+              "sari": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        },
+        [
+          "sari",
+          "Ketuk B8 dan B9, lihat rumusnya di kotak fx."
+        ]
+      ],
+      "hints": [
+        "Ketuk B8: rumusnya pakai MIN, padahal tertinggi harusnya MAX.",
+        "Ganti B8 jadi <code>=MAX(B2:B6)</code> dan B9 jadi <code>=MIN(B2:B6)</code>.",
+        "Tekan <code>Hapus isi</code> dulu, lalu tulis rumus yang benar."
+      ],
+      "win": [
+        [
+          "darto",
+          "Tertinggi 14 jam, terendah 6 jam. Begini baru benar. Eka 14 jam? Eka, pulanglah. Kantor ini bukan rumahmu."
+        ],
+        [
+          "sari",
+          "Kata Eka, di kosnya nggak ada Wi-Fi, Pak."
+        ]
+      ]
+    },
+    {
+      "t": "Misi rahasia",
+      "grup": "Kado Pak Darto 🤫",
+      "skill": "COUNT",
+      "goal": "Misi rahasia: patungan kado ulang tahun Pak Darto.",
+      "par": 60,
+      "cols": "AB",
+      "rows": 10,
+      "fmt": {
+        "B": "rp"
+      },
+      "edit": [
+        "B10"
+      ],
+      "kamus": [
+        "count"
+      ],
+      "boss2": "sari",
+      "data": {
+        "A1": "Nama",
+        "B1": "Iuran",
+        "A2": "Andi",
+        "B2": 20000,
+        "A3": "Citra",
+        "A4": "Dedi",
+        "B4": 20000,
+        "A5": "Eka",
+        "B5": 20000,
+        "A6": "Sari",
+        "A7": "Rangga",
+        "B7": 20000,
+        "A8": "Bayu",
+        "B8": 20000,
+        "A10": "Sudah bayar"
+      },
+      "ans": {
+        "B10": [
+          5,
+          "COUNT"
+        ]
+      },
+      "task": "Hitung berapa orang yang sudah bayar iuran. Pakai COUNT di B10.",
+      "chips": [
+        "=",
+        "COUNT(",
+        ":",
+        ")"
+      ],
+      "intro": [
+        [
+          "sari",
+          "Psst. Ini grup rahasia, Pak Darto nggak ada di sini. Besok Pak Darto ulang tahun! Kita patungan Rp20.000 per orang, transfer ke rekeningku."
+        ],
+        {
+          "choice": [
+            "Aku ikut patungan!",
+            "Aku patungan doa saja ya, belum gajian."
+          ],
+          "who": "sari",
+          "reply": [
+            "Asyik, makasih!",
+            "Sama! Kita tim belum gajian."
+          ],
+          "rel": [
+            {
+              "sari": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        },
+        [
+          "sari",
+          "Aku sudah catat semua transfer yang masuk. Tolong hitung berapa orang yang sudah bayar. COUNT menghitung sel berisi angka, sel kosong tidak dihitung."
+        ]
+      ],
+      "hints": [
+        "<code>COUNT(</code> menghitung sel berisi angka.",
+        "Rentangnya B2 sampai B8.",
+        "Jawabannya: <code>=COUNT(B2:B8)</code>"
+      ],
+      "win": [
+        [
+          "sari",
+          "Lima orang sudah bayar. Makasih!"
+        ],
+        [
+          "sari",
+          "Tunggu... baris Bayu itu aku catat dari mutasi rekeningku. Ada transfer Rp20.000 masuk tadi malam pukul 23.13, nama pengirimnya BAYU PRATAMA."
+        ],
+        [
+          "r",
+          "Rekening orang yang sudah meninggal biasanya dibekukan bank. Ini tidak masuk akal."
+        ],
+        [
+          "sari",
+          "Uangnya nanti aku kembalikan ke keluarganya. Aku merinding."
+        ]
+      ]
+    },
+    {
+      "t": "Rekap iuran",
+      "grup": "Kado Pak Darto 🤫",
+      "skill": "Detektif: perbaiki SUM",
+      "goal": "Total iuran Sari salah. Temukan kesalahan rumusnya.",
+      "par": 60,
+      "cols": "AB",
+      "rows": 10,
+      "fmt": {
+        "B": "rp"
+      },
+      "edit": [
+        "B10"
+      ],
+      "kamus": [
+        "sum"
+      ],
+      "boss2": "sari",
+      "data": {
+        "A1": "Nama",
+        "B1": "Iuran",
+        "A2": "Andi",
+        "B2": 20000,
+        "A3": "Citra",
+        "A4": "Dedi",
+        "B4": 20000,
+        "A5": "Eka",
+        "B5": 20000,
+        "A6": "Sari",
+        "A7": "Rangga",
+        "B7": 20000,
+        "A8": "Bayu",
+        "B8": 20000,
+        "A10": "Total iuran",
+        "B10": "=SUM(B2:B6)"
+      },
+      "ans": {
+        "B10": [
+          100000,
+          "SUM"
+        ]
+      },
+      "task": "Total di B10 seharusnya Rp100.000 (5 × Rp20.000). Perbaiki rumusnya.",
+      "chips": [
+        "=",
+        "SUM(",
+        ":",
+        ")",
+        "Hapus isi"
+      ],
+      "intro": [
+        [
+          "sari",
+          "Lima orang bayar Rp20.000, harusnya totalnya Rp100.000. Kok di B10 cuma Rp60.000?"
+        ],
+        [
+          "sari",
+          "Coba ketuk B10 dan lihat rumusnya di kotak fx. Pasti ada yang kurang."
+        ],
+        {
+          "choice": [
+            "Siap, aku periksa.",
+            "Jangan-jangan Oyen lagi pelakunya."
+          ],
+          "who": "sari",
+          "reply": [
+            "Makasih, detektif.",
+            "Oyen sedang tidur. Alibinya kuat."
+          ],
+          "rel": [
+            {
+              "sari": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "Ketuk B10, lihat rumusnya: <code>=SUM(B2:B6)</code>.",
+        "Data iuran sampai baris 8, tapi rentangnya berhenti di B6.",
+        "Jawabannya: <code>=SUM(B2:B8)</code>"
+      ],
+      "win": [
+        [
+          "sari",
+          "Rp100.000, pas! Ternyata rentangnya kurang dua baris."
+        ],
+        [
+          "sari",
+          "Kesalahan kecil begini sering banget terjadi di kantor. Untung kamu teliti."
+        ]
+      ]
+    },
+    {
+      "t": "Daftar tamu pesta",
+      "grup": "Kado Pak Darto 🤫",
+      "skill": "COUNTA",
+      "goal": "Berapa orang yang sudah konfirmasi datang ke pesta kejutan?",
+      "par": 60,
+      "cols": "AB",
+      "rows": 11,
+      "edit": [
+        "B11"
+      ],
+      "kamus": [
+        "counta"
+      ],
+      "cameo": [
+        "A2",
+        "A4"
+      ],
+      "boss2": "sari",
+      "data": {
+        "A1": "Nama",
+        "B1": "Konfirmasi",
+        "A2": "Andi",
+        "B2": "Hadir",
+        "A3": "Citra",
+        "A4": "Dedi",
+        "B4": "Hadir",
+        "A5": "Eka",
+        "B5": "Tidak",
+        "A6": "Sari",
+        "B6": "Hadir",
+        "A7": "Rangga",
+        "B7": "Hadir",
+        "A8": "Oyen",
+        "B8": "Meong",
+        "A9": "Bayu",
+        "B9": "Hadir",
+        "A11": "Sudah konfirmasi"
+      },
+      "ans": {
+        "B11": [
+          7,
+          "COUNTA"
+        ]
+      },
+      "task": "Hitung berapa sel yang sudah terisi di B2:B9 (apa pun isinya). Pakai COUNTA di B11.",
+      "chips": [
+        "=",
+        "COUNTA(",
+        "COUNT(",
+        ":",
+        ")"
+      ],
+      "intro": [
+        [
+          "sari",
+          "Pesta kejutannya besok sore, setelah jam kantor. Aku perlu tahu berapa yang sudah konfirmasi di formulir."
+        ],
+        [
+          "sari",
+          "COUNT cuma menghitung angka. Isinya teks, jadi pakai COUNTA: menghitung semua sel yang tidak kosong."
+        ],
+        [
+          "r",
+          "Kamu datang ke pestanya besok?"
+        ],
+        {
+          "choice": [
+            "Datang dong.",
+            "{mas:Datang, asal kamu nemenin aku di pojok gorengan.|mbak:Datang, kalau kamu juga datang.}"
+          ],
+          "who": "r",
+          "reply": [
+            "Oke, sampai ketemu di sana.",
+            "{mas:Deal. Pojok gorengan itu wilayahku.|mbak:...Oke. Aku pasti datang.}"
+          ],
+          "rel": [
+            {
+              "rangga": 1
+            },
+            {
+              "rangga": 2
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "<code>COUNTA(</code> menghitung sel yang tidak kosong, termasuk teks.",
+        "Rentangnya B2 sampai B9.",
+        "Jawabannya: <code>=COUNTA(B2:B9)</code>"
+      ],
+      "win": [
+        [
+          "sari",
+          "Tujuh konfirmasi. Termasuk Oyen yang jawab \"Meong\". Itu pasti ulah Dedi."
+        ],
+        [
+          "sari",
+          "Tapi... siapa yang mengisi \"Hadir\" atas nama Bayu? Formulirnya hanya bisa diisi dari komputer kantor."
+        ],
+        [
+          "r",
+          "Aku cek riwayatnya. Baris itu diisi dari komputer lama Bayu. Komputer itu sudah dimatikan dan dicabut kabelnya 3 bulan lalu."
+        ]
+      ]
+    },
+    {
+      "t": "Kartu nama",
+      "skill": "Sort teks A–Z",
+      "goal": "Urutkan daftar nama untuk kartu nama pesta.",
+      "par": 50,
+      "cols": "AB",
+      "rows": 8,
+      "edit": [],
+      "sort": true,
+      "sortCol": "A",
+      "kamus": [
+        "sort"
+      ],
+      "cameo": [
+        "A3",
+        "A8"
+      ],
+      "data": {
+        "A1": "Nama",
+        "B1": "Divisi",
+        "A2": "Rangga",
+        "B2": "IT",
+        "A3": "Citra",
+        "B3": "Keuangan",
+        "A4": "Sari",
+        "B4": "Admin",
+        "A5": "Andi",
+        "B5": "Gudang",
+        "A6": "Oyen",
+        "B6": "Maskot",
+        "A7": "Eka",
+        "B7": "Admin",
+        "A8": "Dedi",
+        "B8": "Gudang"
+      },
+      "sortMsg": "Belum urut abjad A–Z. Pilih kolom Nama (A), lalu buka Data › Urutkan A→Z.",
+      "task": "Urutkan daftar berdasarkan Nama (kolom A) dari A ke Z.",
+      "intro": [
+        [
+          "r",
+          "Aku kebagian cetak kartu nama untuk pesta. Bisa bantu urutkan namanya? Urut abjad A sampai Z."
+        ],
+        {
+          "choice": [
+            "Siap, aku urutkan.",
+            "Namamu kutaruh paling atas ya, Rangga."
+          ],
+          "who": "r",
+          "reply": [
+            "Makasih.",
+            "Kalau urut abjad, aku memang lumayan atas kok. Hehe."
+          ],
+          "rel": [
+            {},
+            {
+              "rangga": 1
+            }
+          ]
+        },
+        [
+          "sari",
+          "Untuk teks, \"kecil ke besar\" artinya A ke Z."
+        ]
+      ],
+      "hints": [
+        "Ketuk sel mana saja di kolom A (Nama).",
+        "Buka menu <code>Data › Urutkan A→Z</code>.",
+        "Untuk teks, kecil→besar artinya A ke Z."
+      ],
+      "win": [
+        [
+          "r",
+          "Rapi. Makasih, {nama}."
+        ],
+        [
+          "sari",
+          "{mas:Rangga bilang makasih sambil senyum. Langka. Biasanya dia cuma senyum ke server.|mbak:Rangga bilang makasih sambil senyum. Aku lihat lho.}"
+        ]
+      ]
+    },
+    {
+      "t": "Traktiran bos",
+      "skill": "Latihan: sort angka",
+      "goal": "Pak Darto mau traktir makan siang. Cari menu termurah.",
+      "par": 50,
+      "cols": "AB",
+      "rows": 7,
+      "edit": [],
+      "sort": true,
+      "sortCol": "B",
+      "fmt": {
+        "B": "rp"
+      },
+      "kamus": [
+        "sort"
+      ],
+      "data": {
+        "A1": "Menu",
+        "B1": "Harga",
+        "A2": "Nasi Padang",
+        "B2": 25000,
+        "A3": "Mie Ayam",
+        "B3": 15000,
+        "A4": "Gado-gado",
+        "B4": 18000,
+        "A5": "Nasi Goreng",
+        "B5": 20000,
+        "A6": "Pecel Lele",
+        "B6": 17000,
+        "A7": "Bakso",
+        "B7": 16000
+      },
+      "sortMsg": "Itu belum urut dari harga termurah. Pastikan kolom Harga (B) yang dipilih.",
+      "task": "Urutkan menu dari harga termurah: pilih kolom Harga (B), lalu buka Data › Urutkan A→Z.",
+      "intro": [
+        [
+          "darto",
+          "Karena laporan audit beres, siang ini saya traktir makan siang tim. Urutkan menu dari yang paling murah."
+        ],
+        {
+          "choice": [
+            "Mie ayam juga enak kok, Pak.",
+            "Pak, nasi padang itu investasi, bukan pengeluaran."
+          ],
+          "who": "darto",
+          "reply": [
+            "Nah, pintar.",
+            "Investasi untuk perutmu saja."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "Ketuk sel mana saja di kolom B (Harga).",
+        "Buka menu <code>Data › Urutkan A→Z</code>.",
+        "Yang paling atas nanti yang paling murah."
+      ],
+      "win": [
+        [
+          "darto",
+          "Mie Ayam Rp15.000. Semua makan mie ayam."
+        ],
+        [
+          "sari",
+          "Aku pengin nasi padang, Pak..."
+        ],
+        [
+          "darto",
+          "Nasi padang khusus karyawan teladan. Kamu belum."
+        ]
+      ]
+    },
+    {
+      "t": "Loker gudang",
+      "skill": "Filter",
+      "goal": "Rangga curiga ada yang aneh di data loker lantai 1.",
+      "par": 60,
+      "cols": "ABCD",
+      "rows": 8,
+      "edit": [],
+      "filter": {
+        "col": "C",
+        "val": "Gudang"
+      },
+      "kamus": [
+        "filter"
+      ],
+      "data": {
+        "A1": "Loker",
+        "B1": "Nama",
+        "C1": "Divisi",
+        "D1": "Status",
+        "A2": 7,
+        "B2": "Andi",
+        "C2": "Gudang",
+        "D2": "Aktif",
+        "A3": 11,
+        "B3": "Citra",
+        "C3": "Keuangan",
+        "D3": "Aktif",
+        "A4": 3,
+        "B4": "Dedi",
+        "C4": "Gudang",
+        "D4": "Aktif",
+        "A5": 5,
+        "B5": "Eka",
+        "C5": "Admin",
+        "D5": "Aktif",
+        "A6": 13,
+        "B6": "Bayu",
+        "C6": "Gudang",
+        "D6": "Dibuka tadi malam",
+        "A7": 9,
+        "B7": "Sari",
+        "C7": "Admin",
+        "D7": "Aktif",
+        "A8": 2,
+        "B8": "Rangga",
+        "C8": "IT",
+        "D8": "Aktif"
+      },
+      "task": "Tampilkan hanya karyawan Gudang: pilih kolom Divisi (C), buka Data › Filter, pilih \"Gudang\".",
+      "intro": [
+        [
+          "r",
+          "Satpam mengirim data loker lantai 1 yang dicatat sistem kunci elektronik. Bisa tampilkan cuma loker anak Gudang?"
+        ],
+        [
+          "sari",
+          "Pakai Filter. Pilih kolomnya, tekan Filter, lalu pilih isi yang mau ditampilkan. Baris lain disembunyikan sementara, tidak dihapus."
+        ],
+        {
+          "choice": [
+            "Ayo kita cari bareng.",
+            "Kalau ada hantunya, kamu di depan ya."
+          ],
+          "who": "r",
+          "reply": [
+            "Oke, kita mulai dari data dulu.",
+            "{mas:Siap. Aku jadi tameng. Demi kamu, Bro... dan demi gajiku.|mbak:Siap. Aku jadi tameng. Demi kamu.}"
+          ],
+          "rel": [
+            {
+              "rangga": 1
+            },
+            {
+              "rangga": 1
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "Ketuk sel mana saja di kolom C (Divisi).",
+        "Buka menu <code>Data › Filter</code>.",
+        "Pilih <code>Gudang</code>."
+      ],
+      "win": [
+        [
+          "r",
+          "Loker 13 milik Bayu. Sistem kunci mencatat statusnya: \"Dibuka tadi malam\"."
+        ],
+        [
+          "sari",
+          "Loker itu disegel sejak kecelakaan. Kunci cadangannya disimpan satpam, dan satpam bilang kuncinya tidak pernah keluar."
+        ],
+        [
+          "r",
+          "Malam ini aku cek CCTV dari ruang server. Jangan lembur sendirian ya, {nama}."
+        ]
+      ]
+    },
+    {
+      "t": "Belanja kado",
+      "grup": "Kado Pak Darto 🤫",
+      "skill": "Kilat: SUM & sisa uang",
+      "goal": "Toko kado tutup sebentar lagi! Pastikan uang iuran cukup.",
+      "par": 0,
+      "time": 60,
+      "cols": "AB",
+      "rows": 6,
+      "fmt": {
+        "B": "rp"
+      },
+      "edit": [
+        "B4",
+        "B6"
+      ],
+      "kamus": [
+        "sum",
+        "rumus"
+      ],
+      "boss2": "sari",
+      "data": {
+        "A1": "Barang",
+        "B1": "Harga",
+        "A2": "Mug \"Bos Terbaik\"",
+        "B2": 60000,
+        "A3": "Kue tart kecil",
+        "B3": 40000,
+        "A4": "Total belanja",
+        "A5": "Uang iuran",
+        "B5": 100000,
+        "A6": "Sisa uang"
+      },
+      "ans": {
+        "B4": [
+          100000,
+          "SUM"
+        ],
+        "B6": [
+          0,
+          "-"
+        ]
+      },
+      "task": "Isi B4 dengan total belanja, lalu B6 dengan sisa uang. Waktumu 60 detik!",
+      "chips": [
+        "=",
+        "SUM(",
+        ":",
+        ")",
+        "-"
+      ],
+      "intro": [
+        [
+          "sys",
+          "Rabu, pukul 16.59."
+        ],
+        [
+          "sari",
+          "{nama}, aku di toko kado. Tokonya tutup jam 5, tinggal 1 menit lagi! Uang iuran kita Rp100.000. Cukup nggak buat mug dan kue?"
+        ],
+        {
+          "choice": [
+            "Hitung dulu, Mbak. Tunggu sebentar.",
+            "Beli jam tangan aja, cicil 12 bulan."
+          ],
+          "who": "sari",
+          "reply": [
+            "Cepat ya!",
+            "Jam tangan? Iuran kita cuma 100 ribu. Fokus!"
+          ],
+          "rel": [
+            {
+              "sari": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "B4: <code>=SUM(B2:B3)</code>.",
+        "B6: <code>=B5-B4</code>.",
+        "Kalau sisanya 0 atau lebih, uangnya cukup."
+      ],
+      "win": [
+        [
+          "sari",
+          "Pas, sisa Rp0! Mug dan kue terbeli."
+        ],
+        [
+          "sari",
+          "Uang transfer atas nama Bayu tidak aku pakai. Bagiannya aku tutup pakai uangku sendiri, nanti uang itu aku kembalikan ke keluarganya."
+        ]
+      ]
+    },
+    {
+      "t": "Komisi sales",
+      "skill": "Sel tetap $",
+      "goal": "Hitung komisi 5% untuk tim sales.",
+      "par": 90,
+      "cols": "ABCD",
+      "rows": 6,
+      "fmt": {
+        "B": "rp",
+        "C": "rp",
+        "D": "pct"
+      },
+      "edit": [
+        "C2"
+      ],
+      "drag": {
+        "src": "C2",
+        "to": 6
+      },
+      "kamus": [
+        "absolut",
+        "isi"
+      ],
+      "data": {
+        "A1": "Sales",
+        "B1": "Penjualan",
+        "C1": "Komisi",
+        "D1": "Persen komisi",
+        "D2": 0.05,
+        "A2": "Fajar",
+        "B2": 2000000,
+        "A3": "Gita",
+        "B3": 1500000,
+        "A4": "Hendra",
+        "B4": 3000000,
+        "A5": "Indah",
+        "B5": 500000,
+        "A6": "Joko",
+        "B6": 1000000
+      },
+      "absHint": "Komisi baris bawah jadi 0 karena D2 ikut bergeser jadi D3, D4 saat ditarik. Kunci dengan $: tulis =B2*$D$2.",
+      "ans": {
+        "C2": [
+          100000,
+          "$D$2"
+        ],
+        "C3": [
+          75000
+        ],
+        "C4": [
+          150000
+        ],
+        "C5": [
+          25000
+        ],
+        "C6": [
+          50000
+        ]
+      },
+      "task": "Komisi = Penjualan × persen di D2. Kunci D2 dengan $ (jadi $D$2), lalu tarik sampai C6.",
+      "chips": [
+        "=",
+        "*",
+        "F4 ($)"
+      ],
+      "intro": [
+        [
+          "sys",
+          "Rabu, pukul 17.20."
+        ],
+        [
+          "darto",
+          "Admin keuangan sedang cuti. Tolong hitung komisi tim sales. Persennya ada di sel D2."
+        ],
+        {
+          "choice": [
+            "Siap, Pak.",
+            "Pak, admin dapat komisi juga?"
+          ],
+          "who": "darto",
+          "reply": [
+            "Bagus.",
+            "Komisimu adalah pengalaman."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        },
+        [
+          "sari",
+          "Hati-hati: kalau ditarik, D2 ikut bergeser jadi D3, D4, dan seterusnya. Kunci dengan tanda $: $D$2. Tombol F4 ($) memasang kuncinya."
+        ]
+      ],
+      "hints": [
+        "Di C2: <code>=</code>, ketuk B2, <code>*</code>, ketuk D2, lalu tekan <code>F4 ($)</code> supaya jadi $D$2.",
+        "Simpan, lalu tarik sampai C6.",
+        "Rumusnya: <code>=B2*$D$2</code>"
+      ],
+      "win": [
+        [
+          "darto",
+          "Komisi benar semua. Kamu cepat belajar."
+        ],
+        [
+          "sari",
+          "Pak Darto barusan memuji. Catat tanggalnya."
+        ],
+        [
+          "darto",
+          "Saya berangkat ke luar kota malam ini untuk rapat cabang. Besok sore sudah kembali. Kalau ada apa-apa, kabari lewat chat."
+        ]
+      ]
+    },
+    {
+      "t": "BOSS FINAL: Lembur malam",
+      "skill": "Ujian akhir: semua materi",
+      "boss": true,
+      "goal": "Malam hari. Kamu sendirian di lantai 3, dan seseorang memakai kartu akses milik Bayu.",
+      "par": 0,
+      "time": 180,
+      "night": true,
+      "cols": "ABCD",
+      "rows": 9,
+      "fmt": {
+        "D": "rp"
+      },
+      "reveal": "B",
+      "revealEnd": 7,
+      "kamus": [
+        "isi",
+        "sum",
+        "sort"
+      ],
+      "data": {
+        "A1": "No. Induk",
+        "B1": "Nama",
+        "C1": "Jam lembur",
+        "D1": "Upah",
+        "A2": 1024,
+        "B2": "Omar",
+        "C2": 3,
+        "A3": 1003,
+        "B3": "Tono",
+        "C3": 4,
+        "A4": 1041,
+        "B4": "Gilang",
+        "C4": 2,
+        "A5": 1011,
+        "B5": "Oki",
+        "C5": 5,
+        "A6": 1030,
+        "B6": "Nadia",
+        "C6": 1,
+        "A7": 1018,
+        "B7": "Lina",
+        "C7": 3,
+        "A8": "TOTAL"
+      },
+      "phases": [
+        {
+          "task": "Tahap 1/3: upah lembur = jam × Rp20.000. Hitung di D2, lalu tarik sampai D7.",
+          "edit": [
+            "D2"
+          ],
+          "drag": {
+            "src": "D2",
+            "to": 7
+          },
+          "chips": [
+            "=",
+            "*",
+            "20000"
+          ],
+          "ans": {
+            "D2": [
+              60000,
+              "*"
+            ],
+            "D3": [
+              80000
+            ],
+            "D4": [
+              40000
+            ],
+            "D5": [
+              100000
+            ],
+            "D6": [
+              20000
+            ],
+            "D7": [
+              60000
+            ]
+          },
+          "done": [
+            "darto",
+            "Bagus. Sekarang total upahnya untuk HRD."
+          ]
+        },
+        {
+          "task": "Tahap 2/3: isi D8 dengan total upah (SUM).",
+          "edit": [
+            "D8"
+          ],
+          "chips": [
+            "=",
+            "SUM(",
+            ":",
+            ")"
+          ],
+          "ans": {
+            "D8": [
+              360000,
+              "SUM"
+            ]
+          },
+          "done": [
+            "darto",
+            "Terakhir: urutkan No. Induk supaya satpam bisa mencocokkan dengan catatan kartu akses."
+          ]
+        },
+        {
+          "task": "Tahap 3/3: urutkan baris 2–7 berdasarkan No. Induk (kolom A), kecil ke besar.",
+          "edit": [],
+          "sort": true,
+          "sortCol": "A",
+          "sortEnd": 7,
+          "sortMsg": "Itu belum urut No. Induk dari kecil ke besar. Pilih kolom A."
+        }
+      ],
+      "intro": [
+        [
+          "sys",
+          "Rabu, pukul 21.47. Kamu lembur sendirian di lantai 3. Lampu berkedip."
+        ],
+        [
+          "darto",
+          "Saya sudah di jalan ke luar kota. Satpam lapor ada yang masuk gudang pakai kartu akses Bayu."
+        ],
+        [
+          "darto",
+          "Tolong siapkan data shift malam gudang: upah lembur untuk HRD, lalu urutkan No. Induk supaya satpam bisa mencocokkan siapa yang benar-benar masuk."
+        ],
+        [
+          "sari",
+          "Aku sudah di rumah. Kalau ada apa-apa, telepon aku. Kalau yang telepon hantunya, jangan diangkat."
+        ],
+        {
+          "choice": [
+            "Rangga, kamu masih di kantor?",
+            "{mas:Rangga, jangan pulang dulu. Kalau ada hantu, kita kabur bareng.|mbak:Rangga... temani aku lembur dong.}"
+          ],
+          "who": "r",
+          "reply": [
+            "Aku di ruang server, satu lantai di bawahmu. Aku pantau CCTV.",
+            "{mas:Aku di ruang server, satu lantai di bawahmu. Kalau kamu teriak, aku lari duluan. Bercanda. Aku di sini.|mbak:Aku di ruang server, satu lantai di bawahmu. Aku tidak ke mana-mana.}"
+          ],
+          "rel": [
+            {
+              "rangga": 1
+            },
+            {
+              "rangga": 2
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "Tahap 1: <code>=C2*20000</code> lalu tarik sampai D7.",
+        "Tahap 2: <code>=SUM(D2:D7)</code> di D8.",
+        "Tahap 3: pilih kolom A, lalu <code>Data › Urutkan A→Z</code>."
+      ],
+      "win": [
+        [
+          "darto",
+          "Terima kasih, datanya sudah saya teruskan ke satpam dan HRD."
+        ],
+        [
+          "sys",
+          "Kamu memperhatikan kolom Nama. Huruf pertama tiap nama, dari atas ke bawah: T - O - L - O - N - G."
+        ],
+        [
+          "sys",
+          "Terbaca: TOLONG."
+        ]
+      ],
+      "ending": {
+        "cell": "B9",
+        "text": "aku Bayu. tolong aku."
+      },
+      "after": [
+        [
+          "sys",
+          "Kamu tidak mengetik apa pun. Sel B9 terisi sendiri. Jam di layar: 23.13."
+        ],
+        [
+          "r",
+          "{nama}! File ini baru saja diubah dari komputer lama Bayu. Komputer yang kabelnya sudah dicabut 3 bulan lalu."
+        ],
+        [
+          "r",
+          "Jangan ke mana-mana. Aku naik sekarang."
+        ],
+        {
+          "ifRel": [
+            "rangga",
+            4
+          ],
+          "line": [
+            "r",
+            "{mas:Dan setelah semua ini selesai, kita makan nasi padang. Aku traktir, kamu yang bayar parkir.|mbak:Dan... setelah semua ini selesai, mau makan nasi padang bareng? Aku yang traktir.}"
+          ]
+        },
+        {
+          "ifRel": [
+            "sari",
+            5
+          ],
+          "line": [
+            "sari",
+            "Aku baca grup. Besok pagi aku bawakan gorengan. Kamu butuh."
+          ]
+        },
+        {
+          "ifRel": [
+            "darto",
+            5
+          ],
+          "line": [
+            "darto",
+            "Kamu bertahan sampai sini. Kamu karyawan yang baik, {nama}."
+          ]
+        },
+        [
+          "sys",
+          "Sebuah sheet baru muncul di bawah: JANGAN_DIBUKA. Bersambung ke Bab 2."
+        ]
+      ]
+    }
+  ]
+}
