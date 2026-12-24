@@ -191,13 +191,14 @@ test.describe('Admin Excel Simulator E2E', () => {
     expect(res?.status()).toBe(200);
     expect(res?.headers()['content-security-policy']).toContain("'nonce-");
 
-    // Sound toggle & Oyen daily bonus
+    // Sound toggle
     await page.locator('#bSound').click();
     await expect(page.locator('#bSound')).toHaveText(/Suara: mati/i);
-    await page.locator('#bOyen').click();
 
-    // Desk canvas opens, buys Mug, drags it on the free-coordinate canvas, flips, persists
-    await page.locator('#bMeja').click();
+    // Open Koleksi hub, then Elus Oyen, Meja_Kerjaku.xlsx drag-and-drop, and Lencana
+    await page.getByRole('button', { name: /^Koleksi$/i }).click();
+    await page.getByRole('button', { name: /Elus Oyen/i }).click();
+    await page.getByRole('button', { name: /Meja_Kerjaku\.xlsx/i }).click();
     await expect(page.locator('#mjStage')).toBeVisible();
     await page.getByRole('button', { name: /Beli \(30\)/i }).first().click();
     const mug = page.locator('[data-mj="mug"]');
@@ -217,13 +218,14 @@ test.describe('Admin Excel Simulator E2E', () => {
     expect(afterPos).not.toEqual(beforePos);
     await page.getByRole('button', { name: /Tutup/i }).click();
 
-    // Badges modal opens
-    await page.locator('#bLencana').click();
+    // Badges modal via Koleksi
+    await page.getByRole('button', { name: /^Koleksi$/i }).click();
+    await page.getByRole('button', { name: /Lencana/i }).click();
     await expect(page.getByText(/Anak Baru/i)).toBeVisible();
     await page.getByRole('button', { name: /Tutup/i }).click();
 
-    // Gameplay: open level 1, verify cutscene plays and skip works, fill B4=24 and B6=50, check answer
-    await page.getByRole('button', { name: /Main Sekarang/i }).click();
+    // Gameplay: open level 1 via Lanjut kerja, verify cutscene plays and skip works, fill B4=24 and B6=50, check answer
+    await page.getByRole('button', { name: /Lanjut kerja/i }).click();
     await expect(page.locator('#sCutscene')).toBeVisible();
     await page.locator('#bSkipCutscene').click();
     await expect(page.locator('#sCutscene')).toBeHidden();

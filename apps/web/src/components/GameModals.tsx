@@ -20,6 +20,8 @@ import { DeskCanvas } from './DeskCanvas';
 import styles from './game.module.css';
 
 export type ModalKind =
+  | 'koleksi'
+  | 'pintasan'
   | 'meja'
   | 'catatan'
   | 'misi'
@@ -71,6 +73,9 @@ export interface GameModalsProps {
   onThemeChange: (t: ThemeId) => void;
   onBuyDeskItem: (id: string, price: number) => void;
   onUpdateDeskLayout: (next: DeskLayoutMap) => void;
+  onOpenModal: (next: ModalKind) => void;
+  onStartOvertime: () => void;
+  onPetOyen: () => void;
   onRedeemSuccess: () => void;
 }
 
@@ -90,6 +95,9 @@ export function GameModals({
   onThemeChange,
   onBuyDeskItem,
   onUpdateDeskLayout,
+  onOpenModal,
+  onStartOvertime,
+  onPetOyen,
   onRedeemSuccess,
 }: GameModalsProps) {
   const [papan, setPapan] = useState<PapanRow[]>([]);
@@ -250,6 +258,77 @@ export function GameModals({
   return (
     <div className={styles.modalBackdrop} onClick={onClose}>
       <div className={`${styles.modal} ${styles.modalWide}`} onClick={(e) => e.stopPropagation()}>
+        {active === 'koleksi' && (
+          <>
+            <h3>Koleksi &amp; Fitur Tambahan</h3>
+            <p className={styles.muted}>Semua fitur game di luar Beranda utama ada di sini.</p>
+            <div className={styles.koleksiGrid}>
+              <button type="button" className={styles.htile} onClick={() => onOpenModal('meja')}>
+                <span className={styles.hi}>MJ</span>
+                <span><b>Meja_Kerjaku.xlsx</b><small>Hias meja drag-and-drop</small></span>
+              </button>
+              <button type="button" className={styles.htile} onClick={() => onOpenModal('catatan')}>
+                <span className={styles.hi}>CB</span>
+                <span><b>Catatan_Bayu.xlsx</b><small>Catatan misteri</small></span>
+              </button>
+              <button type="button" className={styles.htile} onClick={() => onOpenModal('misi')}>
+                <span className={styles.hi}>MS</span>
+                <span><b>Misi harian</b><small>Bonus koin</small></span>
+              </button>
+              <button type="button" className={styles.htile} onClick={() => onOpenModal('lencana')}>
+                <span className={styles.hi}>LC</span>
+                <span><b>Lencana</b><small>{Object.keys(badgeMap).length}/12 terbuka</small></span>
+              </button>
+              <button type="button" className={styles.htile} onClick={() => onOpenModal('papan')}>
+                <span className={styles.hi}>PP</span>
+                <span><b>Papan peringkat</b><small>Skor bintang</small></span>
+              </button>
+              <button type="button" className={styles.htile} onClick={() => onOpenModal('ulasan')}>
+                <span className={styles.hi}>UL</span>
+                <span><b>Ulasan pemain</b><small>Baca &amp; tulis</small></span>
+              </button>
+              <button type="button" className={styles.htile} onClick={() => onOpenModal('pentraktir')}>
+                <span className={styles.hi}>TR</span>
+                <span><b>Para pentraktir</b><small>Saweria @kwakibk</small></span>
+              </button>
+              <button type="button" className={styles.htile} onClick={() => onOpenModal('ajak')}>
+                <span className={styles.hi}>AJ</span>
+                <span><b>Ajak teman</b><small>Salin tautan</small></span>
+              </button>
+              <button type="button" className={styles.htile} onClick={() => onOpenModal('rapor')}>
+                <span className={styles.hi}>RP</span>
+                <span><b>Rapor Excel</b><small>Kartu gelar</small></span>
+              </button>
+              <button type="button" className={styles.htile} onClick={() => { onClose(); onStartOvertime(); }}>
+                <span className={styles.hi}>LM</span>
+                <span><b>Lembur acak</b><small>60 level acak</small></span>
+              </button>
+              <button type="button" className={styles.htile} onClick={onPetOyen}>
+                <span className={styles.hi}>OY</span>
+                <span><b>Elus Oyen</b><small>Bonus +10 koin</small></span>
+              </button>
+              <button type="button" className={styles.htile} onClick={() => onOpenModal('kamus')}>
+                <span className={styles.hi}>KM</span>
+                <span><b>Kamus Excel</b><small>Sandbox rumus</small></span>
+              </button>
+            </div>
+          </>
+        )}
+
+        {active === 'pintasan' && (
+          <>
+            <h3>Pintasan keyboard</h3>
+            <table className={styles.miniTable}>
+              <tbody>
+                <tr><td><b>Panah</b></td><td>Pindah sel aktif</td></tr>
+                <tr><td><b>Enter</b></td><td>Simpan rumus / nilai sel</td></tr>
+                <tr><td><b>Escape</b></td><td>Batal edit / tutup dialog</td></tr>
+                <tr><td><b>Ctrl + Z</b></td><td>Urungkan perubahan terakhir</td></tr>
+              </tbody>
+            </table>
+          </>
+        )}
+
         {active === 'meja' && (
           <>
             <h3>Meja_Kerjaku.xlsx</h3>
