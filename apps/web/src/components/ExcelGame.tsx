@@ -87,6 +87,9 @@ function matchesAnswer(actual: CellPrimitive, expected: CellPrimitive): boolean 
 export default function ExcelGame() {
   const [screen, setScreen] = useState<Screen>('home');
   const [showSplash, setShowSplash] = useState(true);
+  const [splashStep, setSplashStep] = useState(0);
+  const [showIntro, setShowIntro] = useState(false);
+  const [introSlide, setIntroSlide] = useState(0);
   const [progress, setProgress] = useState<LocalProgress>({});
   const [soundOn, setSoundOn] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
@@ -168,6 +171,7 @@ export default function ExcelGame() {
     if (typeof saved.dark === 'boolean') setDarkMode(saved.dark);
     if (saved.theme) setTheme(saved.theme);
     if (saved.intro && saved.baru) setShowSplash(false);
+    else setShowIntro(true);
 
     const unsub = onAuthChange((u) => setUser(u));
     void initSession();
@@ -558,65 +562,157 @@ export default function ExcelGame() {
     return `Selamat ${part}, ${user?.nama || progress.nama || 'Kamu'}`;
   }, [progress.nama, user?.nama]);
 
-  // Auto-dismiss splash loader shortly after mount for seamless 1:1 entry.
+  // Animated letter-by-letter splash loader (A D M I N / E X C E L) matching Image 3.
+  const SPLASH_LETTERS = ['A', 'D', 'M', 'I', 'N', 'E', 'X', 'C', 'E', 'L'];
+  const SPLASH_NOTES = [
+    'Membuka file kantor...',
+    'Menghitung gaji UMR...',
+    'Memeriksa absen Bayu...',
+    'Menyiapkan lembar kerja...',
+  ];
+
   useEffect(() => {
     if (!showSplash) return;
-    const t = window.setTimeout(() => setShowSplash(false), 1200);
-    return () => window.clearTimeout(t);
-  }, [showSplash]);
+    if (splashStep >= SPLASH_LETTERS.length) {
+      const done = window.setTimeout(() => setShowSplash(false), 380);
+      return () => window.clearTimeout(done);
+    }
+    const tick = window.setTimeout(() => setSplashStep((s) => s + 1), 150);
+    return () => window.clearTimeout(tick);
+  }, [SPLASH_LETTERS.length, showSplash, splashStep]);
+
+  const finishIntro = () => {
+    setShowIntro(false);
+    setIntroSlide(0);
+    const next = { ...progress, intro: true, baru: true };
+    setProgress(next);
+    saveProgress(next);
+    sfx('tap');
+  };
 
   const fmtTime = (s: number) =>
     `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
   return (
     <div className={`${styles.app} ${themeClass}`}>
-      {showSplash && (
-        <div
-          id="sSplash"
-          className={styles.splash}
-          role="button"
-          tabIndex={0}
-          onClick={dismissSplash}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') dismissSplash();
-          }}
-        >
-          <div className={styles.spSheet} aria-label="Memuat Admin Excel Simulator">
-            <table className={styles.spGrid}>
-              <thead>
-                <tr>
-                  <th />
-                  <th>A</th>
-                  <th>B</th>
-                  <th>C</th>
-                  <th>D</th>
-                  <th>E</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th>1</th>
-                  <td className={styles.spFill}>A</td>
-                  <td className={styles.spFill}>D</td>
-                  <td className={styles.spFill}>M</td>
-                  <td className={styles.spFill}>I</td>
-                  <td className={styles.spFill}>N</td>
-                </tr>
-                <tr>
-                  <th>2</th>
-                  <td className={styles.spFill}>E</td>
-                  <td className={styles.spFill}>X</td>
-                  <td className={styles.spFill}>C</td>
-                  <td className={styles.spFill}>E</td>
-                  <td className={`${styles.spFill} ${styles.spCur}`}>L</td>
-                </tr>
-              </tbody>
-            </table>
+      {showSplash && (() => {
+        const idx = Math.min(splashStep, SPLASH_LETTERS.length - 1);
+        const curRow = idx < 5 ? 1 : 2;
+        const curCol = ['A', 'B', 'C', 'D', 'E'][idx % 5];
+        const curChar = SPLASH_LETTERS[idx] ?? '';
+        const pct = Math.min(100, Math.round(((splashStep + 1) / SPLASH_LETTERS.length) * 100));
+        const note = SPLASH_NOTES[Math.min(SPLASH_NOTES.length - 1, Math.floor((splashStep / SPLASH_LETTERS.length) * SPLASH_NOTES.length))];
+        const cellAt = (r: number, c: number) => {
+          const i = (r - 1) * 5 + c;
+          if (r > 2 || c > 4 || i > splashStep) return '';
+          return SPLASH_LETTERS[i] ?? '';
+        };
+        return (
+          <div
+            id="sSplash"
+            className={styles.splash}
+            role="button"
+            tabIndex={0}
+            onClick={dismissSplash}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') dismissSplash();
+            }}
+          >
+            <div className={styles.spSheet} aria-label="Memuat Admin Excel Simulator">
+              <div className={styles.spFxBar}>
+                <span className={styles.spCellRef}>{curCol}{curRow}</span>
+                <span className={styles.spFx}>fx</span>
+                <span className={styles.spFxVal}>{curChar}</span>
+              </div>
+              <table className={styles.spGrid}>
+                <thead>
+                  <tr>
+                    <th />
+                    <th>A</th>
+                    <th>B</th>
+                    <th>C</th>
+                    <th>D</th>
+                    <th>E</th>
+                    <th>F</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[1, 2, 3].map((r) => (
+                    <tr key={r}>
+                      <th>{r}</th>
+                      {[0, 1, 2, 3, 4, 5].map((c) => {
+                        const ch = cellAt(r, c);
+                        const isCur = r === curRow && c === idx % 5;
+                        return (
+                          <td key={c} className={isCur ? styles.spCur : ch ? styles.spFill : ''}>
+                            {ch}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className={styles.spLoad}>
+              <div className={styles.spBar}><i style={{ width: `${pct}%` }} /></div>
+              <div>{note}</div>
+              <div className={styles.spSkipHint}>Ketuk untuk lewati</div>
+              <div className={styles.spCredit}>Dikelola oleh @kwakibk</div>
+            </div>
           </div>
-          <div className={styles.spLoad}>
-            <div className={styles.spBar}><i style={{ width: '82%' }} /></div>
-            <div>Memuat lembar kerja · Dikelola oleh @kwakibk</div>
-          </div>
+        );
+      })()}
+
+      {!showSplash && showIntro && (
+        <div id="sIntro" className={styles.introOverlay} role="dialog" aria-label="Pengenalan Admin Excel Simulator">
+          <button type="button" className={styles.introSkip} onClick={finishIntro}>
+            Lewati
+          </button>
+          {introSlide === 0 ? (
+            <div className={styles.introBody}>
+              <div className={styles.introRow}>
+                <span>Bayu</span>
+                <span>Meninggal 3 bulan lalu</span>
+                <span className={styles.introAlert}>Hadir: Ya</span>
+              </div>
+              <h1 className={styles.introTitle}>
+                Kamu admin baru di <em>PT Mencari Cinta Sejati</em>.
+              </h1>
+              <p className={styles.introSub}>
+                Hari pertama kerja, kamu menemukan hal aneh: karyawan yang sudah meninggal{' '}
+                <strong>masih absen setiap hari.</strong>
+              </p>
+              <div className={styles.introDots} aria-hidden="true">
+                <i className={`${styles.introDot} ${styles.introDotOn}`} />
+                <i className={styles.introDot} />
+              </div>
+              <button type="button" className={styles.introNext} onClick={() => setIntroSlide(1)}>
+                Lanjut ›
+              </button>
+            </div>
+          ) : (
+            <div className={styles.introBody}>
+              <div className={styles.introRow}>
+                <span>fx</span>
+                <span>=SUM(B2:B6)</span>
+                <span style={{ color: '#4ade80', fontWeight: 700 }}>Beres</span>
+              </div>
+              <h1 className={styles.introTitle}>
+                Kerjaannya <em>Excel beneran</em>.
+              </h1>
+              <p className={styles.introSub}>
+                Ketuk sel kuning, tulis rumus di kotak <strong>fx</strong>, dan pecahkan misteri kantor lewat chat.
+              </p>
+              <div className={styles.introDots} aria-hidden="true">
+                <i className={styles.introDot} />
+                <i className={`${styles.introDot} ${styles.introDotOn}`} />
+              </div>
+              <button type="button" className={styles.introNext} onClick={finishIntro}>
+                Mulai kerja ›
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -763,8 +859,8 @@ export default function ExcelGame() {
                       type="button"
                       className={styles.hfile}
                       onClick={() => {
-                        startLevel(1, 0);
-                        setCutsceneOpen(true);
+                        setIntroSlide(0);
+                        setShowIntro(true);
                       }}
                     >
                       <span className={styles.hi} aria-hidden="true">CP</span>
