@@ -365,17 +365,19 @@ export default function ExcelGame() {
   };
 
   const handleUpdateDeskLayout = (nextLayout: DeskLayoutMap) => {
-    const meja = (progress.meja ?? {}) as { punya?: Record<string, number>; l?: Record<string, DeskLayoutMap> };
-    const nextProg = {
-      ...progress,
-      meja: {
-        ...meja,
-        t: 1,
-        l: { ...(meja.l ?? {}), '1': nextLayout },
-      },
-    };
-    setProgress(nextProg);
-    saveProgress(nextProg);
+    setProgress((prev) => {
+      const meja = (prev.meja ?? {}) as { punya?: Record<string, number>; l?: Record<string, DeskLayoutMap> };
+      const nextProg = {
+        ...prev,
+        meja: {
+          ...meja,
+          t: 1,
+          l: { ...(meja.l ?? {}), '1': nextLayout },
+        },
+      };
+      saveProgress(nextProg);
+      return nextProg;
+    });
   };
 
   const handlePetOyen = () => {
