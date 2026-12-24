@@ -156,13 +156,68 @@ test.describe('Admin Excel Simulator E2E', () => {
   });
 
   for (const path of ['/ketentuan.html', '/privasi.html']) {
-    test(`${path} loads with HTTP 200 and zero uncaught pageerrors`, async ({ page }) => {
+    test(`${path} loads with HTTP 200, enforcing nonce CSP, and zero uncaught pageerrors`, async ({ page }) => {
       const pageErrors: string[] = [];
+      const cspViolations: string[] = [];
       page.on('pageerror', (err) => pageErrors.push(err.message));
+      page.on('console', (msg) => {
+        if (msg.type() === 'error' && /Content Security Policy/i.test(msg.text())) {
+          cspViolations.push(msg.text());
+        }
+      });
 
       const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
       expect(res?.status()).toBe(200);
+      expect(res?.headers()['content-security-policy']).toContain("'nonce-");
+      expect(cspViolations).toEqual([]);
       expect(pageErrors).toEqual([]);
     });
   }
+
+  test('enforcing nonce CSP has zero violations on /, restored modals work, and gameplay formula evaluates', async ({ page }) => {
+    const pageErrors: string[] = [];
+    const cspViolations: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' && /Content Security Policy/i.test(msg.text())) {
+        cspViolations.push(msg.text());
+      }
+    });
+
+    await page.addInitScript(() => {
+      localStorage.setItem('lembur_bab1_v2', JSON.stringify({ intro: true, baru: true, coins: 100 }));
+    });
+    const res = await page.goto('/', { waitUntil: 'domcontentloaded' });
+    expect(res?.status()).toBe(200);
+    expect(res?.headers()['content-security-policy']).toContain("'nonce-");
+
+    // Sound toggle & Oyen daily bonus
+    await page.locator('#bSound').click();
+    await expect(page.locator('#bSound')).toHaveText(/Suara: mati/i);
+    await page.locator('#bOyen').click();
+
+    // Desk shop modal opens & buys Mug
+    await page.locator('#bMeja').click();
+    await expect(page.getByText(/Mug Kopi Kantor/i)).toBeVisible();
+    await page.getByRole('button', { name: /Tutup/i }).click();
+
+    // Badges modal opens
+    await page.locator('#bLencana').click();
+    await expect(page.getByText(/Anak Baru/i)).toBeVisible();
+    await page.getByRole('button', { name: /Tutup/i }).click();
+
+    // Gameplay: open level 1, fill B4=24 and B6=50, check answer
+    await page.getByRole('button', { name: /Main Sekarang/i }).click();
+    await expect(page.locator('#pTitle')).toContainText('Level 1');
+    await page.locator('input[placeholder*="Ketik angka"]').fill('24');
+    await page.locator('#fOk').click();
+    await page.locator('td[data-id="B6"]').click();
+    await page.locator('input[placeholder*="Ketik angka"]').fill('50');
+    await page.locator('#fOk').click();
+    await page.getByRole('button', { name: /Periksa Jawaban/i }).click();
+    await expect(page.getByText(/Mantap!/i)).toBeVisible();
+
+    expect(cspViolations).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
 });

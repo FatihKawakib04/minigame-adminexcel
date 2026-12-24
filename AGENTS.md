@@ -5,7 +5,7 @@ Single source of truth for any AI coding agent working in `minigame-adminexcel` 
 ## 1. Project & Production Topology
 
 - **Monorepo** (`npm` workspaces, Node `>=20`, Vercel `22.x`):
-  - `apps/web/`: Next.js 15 + React 19 shell serving the 1:1 vanilla game (`public/game/`) and TypeScript online shim (`apps/web/src/aes-shim.ts` bundled via esbuild to `public/game/online.js`).
+  - `apps/web/`: Next.js 15 + React 19 + TypeScript App Router (`app/page.tsx`, `app/admin/page.tsx`, `app/ketentuan/page.tsx`, `app/privasi/page.tsx`, `app/manifest.ts`), modular game engine (`src/lib/formula-engine/`), single-flight auth client (`src/lib/auth-client.ts`), WebAudio (`src/lib/audio.ts`), extracted chapters (`src/data/chapters/bab1-3.json`), game extras (`src/data/game-extras.ts`), and React UI (`src/components/`). Legacy `public/game/*.html` files have been removed; `public/game/assets/` and `public/game/sw.js` remain served via `middleware.ts`.
   - `apps/api/`: Express + TypeScript + Prisma 6 + PostgreSQL 16 (`src/app.ts` default export for Vercel serverless, `src/index.ts` conditional `listen` outside `VERCEL=1` / `test`).
   - Infra: `Dockerfile`s, `docker-compose.yml`, `Caddyfile`, `.github/workflows/ci.yml`, `scripts/e2e.sh`, `scripts/e2e-browser.sh`, `docs/`.
 - **Production**:
@@ -29,7 +29,7 @@ Single source of truth for any AI coding agent working in `minigame-adminexcel` 
 ## 3. Scope, Security & Approval Guardrails
 
 - **Auth scope (A4 only)**: Google OIDC ID token verification + JWT access (15m) + refresh rotation (`aes_rt` httpOnly cookie) + RBAC (`ADMIN_EMAIL`) + rate limiting + audit log. Email/password, registration, password reset, email verification, MFA, GitHub OAuth, and PKCE are out of scope unless explicitly requested.
-- **Game & reference integrity**: keep `apps/web/public/game/index.html` vanilla gameplay 1:1; all online API integration belongs in `apps/web/src/aes-shim.ts`. Never reintroduce old Supabase keys/URLs or `adminexcel.pages.dev` references. `public/game/offline.js` is reference-only and must not be routed or indexed.
+- **Architecture invariant**: keep `apps/web/src/lib/formula-engine/` pure TypeScript (zero DOM/global mutable state) and keep `apps/web/src/lib/auth-client.ts` refresh single-flight. Never reintroduce old Supabase keys/URLs or `adminexcel.pages.dev` references. `public/game/offline.js` is reference-only and must not be routed or indexed.
 - **Branding & identity invariant**: owner/operator is **Kawakib** (`https://kawakib.ai.id/`), `ADMIN_EMAIL=kwkbkartono@gmail.com`, Threads `https://www.threads.com/@kwakibk`, Saweria `https://saweria.co/kwakibk`. Never reintroduce `adzoel@gmail.com`, `@ahmddzul`, `saweria.co/ahmddzul`, old Supabase keys/URLs, or `adminexcel.pages.dev` references; keep the 6 upstream `FREEkitiw` `pages.dev` `Game Lain` links hidden.
 - **Secrets & security**:
   - Never commit `.env` or print, log, copy, or paste secrets (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, Google OAuth Client Secret, tokens, passwords).
@@ -67,14 +67,15 @@ docker compose up --build -d                    # Full stack + Caddy HTTPS (self
 - **API rate limit in tests**: `loginLimiter` allows 20 `POST /api/auth/google` requests per 15 minutes. Reuse an existing admin session/token in `apps/api/tests/api.test.ts` rather than adding extra `login()` calls or weakening `loginLimiter`.
 - **Playwright onboarding overlay**: on `/` first load, `#sSplash` and `#sIntro` intercept clicks. For returning-player UI checks, seed `localStorage.setItem('lembur_bab1_v2', JSON.stringify({ intro: true, baru: true }))` and dismiss `#sSplash`. Ignore unauthenticated boot `400`/`401` on `POST /api/auth/refresh` (no `aes_rt` cookie).
 - **Next.js `apps/web/middleware.ts`**:
-  - On Vercel (`VERCEL` / `VERCEL_URL`), skip **only** the `/api/*` proxy rewrite (Vercel handles `/api/*` via `apps/web/vercel.json`); static `RULES` must still run or `/admin`, `/ketentuan.html`, and `/privasi.html` will 404.
-  - Keep root-relative asset rewrites (`/online.js`, `/manifest.json`, `/sw.js`, `/assets/:path*` → `/game/...`) because `index.html` and `admin.html` reference assets relative to `/`.
+  - On Vercel (`VERCEL` / `VERCEL_URL`), skip **only** the `/api/*` proxy rewrite (Vercel handles `/api/*` via `apps/web/vercel.json`); static `RULES` and nonce CSP must still run.
+  - Enforcing nonce-based `Content-Security-Policy` is generated per request in `middleware.ts` (and passed via request header `x-nonce` / `Content-Security-Policy` with `force-dynamic` in `app/layout.tsx`). Do not re-add a conflicting static CSP header in `vercel.json`.
+  - Keep backward-compatible rewrites (`/admin.html` → `/admin`, `/ketentuan.html` → `/ketentuan`, `/privasi.html` → `/privasi`, `/online.js`, `/manifest.json`, `/sw.js`, `/assets/:path*`).
 - **Vercel Express TypeScript (`TS2349`)**: keep named import `import { rateLimit } from 'express-rate-limit'` (`app.ts`, `routes/auth.ts`, `routes/game.ts`) and the CJS/ESM callable fallback for `helmet` in `apps/api/src/app.ts`.
 - **Prisma + Neon Postgres**:
   - Runtime uses pooled `DATABASE_URL`; one-time `prisma migrate deploy` and `prisma db seed` (`prisma/seed.mjs` ESM) use direct `DATABASE_URL_UNPOOLED`.
   - Keep `buildCommand` on `aes-api` unset (`null`) in Vercel — do not leave migrations in recurring builds because Preview shares the production database.
   - Seeded chapters 4–9 intentionally have `konten = NULL` until an admin uploads `babN.json` via `/admin`.
-- **SEO & Google Search Console**: preserve `apps/web/public/robots.txt`, `apps/web/public/sitemap.xml`, `<link rel="canonical">`, `<meta name="robots">`, absolute OG/Twitter tags, JSON-LD `VideoGame`/`WebApplication` in `apps/web/public/game/index.html`, `metadataBase` in `apps/web/app/layout.tsx`, and the Cloudflare `TXT google-site-verification` record on `adminexcel.tih.biz.id`. Keep `/admin` marked `noindex` and disallowed in `robots.txt`.
+- **SEO & Google Search Console**: preserve `apps/web/public/robots.txt`, `apps/web/public/sitemap.xml`, `<link rel="canonical">`, `metadataBase` in `apps/web/app/layout.tsx`, JSON-LD `VideoGame` with `nonce` in `apps/web/app/page.tsx`, and the Cloudflare `TXT google-site-verification` record on `adminexcel.tih.biz.id`. Keep `/admin` marked `noindex` and disallowed in `robots.txt`.
 - **Rate limit limitation**: `express-rate-limit` is currently in-memory per serverless instance (not globally shared across Vercel instances; Upstash Redis is optional/deferred).
 - **Responsive 1:1 & CSS hiding**: keep legacy `Beranda` sections (`#sTitle .hb-akhir`, `.hb-hari`, duplicated `.hb-lain` rows), `#sTitle .hrail [data-a="gameLain"]`, and extra `#sMap .top` buttons hidden via CSS (`display:none`) rather than deleting DOM nodes, so vanilla JS handlers (`renderTitle()`, `misiUI()`, `mejaUI()`, `oyenHome()`) never hit null errors.
 - **No `/rest/v1/` or unprefixed API calls**: `api(path, opts)` in `apps/web/src/aes-shim.ts` must always prefix relative paths with `/api`, `sb()` inline in `index.html` must route straight to `/api/traktir` and `/api/klaim/cek/`, and `muatDaftar()` must stay a no-op (chapters come from `/api/bab/:bab`, not `bab/daftar.json`).
