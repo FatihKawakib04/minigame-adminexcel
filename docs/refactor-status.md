@@ -14,4 +14,4 @@ Refactor penuh dari arsitektur HTML vanilla ke **Next.js 15 + React 19 + TypeScr
 9. **Legacy Cleanup & Docs** — 0 file `.html` tersisa di repo; `AGENTS.md` diperbarui sesuai arsitektur Next.js App Router.
 
 ## Update: pemulihan engine asli
-UI game React (`ExcelGame` dkk) dihapus karena jauh dari referensi 1:1. `/` kembali menyajikan engine asli `public/game/index.html` (dipulihkan dari commit `d6ffc66^`); admin dan legal tetap App Router.
+UI game React (`ExcelGame` dkk) dihapus karena jauh dari referensi 1:1. `/` kembali menyajikan engine asli (dipulihkan dari commit `d6ffc66^`), kini dipecah menjadi `public/game/game.css`, `boot.js`, `game.js`, `tail.js` dan markup di `src/game/markup.ts` yang disajikan `app/route.ts` dengan CSP nonce; tidak ada file `.html` di repo. Admin dan legal tetap App Router.
