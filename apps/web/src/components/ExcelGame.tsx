@@ -35,6 +35,7 @@ import type { ChapterContent, ChapterMeta, GameProgress, LevelDef } from '@/lib/
 import { CutscenePlayer } from './CutscenePlayer';
 import { ExcelGrid } from './ExcelGrid';
 import { GameModals, type ModalKind } from './GameModals';
+import { OyenMascot } from './OyenMascot';
 import styles from './game.module.css';
 
 const STORAGE_KEY = 'lembur_bab1_v2';
@@ -49,6 +50,7 @@ interface InfoBanner {
 
 type LocalProgress = GameProgress & {
   sound?: boolean;
+  dark?: boolean;
   theme?: ThemeId;
   elusTgl?: string;
   subuh?: boolean;
@@ -87,6 +89,7 @@ export default function ExcelGame() {
   const [showSplash, setShowSplash] = useState(true);
   const [progress, setProgress] = useState<LocalProgress>({});
   const [soundOn, setSoundOn] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
   const [theme, setTheme] = useState<ThemeId>('std');
   const [user, setUser] = useState<AuthUser | null>(null);
   const [info, setInfo] = useState<InfoBanner | null>(null);
@@ -128,6 +131,11 @@ export default function ExcelGame() {
     [soundOn, theme],
   );
 
+  // Sync light/dark theme attribute on root element so CSS light-dark() responds in both modes.
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+  }, [darkMode]);
+
   // Expose window.AES bridge for E2E & compatibility.
   useEffect(() => {
     const win = window as unknown as { AES?: Record<string, unknown> };
@@ -157,6 +165,7 @@ export default function ExcelGame() {
     }
     setProgress(saved);
     if (typeof saved.sound === 'boolean') setSoundOn(saved.sound);
+    if (typeof saved.dark === 'boolean') setDarkMode(saved.dark);
     if (saved.theme) setTheme(saved.theme);
     if (saved.intro && saved.baru) setShowSplash(false);
 
@@ -184,7 +193,6 @@ export default function ExcelGame() {
     return unsub;
   }, []);
 
-  // Timer HUD while playing.
   useEffect(() => {
     if (screen !== 'play' || cutsceneOpen || feedback?.ok) return;
     const t = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
@@ -201,6 +209,18 @@ export default function ExcelGame() {
       }).catch(() => {});
     }
   }, [loginOpen, sfx]);
+
+  // Close open dialogs on Escape key (keyboard accessibility R-32).
+  useEffect(() => {
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (bugOpen) setBugOpen(false);
+      else if (loginOpen) setLoginOpen(false);
+      else if (modal) setModal(null);
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [bugOpen, loginOpen, modal]);
 
   const activeChapter: ChapterContent = useMemo(
     () => BUILTIN_CHAPTERS.find((c) => c.bab === activeBab) ?? BUILTIN_CHAPTERS[0],
@@ -255,7 +275,7 @@ export default function ExcelGame() {
     const ch = BUILTIN_CHAPTERS[Math.floor(Math.random() * BUILTIN_CHAPTERS.length)];
     const idx = Math.floor(Math.random() * ch.lv.length);
     startLevel(ch.bab, idx);
-    showToast(`Mode Lembur Acak: Bab ${ch.bab} Level ${idx + 1}`);
+    showToast(`Mode Lembur: Bab ${ch.bab} Level ${idx + 1}`);
   };
 
   const handleSelectCell = useCallback(
@@ -298,7 +318,6 @@ export default function ExcelGame() {
     sfx('tap');
   }, [selected, sfx, undoStack]);
 
-  // Arrow-key navigation & Ctrl+Z undo while playing.
   useEffect(() => {
     if (screen !== 'play' || bugOpen || loginOpen || modal || cutsceneOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -388,6 +407,15 @@ export default function ExcelGame() {
     if (next) playSound('tap', true, theme);
   };
 
+  const handleToggleDark = () => {
+    const next = !darkMode;
+    setDarkMode(next);
+    const nextProg = { ...progress, dark: next };
+    setProgress(nextProg);
+    saveProgress(nextProg);
+    sfx('tap');
+  };
+
   const handleThemeChange = (t: ThemeId) => {
     setTheme(t);
     const nextProg = { ...progress, theme: t };
@@ -414,7 +442,7 @@ export default function ExcelGame() {
       return next;
     });
     sfx('coin');
-    showToast(`Hadiah misi +${reward} koin!`);
+    showToast(`Hadiah misi +${reward} koin.`);
   };
 
   const handleBuyDeskItem = (id: string, price: number) => {
@@ -438,7 +466,7 @@ export default function ExcelGame() {
       void apiJson('/profile', { method: 'PUT', body: JSON.stringify({ data: nextProg }) }).catch(() => {});
     }
     sfx('coin');
-    showToast('Barang langsung terpasang di mejamu!');
+    showToast('Barang terpasang di mejamu.');
   };
 
   const handleUpdateDeskLayout = (nextLayout: DeskLayoutMap) => {
@@ -457,7 +485,7 @@ export default function ExcelGame() {
     const today = todayKey();
     setOyenMood('m-senang');
     if (progress.elusTgl === today) {
-      showToast('Oyen sudah senang hari ini 😺');
+      showToast('Oyen sudah senang hari ini.');
       sfx('tap');
       return;
     }
@@ -472,12 +500,12 @@ export default function ExcelGame() {
     setProgress(nextProg);
     saveProgress(nextProg);
     sfx('coin');
-    showToast('Oyen purring! +10 koin.');
+    showToast('Oyen senang. +10 koin.');
   };
 
   const submitBug = useCallback(async () => {
     if (!bugText.trim()) return;
-    setBugStatus('Mengirim…');
+    setBugStatus('Mengirim...');
     try {
       await apiJson('/bug', {
         method: 'POST',
@@ -488,11 +516,11 @@ export default function ExcelGame() {
         }),
       });
       sfx('ok');
-      setBugStatus('Terima kasih! Laporan terkirim.');
+      setBugStatus('Terima kasih. Laporan terkirim.');
       setBugText('');
     } catch {
       sfx('bad');
-      setBugStatus('Gagal mengirim laporan.');
+      setBugStatus('Gagal mengirim laporan. Coba lagi nanti.');
     }
   }, [activeBab, activeLvIdx, bugText, screen, sfx]);
 
@@ -535,10 +563,16 @@ export default function ExcelGame() {
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/game/assets/icon-192.png" alt="Admin Excel Simulator" className={styles.splashLogo} />
+          <img
+            src="/game/assets/icon-192.png"
+            alt="Admin Excel Simulator"
+            width={84}
+            height={84}
+            className={styles.splashLogo}
+          />
           <h1 className={styles.splashTitle}>Admin Excel Simulator</h1>
           <p className={styles.splashSub}>
-            Membuka workbook kantor… Belajar rumus Excel sambil memecahkan misteri PT Mencari Cinta Sejati.
+            Belajar rumus Excel sambil memecahkan misteri PT Mencari Cinta Sejati.
           </p>
           <button type="button" className={styles.splashBtn}>
             Buka Workbook
@@ -546,495 +580,557 @@ export default function ExcelGame() {
         </div>
       )}
 
-      <header className={styles.topbar}>
-        <div className={styles.brand} onClick={() => setScreen('home')}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/game/assets/icon-192.png" alt="" />
-          <span>Admin Excel</span>
-        </div>
-        <nav className={styles.navLinks} aria-label="Navigasi utama">
-          <button type="button" className={styles.pill} onClick={() => setScreen('home')}>Beranda</button>
-          <button type="button" className={styles.pill} onClick={() => setScreen('map')}>Level</button>
-          <button type="button" className={styles.pill} onClick={() => setModal('lencana')}>Koleksi</button>
-          <button type="button" className={styles.pill} onClick={handleOpenKamus}>Kamus</button>
-          <button type="button" className={styles.pill} onClick={() => setModal('tema')}>Tema</button>
-          <button type="button" className={styles.pill} onClick={() => setModal('redeem')}>Dukung</button>
-        </nav>
-        <span className={styles.spacer} />
-        <button id="bSound" type="button" className={styles.pill} onClick={handleToggleSound}>
-          {soundOn ? 'Suara: nyala' : 'Suara: mati'}
-        </button>
-        <button id="bBug" type="button" className={styles.pill} onClick={() => { setBugStatus(null); setBugOpen(true); }}>
-          Lapor bug
-        </button>
-        {user ? (
-          <>
-            {user.admin && (
-              <Link href="/admin" className={styles.pill}>Admin</Link>
-            )}
-            <button type="button" className={styles.pill} onClick={() => void logout()}>
-              Keluar
-            </button>
-          </>
-        ) : (
-          <button type="button" className={styles.pill} onClick={() => setLoginOpen(true)}>
-            Akun
+      <div className={styles.homeShell}>
+        <nav className={styles.hrail} aria-label="Menu utama">
+          <div className={styles.hlogo}>
+            <span className={styles.hx} aria-hidden="true">X</span>
+            <b>Admin Excel<br />Simulator</b>
+          </div>
+          <button
+            type="button"
+            className={`${styles.hrailBtn} ${screen === 'home' ? styles.hrailBtnOn : ''}`}
+            aria-current={screen === 'home' ? 'page' : undefined}
+            onClick={() => setScreen('home')}
+          >
+            <svg className={styles.hrailIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z" /></svg>
+            <span>Beranda</span>
           </button>
-        )}
-      </header>
+          <button
+            type="button"
+            className={`${styles.hrailBtn} ${screen === 'map' ? styles.hrailBtnOn : ''}`}
+            aria-current={screen === 'map' ? 'page' : undefined}
+            onClick={() => setScreen('map')}
+          >
+            <svg className={styles.hrailIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z" /></svg>
+            <span>Level</span>
+          </button>
+          <button type="button" className={styles.hrailBtn} onClick={() => setModal('lencana')}>
+            <svg className={styles.hrailIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="8" r="5" /><path d="M8.5 13L7 21l5-3 5 3-1.5-8" /></svg>
+            <span>Koleksi</span>
+          </button>
+          <button type="button" className={styles.hrailBtn} onClick={handleOpenKamus}>
+            <svg className={styles.hrailIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+            <span>Kamus</span>
+          </button>
+          <button type="button" className={styles.hrailBtn} onClick={() => setModal('tema')}>
+            <svg className={styles.hrailIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="9" cy="10" r="1.2" /><circle cx="14" cy="9" r="1.2" /><circle cx="15" cy="14" r="1.2" /></svg>
+            <span>Tema</span>
+          </button>
+          <button type="button" className={styles.hrailBtn} onClick={() => setModal('redeem')}>
+            <svg className={styles.hrailIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h2a2 2 0 0 1 0 4h-2" /></svg>
+            <span>Dukung</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.hrailBtn} ${styles.hrailBottom}`}
+            onClick={() => (user ? void logout() : setLoginOpen(true))}
+          >
+            <svg className={styles.hrailIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20a8 8 0 0 1 16 0" /></svg>
+            <span>{user ? 'Keluar' : 'Akun'}</span>
+          </button>
+        </nav>
 
-      {info?.pengumuman_aktif && info.pengumuman && (
-        <div className={styles.banner}>{info.pengumuman}</div>
-      )}
+        <div className={styles.hmain}>
+          <header className={styles.hhead}>
+            <div className={styles.hheadTitle}>
+              <b>{user?.nama ? `Halo, ${user.nama}` : 'Selamat datang'}</b>
+              <small>PT Mencari Cinta Sejati · {rank.current.title}</small>
+            </div>
+            <span className={styles.coinPill} aria-label={`${progress.coins ?? 0} koin`}>
+              <span className={styles.coinDot} aria-hidden="true" />
+              {progress.coins ?? 0}
+            </span>
+          </header>
 
-      <main className={styles.container}>
-        {screen === 'home' && (
-          <>
-            <section className={styles.wbHero}>
-              <div className={styles.wbHeroRow}>
-                <div className={styles.wbX} aria-hidden="true">X</div>
-                <div className={styles.wbHeroText}>
-                  <h1 id="hFile">{activeFileName}</h1>
-                  <p>PT Mencari Cinta Sejati · {rank.current.title} · ★ {totalStars}/180</p>
-                  <div className={styles.wbProgress}>
-                    <i style={{ width: `${Math.max(4, pctTotal)}%` }} />
+          {info?.pengumuman_aktif && info.pengumuman && (
+            <div className={styles.banner}>{info.pengumuman}</div>
+          )}
+
+          <main className={screen === 'play' ? styles.playView : styles.hbody}>
+            {screen === 'home' && (
+              <>
+                <h2 className={styles.hsec}>Lanjutkan</h2>
+                <section className={styles.hhero}>
+                  <div className={styles.hheroRow}>
+                    <span className={styles.hx} aria-hidden="true">X</span>
+                    <div className={styles.hheroText}>
+                      <h1 id="hFile">{activeFileName}</h1>
+                      <small>{totalStars}/180 bintang · Bab {activeBab} Level {activeLvIdx + 1}</small>
+                      <div className={styles.wbProgress} style={{ marginTop: 6 }}>
+                        <i style={{ width: `${Math.max(4, pctTotal)}%` }} />
+                      </div>
+                    </div>
                   </div>
+                  <button type="button" className={styles.hgo} onClick={() => startLevel(1, 0)}>
+                    <span aria-hidden="true">▶</span> Main Sekarang
+                  </button>
+                </section>
+
+                <h2 className={styles.hsec}>Terakhir dibuka</h2>
+                <div className={styles.hlist}>
+                  <button id="bMeja" type="button" className={styles.hfile} onClick={() => setModal('meja')}>
+                    <span className={styles.hi} aria-hidden="true">MJ</span>
+                    <span className={styles.ht}>
+                      <b>Meja_Kerjaku.xlsx</b>
+                      <small>Hias mejamu dengan drag-and-drop dan varian warna</small>
+                    </span>
+                    <span className={styles.wbChev} aria-hidden="true">›</span>
+                  </button>
+                  <button id="bCatatan" type="button" className={styles.hfile} onClick={() => setModal('catatan')}>
+                    <span className={styles.hi} aria-hidden="true">CB</span>
+                    <span className={styles.ht}>
+                      <b>Catatan_Bayu.xlsx</b>
+                      <small>Catatan misteri kantor yang terbuka sesuai progres</small>
+                    </span>
+                    <span className={styles.wbChev} aria-hidden="true">›</span>
+                  </button>
+                  <button id="bLencana" type="button" className={styles.hfile} onClick={() => setModal('lencana')}>
+                    <span className={styles.hi} aria-hidden="true">LC</span>
+                    <span className={styles.ht}>
+                      <b>Lencana_dan_Peringkat.xlsx</b>
+                      <small>{Object.keys(progress.lencana ?? {}).length}/12 lencana terbuka</small>
+                    </span>
+                    <span className={styles.wbChev} aria-hidden="true">›</span>
+                  </button>
+                  <button id="bUlasan" type="button" className={styles.hfile} onClick={() => setModal('ulasan')}>
+                    <span className={styles.hi} aria-hidden="true">UL</span>
+                    <span className={styles.ht}>
+                      <b>Ulasan_Pemain.xlsx</b>
+                      <small>Baca dan tulis ulasan pemain</small>
+                    </span>
+                    <span className={styles.wbChev} aria-hidden="true">›</span>
+                  </button>
+                  <button id="bPentraktir" type="button" className={styles.hfile} onClick={() => setModal('pentraktir')}>
+                    <span className={styles.hi} aria-hidden="true">TR</span>
+                    <span className={styles.ht}>
+                      <b>Para_Pentraktir.xlsx</b>
+                      <small>Daftar pendukung di Saweria @kwakibk</small>
+                    </span>
+                    <span className={styles.wbChev} aria-hidden="true">›</span>
+                  </button>
                 </div>
-              </div>
-              <div className={styles.heroActions} style={{ marginTop: 14 }}>
-                <button type="button" className={styles.btnCheck} onClick={() => startLevel(1, 0)}>
-                  Main Sekarang
-                </button>
-                <button type="button" className={styles.btnGhost} onClick={() => setScreen('map')}>
-                  Pilih Level
-                </button>
-                <button id="bOyen" type="button" className={styles.oyenPill} onClick={handlePetOyen}>
-                  {OYEN_MOOD_LABEL[oyenMood].emoji} {OYEN_MOOD_LABEL[oyenMood].text} (+10)
-                </button>
-              </div>
-            </section>
 
-            <div className={styles.statsRow} style={{ marginBottom: 14 }}>
-              <div className={styles.statCard}>
-                <small>Koin</small>
-                <b>{progress.coins ?? 0}</b>
-              </div>
-              <div className={styles.statCard}>
-                <small>Bintang</small>
-                <b>{totalStars}</b>
-              </div>
-              <div className={styles.statCard}>
-                <small>Jabatan</small>
-                <b>{rank.current.title}</b>
-              </div>
-            </div>
-
-            <div className={styles.wbList}>
-              <button id="bMeja" type="button" className={styles.wbCard} onClick={() => setModal('meja')}>
-                <span className={styles.wbIcon} style={{ background: '#f3e8dc' }}>🪴</span>
-                <span className={styles.wbInfo}>
-                  <b>Meja_Kerjaku.xlsx</b>
-                  <small>Hias mejamu dengan drag-and-drop & varian warna</small>
-                </span>
-                <span className={styles.wbChev}>›</span>
-              </button>
-              <button id="bCatatan" type="button" className={styles.wbCard} onClick={() => setModal('catatan')}>
-                <span className={styles.wbIcon} style={{ background: '#f6efd9' }}>📓</span>
-                <span className={styles.wbInfo}>
-                  <b>Catatan_Bayu.xlsx</b>
-                  <small>Galeri catatan misteri kantor yang terbuka</small>
-                </span>
-                <span className={styles.wbChev}>›</span>
-              </button>
-              <button id="bMisi" type="button" className={styles.wbCard} onClick={() => setModal('misi')}>
-                <span className={styles.wbIcon} style={{ background: '#dcfce7' }}>✅</span>
-                <span className={styles.wbInfo}>
-                  <b>Misi_Harian.xlsx</b>
-                  <small>Selesaikan target harian untuk bonus koin</small>
-                </span>
-                <span className={styles.wbChev}>›</span>
-              </button>
-              <button id="bLencana" type="button" className={styles.wbCard} onClick={() => setModal('lencana')}>
-                <span className={styles.wbIcon} style={{ background: '#fbf3d0' }}>🏅</span>
-                <span className={styles.wbInfo}>
-                  <b>Lencana_dan_Peringkat.xlsx</b>
-                  <small>{Object.keys(progress.lencana ?? {}).length}/12 lencana terbuka</small>
-                </span>
-                <span className={styles.wbChev}>›</span>
-              </button>
-              <button id="bKamus" type="button" className={styles.wbCard} onClick={handleOpenKamus}>
-                <span className={styles.wbIcon} style={{ background: '#e0f2fe' }}>📘</span>
-                <span className={styles.wbInfo}>
-                  <b>Kamus_Excel.xlsx</b>
-                  <small>Sandbox rumus interaktif dari SUM sampai XLOOKUP</small>
-                </span>
-                <span className={styles.wbChev}>›</span>
-              </button>
-              <button id="bLembur" type="button" className={styles.wbCard} onClick={startRandomOvertime}>
-                <span className={styles.wbIcon} style={{ background: '#ede9fe' }}>🌙</span>
-                <span className={styles.wbInfo}>
-                  <b>Lembur_Acak.xlsx</b>
-                  <small>Latihan soal acak dari 60 level</small>
-                </span>
-                <span className={styles.wbChev}>›</span>
-              </button>
-              <button id="bPapan" type="button" className={styles.wbCard} onClick={() => setModal('papan')}>
-                <span className={styles.wbIcon} style={{ background: '#fef3c7' }}>🏆</span>
-                <span className={styles.wbInfo}>
-                  <b>Papan_Peringkat.xlsx</b>
-                  <small>Bandingkan skor bintang minggu ini</small>
-                </span>
-                <span className={styles.wbChev}>›</span>
-              </button>
-              <button id="bUlasan" type="button" className={styles.wbCard} onClick={() => setModal('ulasan')}>
-                <span className={styles.wbIcon} style={{ background: '#e6eefb' }}>⭐</span>
-                <span className={styles.wbInfo}>
-                  <b>Ulasan_Pemain.xlsx</b>
-                  <small>Baca dan tulis ulasan pemain</small>
-                </span>
-                <span className={styles.wbChev}>›</span>
-              </button>
-              <button id="bPentraktir" type="button" className={styles.wbCard} onClick={() => setModal('pentraktir')}>
-                <span className={styles.wbIcon} style={{ background: '#fde4e8' }}>☕</span>
-                <span className={styles.wbInfo}>
-                  <b>Para_Pentraktir.xlsx</b>
-                  <small>Daftar pendukung & Saweria @kwakibk</small>
-                </span>
-                <span className={styles.wbChev}>›</span>
-              </button>
-              <button id="bAjak" type="button" className={styles.wbCard} onClick={() => setModal('ajak')}>
-                <span className={styles.wbIcon} style={{ background: '#ecfdf5' }}>🤝</span>
-                <span className={styles.wbInfo}>
-                  <b>Ajak_Teman.xlsx</b>
-                  <small>Bagikan tautan & kode pemainmu</small>
-                </span>
-                <span className={styles.wbChev}>›</span>
-              </button>
-              <button id="bRapor" type="button" className={styles.wbCard} onClick={() => setModal('rapor')}>
-                <span className={styles.wbIcon} style={{ background: '#fef9c3' }}>🎓</span>
-                <span className={styles.wbInfo}>
-                  <b>Rapor_Excel.xlsx</b>
-                  <small>Kartu kelulusan, gelar, & tombol bagikan</small>
-                </span>
-                <span className={styles.wbChev}>›</span>
-              </button>
-            </div>
-
-            <h2 className={styles.sectionTitle}>Bab Cerita</h2>
-            <div className={styles.chapterGrid}>
-              {BUILTIN_CHAPTERS.map((ch) => (
-                <button
-                  key={ch.bab}
-                  type="button"
-                  className={styles.chapterCard}
-                  onClick={() => {
-                    setActiveBab(ch.bab);
-                    setScreen('map');
-                    sfx('tap');
-                  }}
-                >
-                  <span className={styles.chapterMeta}>Bab {ch.bab} · {ch.lv.length} level</span>
-                  <h3>{ch.judul}</h3>
-                  <p>{ch.sub}</p>
-                </button>
-              ))}
-              {upcomingReleases.slice(0, 3).map((r) => (
-                <button key={r.bab} type="button" className={styles.chapterCard} disabled>
-                  <span className={styles.chapterMeta}>Bab {r.bab} · Segera hadir</span>
-                  <h3>{r.judul}</h3>
-                  <p>Konten sedang disiapkan oleh admin.</p>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {screen === 'map' && (
-          <section>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
-              <button type="button" className={styles.btnGhost} onClick={() => setScreen('home')}>
-                ‹ Beranda
-              </button>
-              <h2 style={{ margin: 0 }}>
-                Bab {activeChapter.bab}: {activeChapter.judul}
-              </h2>
-            </div>
-            <div className={styles.rankBox}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
-                <b>Jabatan: {rank.current.title}</b>
-                <span>★ {totalStars}</span>
-              </div>
-              <div className={styles.meter}>
-                <i style={{ width: `${rank.pct}%` }} />
-              </div>
-            </div>
-            <div className={styles.levelGrid}>
-              {activeChapter.lv.map((lv, idx) => {
-                const stars = progress.bs?.[String(activeChapter.bab)]?.stars?.[String(idx)] ?? 0;
-                return (
-                  <button
-                    key={lv.t + idx}
-                    type="button"
-                    className={styles.levelCard}
-                    onClick={() => startLevel(activeChapter.bab, idx)}
-                  >
-                    <small className={styles.chapterMeta}>
-                      Level {idx + 1}
-                      {lv.boss && <span className={styles.bossBadge}>BOSS</span>}
-                    </small>
-                    <strong>{lv.t}</strong>
-                    <small style={{ color: '#52635a' }}>
-                      {lv.skill || 'Latihan Excel'} {stars > 0 ? `· ${'★'.repeat(stars)}` : ''}
-                    </small>
+                <h2 className={styles.hsec}>Hari ini</h2>
+                <div className={styles.htiles}>
+                  <button id="bMisi" type="button" className={styles.htile} onClick={() => setModal('misi')}>
+                    <span className={styles.hi} aria-hidden="true">MS</span>
+                    <span>
+                      <b>Misi harian</b>
+                      <small>Selesaikan target untuk bonus koin</small>
+                    </span>
                   </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {screen === 'play' && (
-          <section>
-            <div className={styles.hudRow}>
-              <button type="button" className={styles.btnGhost} onClick={() => setScreen('map')}>
-                ‹ Peta
-              </button>
-              <strong id="pTitle">
-                Bab {activeBab} · Level {activeLvIdx + 1} · {activeLevel.t}
-              </strong>
-              <span className={styles.hudBadge} aria-label="Nyawa">
-                {'❤️'.repeat(hearts)}{'🤍'.repeat(Math.max(0, 3 - hearts))}
-              </span>
-              <span className={styles.hudBadge} aria-label="Waktu">
-                ⏱ {fmtTime(elapsedSec)}
-              </span>
-              <button type="button" className={styles.oyenPill} onClick={handlePetOyen}>
-                {OYEN_MOOD_LABEL[oyenMood].emoji}
-              </button>
-              <button
-                type="button"
-                className={styles.chatToggle}
-                onClick={() => setChatOpen((v) => !v)}
-              >
-                {chatOpen ? 'Tutup chat' : 'Buka chat'}
-              </button>
-            </div>
-
-            <div className={styles.ribbonWrap}>
-              <div className={styles.ribbonTabs} role="tablist">
-                {RIBBON_TABS.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    role="tab"
-                    aria-selected={ribbonTab === t}
-                    className={`${styles.ribbonTab} ${ribbonTab === t ? styles.ribbonTabOn : ''}`}
-                    onClick={() => setRibbonTab(t)}
-                  >
-                    {t}
+                  <button id="bKamus" type="button" className={styles.htile} onClick={handleOpenKamus}>
+                    <span className={styles.hi} aria-hidden="true">KM</span>
+                    <span>
+                      <b>Kamus Excel</b>
+                      <small>Sandbox rumus interaktif</small>
+                    </span>
                   </button>
-                ))}
-              </div>
-              <div className={styles.ribbonBody}>
-                {ribbonTab === 'File' && (
+                  <button id="bLembur" type="button" className={styles.htile} onClick={startRandomOvertime}>
+                    <span className={styles.hi} aria-hidden="true">LM</span>
+                    <span>
+                      <b>Lembur acak</b>
+                      <small>Latihan dari 60 level</small>
+                    </span>
+                  </button>
+                  <button id="bOyen" type="button" className={styles.htile} onClick={handlePetOyen}>
+                    <OyenMascot mood={oyenMood} size={36} />
+                    <span>
+                      <b>Oyen</b>
+                      <small>{OYEN_MOOD_LABEL[oyenMood].text}</small>
+                    </span>
+                  </button>
+                  <button id="bAjak" type="button" className={styles.htile} onClick={() => setModal('ajak')}>
+                    <span className={styles.hi} aria-hidden="true">AJ</span>
+                    <span>
+                      <b>Ajak teman</b>
+                      <small>Bagikan kode pemain</small>
+                    </span>
+                  </button>
+                  <button id="bRapor" type="button" className={styles.htile} onClick={() => setModal('rapor')}>
+                    <span className={styles.hi} aria-hidden="true">RP</span>
+                    <span>
+                      <b>Rapor Excel</b>
+                      <small>Kartu gelar dan bagikan</small>
+                    </span>
+                  </button>
+                </div>
+
+                <h2 className={styles.hsec}>Lainnya</h2>
+                <div className={styles.hlist}>
+                  <button type="button" className={styles.hfile} onClick={() => setScreen('map')}>
+                    <span className={styles.hi} aria-hidden="true">LV</span>
+                    <span className={styles.ht}>
+                      <b>Pilih level</b>
+                      <small>Bab 1 sampai Bab 3 (60 level)</small>
+                    </span>
+                    <span className={styles.wbChev} aria-hidden="true">›</span>
+                  </button>
+                  <button id="bPapan" type="button" className={styles.hfile} onClick={() => setModal('papan')}>
+                    <span className={styles.hi} aria-hidden="true">PP</span>
+                    <span className={styles.ht}>
+                      <b>Papan peringkat</b>
+                      <small>Skor bintang minggu ini</small>
+                    </span>
+                    <span className={styles.wbChev} aria-hidden="true">›</span>
+                  </button>
+                  <button type="button" className={styles.hfile} onClick={() => setModal('redeem')}>
+                    <span className={styles.hi} aria-hidden="true">KD</span>
+                    <span className={styles.ht}>
+                      <b>Traktir Kopi dan Kode Redeem</b>
+                      <small>Saweria @kwakibk dan klaim kode</small>
+                    </span>
+                    <span className={styles.wbChev} aria-hidden="true">›</span>
+                  </button>
+                  <div className={styles.htog}>
+                    <button id="bDark" type="button" onClick={handleToggleDark}>
+                      {darkMode ? 'Mode terang' : 'Mode gelap'}
+                    </button>
+                    <button id="bSound" type="button" onClick={handleToggleSound}>
+                      {soundOn ? 'Suara: nyala' : 'Suara: mati'}
+                    </button>
+                  </div>
+                  {user?.admin && (
+                    <Link href="/admin" className={styles.hfile} style={{ textDecoration: 'none' }}>
+                      <span className={styles.hi} aria-hidden="true">AD</span>
+                      <span className={styles.ht}>
+                        <b>Dasbor Admin</b>
+                        <small>Rilis bab, kode redeem, statistik</small>
+                      </span>
+                      <span className={styles.wbChev} aria-hidden="true">›</span>
+                    </Link>
+                  )}
+                </div>
+
+                {upcomingReleases.length > 0 && (
                   <>
-                    <button type="button" className={styles.ribCmd} onClick={() => setScreen('home')}>Beranda</button>
-                    <button type="button" className={styles.ribCmd} onClick={() => startLevel(activeBab, activeLvIdx)}>Muat Ulang</button>
-                    <button type="button" className={styles.ribCmd} onClick={() => setModal('rapor')}>Rapor Excel</button>
+                    <h2 className={styles.hsec}>Bab berikutnya</h2>
+                    <div className={styles.chapterGrid}>
+                      {upcomingReleases.slice(0, 3).map((r) => (
+                        <button key={r.bab} type="button" className={styles.chapterCard} disabled>
+                          <span className={styles.chapterMeta}>Bab {r.bab} · Segera hadir</span>
+                          <h3>{r.judul}</h3>
+                          <p>Konten sedang disiapkan oleh admin.</p>
+                        </button>
+                      ))}
+                    </div>
                   </>
                 )}
-                {ribbonTab === 'Beranda' && (
-                  <>
-                    <button type="button" className={styles.ribCmd} onClick={handleUndo}>Urungkan</button>
-                    <button type="button" className={styles.ribCmd} onClick={cancelFormula}>Batal Edit</button>
-                    <button type="button" className={styles.ribCmd} onClick={checkAnswer}>Periksa</button>
-                  </>
-                )}
-                {ribbonTab === 'Rumus' && (
-                  <>
-                    <button type="button" className={styles.ribCmd} onClick={() => setFormulaDraft((p) => `${p}=SUM(`)}>SUM</button>
-                    <button type="button" className={styles.ribCmd} onClick={() => setFormulaDraft((p) => `${p}=AVERAGE(`)}>AVERAGE</button>
-                    <button type="button" className={styles.ribCmd} onClick={() => setFormulaDraft((p) => `${p}=IF(`)}>IF</button>
-                    <button type="button" className={styles.ribCmd} onClick={handleOpenKamus}>Kamus</button>
-                  </>
-                )}
-                {ribbonTab === 'Sisipkan' && (
-                  <button type="button" className={styles.ribCmd} onClick={() => setModal('meja')}>Hias Meja</button>
-                )}
-                {ribbonTab === 'Data' && (
-                  <button type="button" className={styles.ribCmd} onClick={handleOpenKamus}>Referensi Data</button>
-                )}
-                {ribbonTab === 'Tinjau' && (
-                  <>
+
+                <footer className={styles.hfoot}>
+                  <span>
+                    Dikelola oleh{' '}
+                    <a href="https://www.threads.com/@kwakibk" target="_blank" rel="noopener noreferrer">@kwakibk</a>{' '}
+                    ·{' '}
+                    <a href="https://kawakib.ai.id/" target="_blank" rel="noopener noreferrer">kawakib.ai.id</a>
+                  </span>
+                  <span>
+                    Progres tersimpan di perangkat ini ·{' '}
+                    <button id="bBug" type="button" className={styles.hfootLink} onClick={() => { setBugStatus(null); setBugOpen(true); }}>
+                      Lapor bug
+                    </button>{' '}
+                    · <Link href="/privasi.html">Privasi</Link> · <Link href="/ketentuan.html">Ketentuan</Link>
+                  </span>
+                </footer>
+              </>
+            )}
+
+            {screen === 'map' && (
+              <section>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
+                  <button type="button" className={styles.btnGhost} onClick={() => setScreen('home')}>
+                    ‹ Kembali
+                  </button>
+                  <h2 style={{ margin: 0 }}>
+                    Bab {activeChapter.bab}: {activeChapter.judul}
+                  </h2>
+                </div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+                  {BUILTIN_CHAPTERS.map((ch) => (
                     <button
+                      key={ch.bab}
                       type="button"
-                      className={styles.ribCmd}
-                      onClick={() => setHintIdx((prev) => Math.min((activeLevel.hints?.length ?? 1) - 1, prev + 1))}
+                      className={ch.bab === activeBab ? styles.btnCheck : styles.btnGhost}
+                      onClick={() => setActiveBab(ch.bab)}
                     >
-                      Bantuan
+                      Bab {ch.bab}
                     </button>
-                    <button type="button" className={styles.ribCmd} onClick={() => setBugOpen(true)}>Lapor Bug</button>
-                  </>
-                )}
-                {(ribbonTab === 'Tampilan' || ribbonTab === 'Desain Tabel') && (
-                  <>
-                    <button type="button" className={styles.ribCmd} onClick={() => setModal('tema')}>Ganti Tema</button>
-                    <button type="button" className={styles.ribCmd} onClick={handleToggleSound}>
-                      {soundOn ? 'Matikan Suara' : 'Nyalakan Suara'}
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className={`${styles.playLayout} ${chatOpen ? '' : styles.playLayoutNoChat}`}>
-              <div className={`${styles.panel} ${shakeBoard ? styles.shake : ''}`}>
-                {activeLevel.task && (
-                  <div className={styles.taskBox}>
-                    <strong>Tugas:</strong> {activeLevel.task}
+                  ))}
+                </div>
+                <div className={styles.rankBox}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                    <b>Jabatan: {rank.current.title}</b>
+                    <span>★ {totalStars}</span>
                   </div>
-                )}
+                  <div className={styles.meter}>
+                    <i style={{ width: `${rank.pct}%` }} />
+                  </div>
+                </div>
+                <div className={styles.levelGrid}>
+                  {activeChapter.lv.map((lv, idx) => {
+                    const stars = progress.bs?.[String(activeChapter.bab)]?.stars?.[String(idx)] ?? 0;
+                    return (
+                      <button
+                        key={lv.t + idx}
+                        type="button"
+                        className={styles.levelCard}
+                        onClick={() => startLevel(activeChapter.bab, idx)}
+                      >
+                        <small className={styles.chapterMeta}>
+                          Level {idx + 1}
+                          {lv.boss && <span className={styles.bossBadge}>BOSS</span>}
+                        </small>
+                        <strong>{lv.t}</strong>
+                        <small style={{ color: 'var(--mute)' }}>
+                          {lv.skill || 'Latihan Excel'} {stars > 0 ? `· ${'★'.repeat(stars)}` : ''}
+                        </small>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
-                <div className={styles.formulaBar}>
-                  <span className={styles.cellBadge}>{selected}</span>
-                  <span className={styles.fxLabel}>fx</span>
-                  <input
-                    className={styles.formulaInput}
-                    value={formulaDraft}
-                    placeholder="Ketik angka atau =RUMUS(...)"
-                    onChange={(e) => setFormulaDraft(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') commitFormula();
-                      if (e.key === 'Escape') cancelFormula();
-                    }}
-                  />
-                  <button type="button" className={styles.btnCancel} aria-label="Batal" onClick={cancelFormula}>
-                    ×
+            {screen === 'play' && (
+              <section>
+                <div className={styles.hudRow}>
+                  <button type="button" className={styles.btnGhost} onClick={() => setScreen('map')}>
+                    ‹ Peta
                   </button>
-                  <button id="fOk" type="button" className={styles.btnOk} aria-label="Simpan" onClick={commitFormula}>
-                    ✓
+                  <strong id="pTitle">
+                    Bab {activeBab} · Level {activeLvIdx + 1} · {activeLevel.t}
+                  </strong>
+                  <span className={styles.hudBadge} aria-label="Nyawa">
+                    {'♥'.repeat(hearts)}{'♡'.repeat(Math.max(0, 3 - hearts))}
+                  </span>
+                  <span className={styles.hudBadge} aria-label="Waktu">
+                    {fmtTime(elapsedSec)}
+                  </span>
+                  <button type="button" className={styles.oyenPill} onClick={handlePetOyen} aria-label={OYEN_MOOD_LABEL[oyenMood].text}>
+                    <OyenMascot mood={oyenMood} size={22} />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.chatToggle}
+                    onClick={() => setChatOpen((v) => !v)}
+                  >
+                    {chatOpen ? 'Tutup chat' : 'Buka chat'}
                   </button>
                 </div>
 
-                {activeLevel.chips && activeLevel.chips.length > 0 && (
-                  <div className={styles.chips}>
-                    {activeLevel.chips.map((c) => (
+                <div className={styles.ribbonWrap}>
+                  <div className={styles.ribbonTabs} role="tablist" aria-label="Ribbon Excel">
+                    {RIBBON_TABS.map((t) => (
                       <button
-                        key={c}
+                        key={t}
                         type="button"
-                        className={styles.chip}
-                        onClick={() => {
-                          setFormulaDraft((prev) => prev + c);
-                          sfx('tap');
-                        }}
+                        role="tab"
+                        aria-selected={ribbonTab === t}
+                        className={`${styles.ribbonTab} ${ribbonTab === t ? styles.ribbonTabOn : ''}`}
+                        onClick={() => setRibbonTab(t)}
                       >
-                        {c}
+                        {t}
                       </button>
                     ))}
                   </div>
-                )}
-
-                <ExcelGrid
-                  cols={activeLevel.cols || 'ABCD'}
-                  rows={activeLevel.rows || 6}
-                  cells={cells}
-                  spill={spillState.spill}
-                  spillErr={spillState.spillErr}
-                  editableSet={editableSet}
-                  selected={selected}
-                  onSelect={handleSelectCell}
-                />
-
-                <div className={styles.actionBar}>
-                  <button type="button" className={styles.btnCheck} onClick={checkAnswer}>
-                    Periksa Jawaban
-                  </button>
-                  <button type="button" className={styles.btnGhost} onClick={handleUndo} disabled={undoStack.length === 0}>
-                    Undo
-                  </button>
-                  {activeLevel.hints && activeLevel.hints.length > 0 && (
-                    <button
-                      type="button"
-                      className={styles.btnGhost}
-                      onClick={() => {
-                        setHintIdx((prev) => Math.min((activeLevel.hints?.length ?? 1) - 1, prev + 1));
-                        sfx('tap');
-                      }}
-                    >
-                      Bantuan
-                    </button>
-                  )}
-                  <button type="button" className={styles.btnGhost} onClick={() => startLevel(activeBab, activeLvIdx)}>
-                    Reset
-                  </button>
-                </div>
-
-                {feedback && (
-                  <div className={feedback.ok ? styles.statusOk : styles.statusErr}>
-                    <span className={feedback.ok ? styles.winStamp : undefined}>{feedback.msg}</span>
-                    {feedback.ok && activeLvIdx + 1 < activeChapter.lv.length && (
-                      <button
-                        type="button"
-                        className={styles.btnPrimary}
-                        onClick={() => startLevel(activeBab, activeLvIdx + 1)}
-                      >
-                        Level Berikutnya ›
-                      </button>
+                  <div className={styles.ribbonBody}>
+                    {ribbonTab === 'File' && (
+                      <>
+                        <button type="button" className={styles.ribCmd} onClick={() => setScreen('home')}>Beranda</button>
+                        <button type="button" className={styles.ribCmd} onClick={() => startLevel(activeBab, activeLvIdx)}>Muat Ulang</button>
+                        <button type="button" className={styles.ribCmd} onClick={() => setModal('rapor')}>Rapor Excel</button>
+                      </>
+                    )}
+                    {ribbonTab === 'Beranda' && (
+                      <>
+                        <button type="button" className={styles.ribCmd} onClick={handleUndo}>Urungkan</button>
+                        <button type="button" className={styles.ribCmd} onClick={cancelFormula}>Batal Edit</button>
+                        <button type="button" className={styles.ribCmd} onClick={checkAnswer}>Periksa</button>
+                      </>
+                    )}
+                    {ribbonTab === 'Rumus' && (
+                      <>
+                        <button type="button" className={styles.ribCmd} onClick={() => setFormulaDraft((p) => `${p}=SUM(`)}>SUM</button>
+                        <button type="button" className={styles.ribCmd} onClick={() => setFormulaDraft((p) => `${p}=AVERAGE(`)}>AVERAGE</button>
+                        <button type="button" className={styles.ribCmd} onClick={() => setFormulaDraft((p) => `${p}=IF(`)}>IF</button>
+                        <button type="button" className={styles.ribCmd} onClick={handleOpenKamus}>Kamus</button>
+                      </>
+                    )}
+                    {ribbonTab === 'Sisipkan' && (
+                      <button type="button" className={styles.ribCmd} onClick={() => setModal('meja')}>Hias Meja</button>
+                    )}
+                    {ribbonTab === 'Data' && (
+                      <button type="button" className={styles.ribCmd} onClick={handleOpenKamus}>Referensi Data</button>
+                    )}
+                    {ribbonTab === 'Tinjau' && (
+                      <>
+                        <button
+                          type="button"
+                          className={styles.ribCmd}
+                          onClick={() => setHintIdx((prev) => Math.min((activeLevel.hints?.length ?? 1) - 1, prev + 1))}
+                        >
+                          Bantuan
+                        </button>
+                        <button type="button" className={styles.ribCmd} onClick={() => setBugOpen(true)}>Lapor Bug</button>
+                      </>
+                    )}
+                    {(ribbonTab === 'Tampilan' || ribbonTab === 'Desain Tabel') && (
+                      <>
+                        <button type="button" className={styles.ribCmd} onClick={handleToggleDark}>
+                          {darkMode ? 'Mode Terang' : 'Mode Gelap'}
+                        </button>
+                        <button type="button" className={styles.ribCmd} onClick={() => setModal('tema')}>Ganti Tema</button>
+                        <button type="button" className={styles.ribCmd} onClick={handleToggleSound}>
+                          {soundOn ? 'Matikan Suara' : 'Nyalakan Suara'}
+                        </button>
+                      </>
                     )}
                   </div>
-                )}
-              </div>
+                </div>
 
-              {chatOpen && (
-                <aside className={styles.panel}>
-                  <div className={styles.chatPane}>
-                    {(activeLevel.intro ?? []).map((entry, idx) => {
-                      if (!Array.isArray(entry)) return null;
-                      const [who, text] = entry;
-                      const meta = CAST[who] ?? ['Rekan', '#107c41', '?'];
-                      return (
-                        <div key={idx} className={styles.msg}>
-                          <div className={styles.avatar} style={{ background: meta[1] }}>
-                            {meta[2]}
-                          </div>
-                          <div className={styles.bubble}>
-                            <small style={{ color: meta[1] }}>{meta[0]}</small>
-                            {text}
-                          </div>
-                        </div>
-                      );
-                    })}
-                    {feedback?.ok && activeLevel.after && activeLevel.after.length > 0 && (
-                      <div className={styles.afterBox}>
-                        {(activeLevel.after ?? []).map((entry, idx) =>
-                          Array.isArray(entry) ? (
-                            <p key={idx} style={{ margin: '4px 0' }}>
-                              <strong>{CAST[entry[0]]?.[0] ?? entry[0]}:</strong> {entry[1]}
-                            </p>
-                          ) : null,
+                <div className={`${styles.playLayout} ${chatOpen ? '' : styles.playLayoutNoChat}`}>
+                  <div className={`${styles.panel} ${shakeBoard ? styles.shake : ''}`}>
+                    {activeLevel.task && (
+                      <div className={styles.taskBox}>
+                        <strong>Tugas:</strong> {activeLevel.task}
+                      </div>
+                    )}
+
+                    <div className={styles.formulaBar}>
+                      <span className={styles.cellBadge}>{selected}</span>
+                      <span className={styles.fxLabel}>fx</span>
+                      <input
+                        className={styles.formulaInput}
+                        aria-label="Formula sel"
+                        value={formulaDraft}
+                        placeholder="Ketik angka atau =RUMUS(...)"
+                        onChange={(e) => setFormulaDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') commitFormula();
+                          if (e.key === 'Escape') cancelFormula();
+                        }}
+                      />
+                      <button type="button" className={styles.btnCancel} aria-label="Batal" onClick={cancelFormula}>
+                        ×
+                      </button>
+                      <button id="fOk" type="button" className={styles.btnOk} aria-label="Simpan" onClick={commitFormula}>
+                        ✓
+                      </button>
+                    </div>
+
+                    {activeLevel.chips && activeLevel.chips.length > 0 && (
+                      <div className={styles.chips}>
+                        {activeLevel.chips.map((c) => (
+                          <button
+                            key={c}
+                            type="button"
+                            className={styles.chip}
+                            onClick={() => {
+                              setFormulaDraft((prev) => prev + c);
+                              sfx('tap');
+                            }}
+                          >
+                            {c}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    <ExcelGrid
+                      cols={activeLevel.cols || 'ABCD'}
+                      rows={activeLevel.rows || 6}
+                      cells={cells}
+                      spill={spillState.spill}
+                      spillErr={spillState.spillErr}
+                      editableSet={editableSet}
+                      selected={selected}
+                      onSelect={handleSelectCell}
+                    />
+
+                    <div className={styles.actionBar}>
+                      <button type="button" className={styles.btnCheck} onClick={checkAnswer}>
+                        Periksa Jawaban
+                      </button>
+                      <button type="button" className={styles.btnGhost} onClick={handleUndo} disabled={undoStack.length === 0}>
+                        Undo
+                      </button>
+                      {activeLevel.hints && activeLevel.hints.length > 0 && (
+                        <button
+                          type="button"
+                          className={styles.btnGhost}
+                          onClick={() => {
+                            setHintIdx((prev) => Math.min((activeLevel.hints?.length ?? 1) - 1, prev + 1));
+                            sfx('tap');
+                          }}
+                        >
+                          Bantuan
+                        </button>
+                      )}
+                      <button type="button" className={styles.btnGhost} onClick={() => startLevel(activeBab, activeLvIdx)}>
+                        Reset
+                      </button>
+                    </div>
+
+                    {feedback && (
+                      <div className={feedback.ok ? styles.statusOk : styles.statusErr}>
+                        <span className={feedback.ok ? styles.winStamp : undefined}>{feedback.msg}</span>
+                        {feedback.ok && activeLvIdx + 1 < activeChapter.lv.length && (
+                          <button
+                            type="button"
+                            className={styles.btnPrimary}
+                            onClick={() => startLevel(activeBab, activeLvIdx + 1)}
+                          >
+                            Level Berikutnya ›
+                          </button>
                         )}
                       </div>
                     )}
-                    {hintIdx >= 0 && activeLevel.hints && (
-                      <div className={styles.hintBox}>
-                        <strong>Petunjuk {hintIdx + 1}:</strong> {activeLevel.hints[hintIdx]}
-                      </div>
-                    )}
                   </div>
-                </aside>
-              )}
-            </div>
-          </section>
-        )}
-      </main>
 
-      <footer className={styles.footer}>
-        Dikelola oleh{' '}
-        <a href="https://kawakib.ai.id/" target="_blank" rel="noopener noreferrer">Kawakib</a>{' '}
-        ·{' '}
-        <a href="https://www.threads.com/@kwakibk" target="_blank" rel="noopener noreferrer">@kwakibk</a>{' '}
-        · <Link href="/ketentuan.html">Ketentuan</Link> · <Link href="/privasi.html">Privasi</Link>
-      </footer>
+                  {chatOpen && (
+                    <aside className={styles.panel} aria-label="Chat kantor">
+                      <div className={styles.chatPane}>
+                        {(activeLevel.intro ?? []).map((entry, idx) => {
+                          if (!Array.isArray(entry)) return null;
+                          const [who, text] = entry;
+                          const meta = CAST[who] ?? ['Rekan', '#107c41', '?'];
+                          return (
+                            <div key={idx} className={styles.msg}>
+                              <div className={styles.avatar} style={{ background: meta[1] }}>
+                                {meta[2]}
+                              </div>
+                              <div className={styles.bubble}>
+                                <small style={{ color: meta[1] }}>{meta[0]}</small>
+                                {text}
+                              </div>
+                            </div>
+                          );
+                        })}
+                        {feedback?.ok && activeLevel.after && activeLevel.after.length > 0 && (
+                          <div className={styles.afterBox}>
+                            {(activeLevel.after ?? []).map((entry, idx) =>
+                              Array.isArray(entry) ? (
+                                <p key={idx} style={{ margin: '4px 0' }}>
+                                  <strong>{CAST[entry[0]]?.[0] ?? entry[0]}:</strong> {entry[1]}
+                                </p>
+                              ) : null,
+                            )}
+                          </div>
+                        )}
+                        {hintIdx >= 0 && activeLevel.hints && (
+                          <div className={styles.hintBox}>
+                            <strong>Petunjuk {hintIdx + 1}:</strong> {activeLevel.hints[hintIdx]}
+                          </div>
+                        )}
+                      </div>
+                    </aside>
+                  )}
+                </div>
+              </section>
+            )}
+          </main>
+        </div>
+      </div>
 
       <GameModals
         active={modal}
@@ -1070,10 +1166,11 @@ export default function ExcelGame() {
 
       {bugOpen && (
         <div className={styles.modalBackdrop} onClick={() => setBugOpen(false)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+          <div className={styles.modal} role="dialog" aria-label="Lapor bug" onClick={(e) => e.stopPropagation()}>
             <h3>Lapor bug</h3>
             <textarea
               id="bugIn"
+              aria-label="Deskripsi bug"
               placeholder="Ceritakan bug yang kamu temui..."
               value={bugText}
               onChange={(e) => setBugText(e.target.value)}
@@ -1089,9 +1186,9 @@ export default function ExcelGame() {
 
       {loginOpen && (
         <div className={styles.modalBackdrop} onClick={() => setLoginOpen(false)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+          <div className={styles.modal} role="dialog" aria-label="Masuk dengan Google" onClick={(e) => e.stopPropagation()}>
             <h3>Masuk dengan Google</h3>
-            <p style={{ margin: '0 0 12px', fontSize: 14, color: '#52635a' }}>
+            <p style={{ margin: '0 0 12px', fontSize: 14, color: 'var(--mute)' }}>
               Simpan progres di cloud, klaim kode redeem, dan sinkron lintas perangkat.
             </p>
             <div ref={googleBtnRef} style={{ display: 'flex', justifyContent: 'center', minHeight: 44 }} />
@@ -1102,7 +1199,7 @@ export default function ExcelGame() {
         </div>
       )}
 
-      {toast && <div className={styles.toast}>{toast}</div>}
+      {toast && <div className={styles.toast} role="status">{toast}</div>}
     </div>
   );
 }
