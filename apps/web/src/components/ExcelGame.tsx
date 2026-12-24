@@ -542,6 +542,12 @@ export default function ExcelGame() {
           ? styles.themeRetro
           : '';
 
+  const playerName = progress.nama || user?.nama || 'Kamu';
+  const fmtMsg = useCallback(
+    (s: string) => s.replace(/\{nama\}/g, playerName),
+    [playerName],
+  );
+
   const activeFileName = !progress.intro
     ? 'Cerita_Pembuka.xlsx'
     : `Bab${activeBab}_Level${activeLvIdx + 1}.xlsx`;
@@ -649,189 +655,194 @@ export default function ExcelGame() {
           <main className={screen === 'play' ? styles.playView : styles.hbody}>
             {screen === 'home' && (
               <>
-                <h2 className={styles.hsec}>Lanjutkan</h2>
-                <section className={styles.hhero}>
-                  <div className={styles.hheroRow}>
-                    <span className={styles.hx} aria-hidden="true">X</span>
-                    <div className={styles.hheroText}>
-                      <h1 id="hFile">{activeFileName}</h1>
-                      <small>{totalStars}/180 bintang · Bab {activeBab} Level {activeLvIdx + 1}</small>
-                      <div className={styles.wbProgress} style={{ marginTop: 6 }}>
-                        <i style={{ width: `${Math.max(4, pctTotal)}%` }} />
+                <div className={styles.hcolLeft}>
+                  {upcomingReleases.length > 0 && (
+                    <button
+                      type="button"
+                      className={styles.hnews}
+                      onClick={() => setScreen('map')}
+                    >
+                      <div>
+                        <b>Bab {upcomingReleases[0].bab} &quot;{upcomingReleases[0].judul}&quot; segera hadir</b>
+                        <small>Konten sedang disiapkan oleh admin</small>
+                      </div>
+                      <span className={styles.wbChev} aria-hidden="true">›</span>
+                    </button>
+                  )}
+
+                  <h2 className={styles.hsec}>Lanjutkan</h2>
+                  <section className={styles.hhero}>
+                    <div className={styles.hheroRow}>
+                      <span className={styles.hx} aria-hidden="true">X</span>
+                      <div className={styles.hheroText}>
+                        <h1 id="hFile">{activeFileName}</h1>
+                        <small>{totalStars}/180 bintang · Bab {activeBab} Level {activeLvIdx + 1}</small>
+                        <div className={styles.wbProgress} style={{ marginTop: 6 }}>
+                          <i style={{ width: `${Math.max(4, pctTotal)}%` }} />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <button type="button" className={styles.hgo} onClick={() => startLevel(1, 0)}>
-                    <span aria-hidden="true">▶</span> Main Sekarang
-                  </button>
-                </section>
-
-                <h2 className={styles.hsec}>Terakhir dibuka</h2>
-                <div className={styles.hlist}>
-                  <button id="bMeja" type="button" className={styles.hfile} onClick={() => setModal('meja')}>
-                    <span className={styles.hi} aria-hidden="true">MJ</span>
-                    <span className={styles.ht}>
-                      <b>Meja_Kerjaku.xlsx</b>
-                      <small>Hias mejamu dengan drag-and-drop dan varian warna</small>
-                    </span>
-                    <span className={styles.wbChev} aria-hidden="true">›</span>
-                  </button>
-                  <button id="bCatatan" type="button" className={styles.hfile} onClick={() => setModal('catatan')}>
-                    <span className={styles.hi} aria-hidden="true">CB</span>
-                    <span className={styles.ht}>
-                      <b>Catatan_Bayu.xlsx</b>
-                      <small>Catatan misteri kantor yang terbuka sesuai progres</small>
-                    </span>
-                    <span className={styles.wbChev} aria-hidden="true">›</span>
-                  </button>
-                  <button id="bLencana" type="button" className={styles.hfile} onClick={() => setModal('lencana')}>
-                    <span className={styles.hi} aria-hidden="true">LC</span>
-                    <span className={styles.ht}>
-                      <b>Lencana_dan_Peringkat.xlsx</b>
-                      <small>{Object.keys(progress.lencana ?? {}).length}/12 lencana terbuka</small>
-                    </span>
-                    <span className={styles.wbChev} aria-hidden="true">›</span>
-                  </button>
-                  <button id="bUlasan" type="button" className={styles.hfile} onClick={() => setModal('ulasan')}>
-                    <span className={styles.hi} aria-hidden="true">UL</span>
-                    <span className={styles.ht}>
-                      <b>Ulasan_Pemain.xlsx</b>
-                      <small>Baca dan tulis ulasan pemain</small>
-                    </span>
-                    <span className={styles.wbChev} aria-hidden="true">›</span>
-                  </button>
-                  <button id="bPentraktir" type="button" className={styles.hfile} onClick={() => setModal('pentraktir')}>
-                    <span className={styles.hi} aria-hidden="true">TR</span>
-                    <span className={styles.ht}>
-                      <b>Para_Pentraktir.xlsx</b>
-                      <small>Daftar pendukung di Saweria @kwakibk</small>
-                    </span>
-                    <span className={styles.wbChev} aria-hidden="true">›</span>
-                  </button>
-                </div>
-
-                <h2 className={styles.hsec}>Hari ini</h2>
-                <div className={styles.htiles}>
-                  <button id="bMisi" type="button" className={styles.htile} onClick={() => setModal('misi')}>
-                    <span className={styles.hi} aria-hidden="true">MS</span>
-                    <span>
-                      <b>Misi harian</b>
-                      <small>Selesaikan target untuk bonus koin</small>
-                    </span>
-                  </button>
-                  <button id="bKamus" type="button" className={styles.htile} onClick={handleOpenKamus}>
-                    <span className={styles.hi} aria-hidden="true">KM</span>
-                    <span>
-                      <b>Kamus Excel</b>
-                      <small>Sandbox rumus interaktif</small>
-                    </span>
-                  </button>
-                  <button id="bLembur" type="button" className={styles.htile} onClick={startRandomOvertime}>
-                    <span className={styles.hi} aria-hidden="true">LM</span>
-                    <span>
-                      <b>Lembur acak</b>
-                      <small>Latihan dari 60 level</small>
-                    </span>
-                  </button>
-                  <button id="bOyen" type="button" className={styles.htile} onClick={handlePetOyen}>
-                    <OyenMascot mood={oyenMood} size={36} />
-                    <span>
-                      <b>Oyen</b>
-                      <small>{OYEN_MOOD_LABEL[oyenMood].text}</small>
-                    </span>
-                  </button>
-                  <button id="bAjak" type="button" className={styles.htile} onClick={() => setModal('ajak')}>
-                    <span className={styles.hi} aria-hidden="true">AJ</span>
-                    <span>
-                      <b>Ajak teman</b>
-                      <small>Bagikan kode pemain</small>
-                    </span>
-                  </button>
-                  <button id="bRapor" type="button" className={styles.htile} onClick={() => setModal('rapor')}>
-                    <span className={styles.hi} aria-hidden="true">RP</span>
-                    <span>
-                      <b>Rapor Excel</b>
-                      <small>Kartu gelar dan bagikan</small>
-                    </span>
-                  </button>
-                </div>
-
-                <h2 className={styles.hsec}>Lainnya</h2>
-                <div className={styles.hlist}>
-                  <button type="button" className={styles.hfile} onClick={() => setScreen('map')}>
-                    <span className={styles.hi} aria-hidden="true">LV</span>
-                    <span className={styles.ht}>
-                      <b>Pilih level</b>
-                      <small>Bab 1 sampai Bab 3 (60 level)</small>
-                    </span>
-                    <span className={styles.wbChev} aria-hidden="true">›</span>
-                  </button>
-                  <button id="bPapan" type="button" className={styles.hfile} onClick={() => setModal('papan')}>
-                    <span className={styles.hi} aria-hidden="true">PP</span>
-                    <span className={styles.ht}>
-                      <b>Papan peringkat</b>
-                      <small>Skor bintang minggu ini</small>
-                    </span>
-                    <span className={styles.wbChev} aria-hidden="true">›</span>
-                  </button>
-                  <button type="button" className={styles.hfile} onClick={() => setModal('redeem')}>
-                    <span className={styles.hi} aria-hidden="true">KD</span>
-                    <span className={styles.ht}>
-                      <b>Traktir Kopi dan Kode Redeem</b>
-                      <small>Saweria @kwakibk dan klaim kode</small>
-                    </span>
-                    <span className={styles.wbChev} aria-hidden="true">›</span>
-                  </button>
-                  <div className={styles.htog}>
-                    <button id="bDark" type="button" onClick={handleToggleDark}>
-                      {darkMode ? 'Mode terang' : 'Mode gelap'}
+                    <button type="button" className={styles.hgo} onClick={() => startLevel(1, 0)}>
+                      <span aria-hidden="true">▶</span> Main Sekarang
                     </button>
-                    <button id="bSound" type="button" onClick={handleToggleSound}>
-                      {soundOn ? 'Suara: nyala' : 'Suara: mati'}
-                    </button>
-                  </div>
-                  {user?.admin && (
-                    <Link href="/admin" className={styles.hfile} style={{ textDecoration: 'none' }}>
-                      <span className={styles.hi} aria-hidden="true">AD</span>
+                  </section>
+
+                  <h2 className={styles.hsec}>Terakhir dibuka</h2>
+                  <div className={styles.hlist}>
+                    <button id="bMeja" type="button" className={styles.hfile} onClick={() => setModal('meja')}>
+                      <span className={styles.hi} aria-hidden="true">MJ</span>
                       <span className={styles.ht}>
-                        <b>Dasbor Admin</b>
-                        <small>Rilis bab, kode redeem, statistik</small>
+                        <b>Meja_Kerjaku.xlsx</b>
+                        <small>Hias mejamu dengan drag-and-drop dan varian warna</small>
                       </span>
                       <span className={styles.wbChev} aria-hidden="true">›</span>
-                    </Link>
-                  )}
+                    </button>
+                    <button id="bCatatan" type="button" className={styles.hfile} onClick={() => setModal('catatan')}>
+                      <span className={styles.hi} aria-hidden="true">CB</span>
+                      <span className={styles.ht}>
+                        <b>Catatan_Bayu.xlsx</b>
+                        <small>Catatan misteri kantor yang terbuka sesuai progres</small>
+                      </span>
+                      <span className={styles.wbChev} aria-hidden="true">›</span>
+                    </button>
+                    <button id="bLencana" type="button" className={styles.hfile} onClick={() => setModal('lencana')}>
+                      <span className={styles.hi} aria-hidden="true">LC</span>
+                      <span className={styles.ht}>
+                        <b>Lencana_dan_Peringkat.xlsx</b>
+                        <small>{Object.keys(progress.lencana ?? {}).length}/12 lencana terbuka</small>
+                      </span>
+                      <span className={styles.wbChev} aria-hidden="true">›</span>
+                    </button>
+                    <button id="bUlasan" type="button" className={styles.hfile} onClick={() => setModal('ulasan')}>
+                      <span className={styles.hi} aria-hidden="true">UL</span>
+                      <span className={styles.ht}>
+                        <b>Ulasan_Pemain.xlsx</b>
+                        <small>Baca dan tulis ulasan pemain</small>
+                      </span>
+                      <span className={styles.wbChev} aria-hidden="true">›</span>
+                    </button>
+                    <button id="bPentraktir" type="button" className={styles.hfile} onClick={() => setModal('pentraktir')}>
+                      <span className={styles.hi} aria-hidden="true">TR</span>
+                      <span className={styles.ht}>
+                        <b>Para_Pentraktir.xlsx</b>
+                        <small>Daftar pendukung di Saweria @kwakibk</small>
+                      </span>
+                      <span className={styles.wbChev} aria-hidden="true">›</span>
+                    </button>
+                  </div>
+
+                  <h2 className={styles.hsec}>Hari ini</h2>
+                  <div className={styles.htiles}>
+                    <button id="bMisi" type="button" className={styles.htile} onClick={() => setModal('misi')}>
+                      <span className={styles.hi} aria-hidden="true">MS</span>
+                      <span>
+                        <b>Misi harian</b>
+                        <small>Bonus koin harian</small>
+                      </span>
+                    </button>
+                    <button id="bKamus" type="button" className={styles.htile} onClick={handleOpenKamus}>
+                      <span className={styles.hi} aria-hidden="true">KM</span>
+                      <span>
+                        <b>Kamus Excel</b>
+                        <small>Sandbox rumus</small>
+                      </span>
+                    </button>
+                    <button id="bLembur" type="button" className={styles.htile} onClick={startRandomOvertime}>
+                      <span className={styles.hi} aria-hidden="true">LM</span>
+                      <span>
+                        <b>Lembur acak</b>
+                        <small>60 level acak</small>
+                      </span>
+                    </button>
+                    <button id="bOyen" type="button" className={styles.htile} onClick={handlePetOyen}>
+                      <OyenMascot mood={oyenMood} size={36} />
+                      <span>
+                        <b>Oyen</b>
+                        <small>{OYEN_MOOD_LABEL[oyenMood].text}</small>
+                      </span>
+                    </button>
+                  </div>
                 </div>
 
-                {upcomingReleases.length > 0 && (
-                  <>
-                    <h2 className={styles.hsec}>Bab berikutnya</h2>
-                    <div className={styles.chapterGrid}>
-                      {upcomingReleases.slice(0, 3).map((r) => (
-                        <button key={r.bab} type="button" className={styles.chapterCard} disabled>
-                          <span className={styles.chapterMeta}>Bab {r.bab} · Segera hadir</span>
-                          <h3>{r.judul}</h3>
-                          <p>Konten sedang disiapkan oleh admin.</p>
-                        </button>
-                      ))}
+                <div className={styles.hcolRight}>
+                  <h2 className={styles.hsec}>Lainnya</h2>
+                  <div className={styles.hlist}>
+                    <button type="button" className={styles.hfile} onClick={() => setScreen('map')}>
+                      <span className={styles.hi} aria-hidden="true">LV</span>
+                      <span className={styles.ht}>
+                        <b>Pilih level</b>
+                        <small>Bab 1 sampai Bab 3 (60 level)</small>
+                      </span>
+                      <span className={styles.wbChev} aria-hidden="true">›</span>
+                    </button>
+                    <button id="bPapan" type="button" className={styles.hfile} onClick={() => setModal('papan')}>
+                      <span className={styles.hi} aria-hidden="true">PP</span>
+                      <span className={styles.ht}>
+                        <b>Papan peringkat</b>
+                        <small>Skor bintang minggu ini</small>
+                      </span>
+                      <span className={styles.wbChev} aria-hidden="true">›</span>
+                    </button>
+                    <button id="bAjak" type="button" className={styles.hfile} onClick={() => setModal('ajak')}>
+                      <span className={styles.hi} aria-hidden="true">AJ</span>
+                      <span className={styles.ht}>
+                        <b>Ajak teman</b>
+                        <small>Bagikan kode pemainmu</small>
+                      </span>
+                      <span className={styles.wbChev} aria-hidden="true">›</span>
+                    </button>
+                    <button id="bRapor" type="button" className={styles.hfile} onClick={() => setModal('rapor')}>
+                      <span className={styles.hi} aria-hidden="true">RP</span>
+                      <span className={styles.ht}>
+                        <b>Rapor Excel</b>
+                        <small>Kartu gelar dan bagikan</small>
+                      </span>
+                      <span className={styles.wbChev} aria-hidden="true">›</span>
+                    </button>
+                    <button type="button" className={styles.hfile} onClick={() => setModal('redeem')}>
+                      <span className={styles.hi} aria-hidden="true">KD</span>
+                      <span className={styles.ht}>
+                        <b>Traktir Kopi dan Kode Redeem</b>
+                        <small>Saweria @kwakibk dan klaim kode</small>
+                      </span>
+                      <span className={styles.wbChev} aria-hidden="true">›</span>
+                    </button>
+                    <div className={styles.htog}>
+                      <button id="bDark" type="button" onClick={handleToggleDark}>
+                        {darkMode ? 'Mode terang' : 'Mode gelap'}
+                      </button>
+                      <button id="bSound" type="button" onClick={handleToggleSound}>
+                        {soundOn ? 'Suara: nyala' : 'Suara: mati'}
+                      </button>
                     </div>
-                  </>
-                )}
+                    {user?.admin && (
+                      <Link href="/admin" className={styles.hfile} style={{ textDecoration: 'none' }}>
+                        <span className={styles.hi} aria-hidden="true">AD</span>
+                        <span className={styles.ht}>
+                          <b>Dasbor Admin</b>
+                          <small>Rilis bab, kode redeem, statistik</small>
+                        </span>
+                        <span className={styles.wbChev} aria-hidden="true">›</span>
+                      </Link>
+                    )}
+                  </div>
 
-                <footer className={styles.hfoot}>
-                  <span>
-                    Dikelola oleh{' '}
-                    <a href="https://www.threads.com/@kwakibk" target="_blank" rel="noopener noreferrer">@kwakibk</a>{' '}
-                    ·{' '}
-                    <a href="https://kawakib.ai.id/" target="_blank" rel="noopener noreferrer">kawakib.ai.id</a>
-                  </span>
-                  <span>
-                    Progres tersimpan di perangkat ini ·{' '}
-                    <button id="bBug" type="button" className={styles.hfootLink} onClick={() => { setBugStatus(null); setBugOpen(true); }}>
-                      Lapor bug
-                    </button>{' '}
-                    · <Link href="/privasi.html">Privasi</Link> · <Link href="/ketentuan.html">Ketentuan</Link>
-                  </span>
-                </footer>
+                  <footer className={styles.hfoot}>
+                    <span>
+                      Dikelola oleh{' '}
+                      <a href="https://www.threads.com/@kwakibk" target="_blank" rel="noopener noreferrer">@kwakibk</a>{' '}
+                      ·{' '}
+                      <a href="https://kawakib.ai.id/" target="_blank" rel="noopener noreferrer">kawakib.ai.id</a>
+                    </span>
+                    <span>
+                      Progres tersimpan di perangkat ini ·{' '}
+                      <button id="bBug" type="button" className={styles.hfootLink} onClick={() => { setBugStatus(null); setBugOpen(true); }}>
+                        Lapor bug
+                      </button>{' '}
+                      · <Link href="/privasi.html">Privasi</Link> · <Link href="/ketentuan.html">Ketentuan</Link>
+                    </span>
+                  </footer>
+                </div>
               </>
             )}
 
@@ -1092,7 +1103,15 @@ export default function ExcelGame() {
                       <div className={styles.chatPane}>
                         {(activeLevel.intro ?? []).map((entry, idx) => {
                           if (!Array.isArray(entry)) return null;
-                          const [who, text] = entry;
+                          const [who, rawText] = entry;
+                          const text = fmtMsg(rawText);
+                          if (who === 'sys') {
+                            return (
+                              <div key={idx} className={styles.sysMsg}>
+                                {text}
+                              </div>
+                            );
+                          }
                           const meta = CAST[who] ?? ['Rekan', '#107c41', '?'];
                           return (
                             <div key={idx} className={styles.msg}>
@@ -1159,6 +1178,7 @@ export default function ExcelGame() {
         <CutscenePlayer
           entries={activeLevel.intro}
           title={`Bab ${activeBab} · Level ${activeLvIdx + 1}: ${activeLevel.t}`}
+          playerName={playerName}
           onSound={sfx}
           onComplete={() => setCutsceneOpen(false)}
         />

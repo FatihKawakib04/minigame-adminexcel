@@ -9,6 +9,7 @@ import styles from './game.module.css';
 export interface CutscenePlayerProps {
   entries: ChatEntry[];
   title: string;
+  playerName?: string;
   onSound: (kind: SoundKind) => void;
   onComplete: () => void;
 }
@@ -21,12 +22,12 @@ interface NormalizedLine {
   replies?: string[];
 }
 
-function normalizeEntries(entries: ChatEntry[]): NormalizedLine[] {
+function normalizeEntries(entries: ChatEntry[], playerName = 'Kamu'): NormalizedLine[] {
   const out: NormalizedLine[] = [];
   for (const e of entries) {
     if (Array.isArray(e) && e.length >= 2) {
       const who = String(e[0]);
-      const text = String(e[1]);
+      const text = String(e[1]).replace(/\{nama\}/g, playerName);
       const isScare = /mati|hantu|bayu|hilang|darah|jangan|!!!/i.test(text) && who !== 'sari';
       out.push({ who, text, isScare });
     } else if (e && typeof e === 'object' && !Array.isArray(e)) {
@@ -34,9 +35,9 @@ function normalizeEntries(entries: ChatEntry[]): NormalizedLine[] {
       if (Array.isArray(rec.choice)) {
         out.push({
           who: String(rec.who || 'sari'),
-          text: String(rec.text || 'Pilih jawabanmu:'),
-          choices: rec.choice.map((c) => String(c)),
-          replies: Array.isArray(rec.reply) ? rec.reply.map((r) => String(r)) : [],
+          text: String(rec.text || 'Pilih jawabanmu:').replace(/\{nama\}/g, playerName),
+          choices: rec.choice.map((c) => String(c).replace(/\{nama\}/g, playerName)),
+          replies: Array.isArray(rec.reply) ? rec.reply.map((r) => String(r).replace(/\{nama\}/g, playerName)) : [],
         });
       }
     }
@@ -44,8 +45,8 @@ function normalizeEntries(entries: ChatEntry[]): NormalizedLine[] {
   return out;
 }
 
-export function CutscenePlayer({ entries, title, onSound, onComplete }: CutscenePlayerProps) {
-  const lines = normalizeEntries(entries);
+export function CutscenePlayer({ entries, title, playerName = 'Kamu', onSound, onComplete }: CutscenePlayerProps) {
+  const lines = normalizeEntries(entries, playerName);
   const [step, setStep] = useState(0);
   const [typing, setTyping] = useState(true);
   const [replyLine, setReplyLine] = useState<{ who: string; text: string } | null>(null);
@@ -94,7 +95,7 @@ export function CutscenePlayer({ entries, title, onSound, onComplete }: Cutscene
 
   if (!current) return null;
 
-  const meta = CAST[current.who] ?? ['Rekan', '#107c41', '?'];
+  const meta = current.who === 'sys' ? ['Catatan', '#5b6b62', '•'] : CAST[current.who] ?? ['Rekan', '#107c41', '?'];
   const isLast = step >= lines.length - 1;
 
   const handleNext = () => {

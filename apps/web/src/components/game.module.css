@@ -357,7 +357,7 @@
   align-items: center;
   gap: 6px;
   padding: 8px 10px;
-  background: #f8faf9;
+  background: var(--hd);
   border-bottom: 1px solid var(--line);
 }
 
@@ -389,7 +389,7 @@
   font-family: ui-monospace, monospace;
   font-size: 14px;
   color: var(--ink);
-  background: #fff;
+  background: var(--card);
 }
 
 .btnOk {
@@ -408,12 +408,12 @@
   gap: 5px;
   padding: 8px 10px;
   border-bottom: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
 }
 
 .chip {
   border: 1px solid var(--line);
-  background: #f3f6f4;
+  background: var(--hd);
   color: var(--ink);
   border-radius: 6px;
   padding: 5px 10px;
@@ -441,7 +441,7 @@
 }
 
 .sheet th {
-  background: #eef2ef;
+  background: var(--hd);
   color: var(--mute);
   font-weight: 700;
   text-align: center;
@@ -451,7 +451,7 @@
 .sheet .rowHdr {
   width: 34px;
   min-width: 34px;
-  background: #eef2ef;
+  background: var(--hd);
   color: var(--mute);
   text-align: center;
   font-weight: 700;
@@ -460,7 +460,8 @@
 
 .cell {
   cursor: pointer;
-  background: #fff;
+  background: var(--card);
+  color: var(--ink);
   user-select: none;
   max-width: 190px;
   overflow: hidden;
@@ -469,13 +470,13 @@
 }
 
 .cellEditable {
-  background: #f4fbf6;
+  background: var(--yel);
 }
 
 .cellSelected {
   outline: 2px solid var(--g);
   outline-offset: -2px;
-  background: #e6f6ec;
+  background: var(--hero-bg);
 }
 
 .cellSpill {
@@ -494,7 +495,7 @@
   gap: 8px;
   padding: 10px 12px;
   border-top: 1px solid var(--line);
-  background: #f8faf9;
+  background: var(--hd);
 }
 
 .btnCheck {
@@ -511,7 +512,7 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 8px 14px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-weight: 600;
   cursor: pointer;
@@ -545,7 +546,8 @@
 }
 
 .bubble {
-  background: #eef2ef;
+  background: var(--hd);
+  color: var(--ink);
   border-radius: 10px;
   padding: 7px 10px;
   font-size: 13.5px;
@@ -1503,20 +1505,38 @@
 
 /* ===== 1:1 Legacy Reference Excel Workbook Shell (.hrail + .hmain) ===== */
 .app {
-  color-scheme: light dark;
-  --bg: light-dark(#f3f6f4, #0f1713);
-  --ink: light-dark(#14201a, #e6efe9);
-  --mute: light-dark(#4e5e55, #9db0a5);
-  --card: light-dark(#ffffff, #16221c);
-  --line: light-dark(#d5ddd8, #2a3a32);
-  --hd: light-dark(#eef2ef, #1c2a23);
+  --bg: #f3f6f4;
+  --ink: #14201a;
+  --mute: #4e5e55;
+  --card: #ffffff;
+  --line: #d5ddd8;
+  --hd: #eef2ef;
   --g: #107c41;
   --gd: #0b5a2f;
   --red: #d81b45;
-  --yel: light-dark(#fff6c7, #3a3410);
+  --yel: #fff6c7;
+  --hero-bg: #f2faf5;
+  --news-bg: #fff6c7;
+  --news-line: #f3d673;
+  --news-ink: #3a2d00;
   background: var(--bg);
   color: var(--ink);
   min-height: 100dvh;
+  overflow-x: clip;
+}
+
+:global([data-theme='dark']) .app {
+  --bg: #0f1713;
+  --ink: #e6efe9;
+  --mute: #9db0a5;
+  --card: #16221c;
+  --line: #2a3a32;
+  --hd: #1c2a23;
+  --yel: #3a3410;
+  --hero-bg: #13281d;
+  --news-bg: #362e10;
+  --news-line: #6b5816;
+  --news-ink: #fef08a;
 }
 
 .app button:focus-visible,
@@ -1537,12 +1557,16 @@
   display: flex;
   flex-direction: row;
   min-height: 100dvh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip;
   background: var(--bg);
 }
 
 .hrail {
-  width: 72px;
-  flex: 0 0 72px;
+  width: 68px;
+  flex: 0 0 68px;
+  box-sizing: border-box;
   background: var(--gd);
   display: flex;
   flex-direction: column;
@@ -1595,7 +1619,7 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  padding: 9px 2px;
+  padding: 9px 4px;
   min-height: 58px;
   font-size: 11px;
   font-weight: 600;
@@ -1616,6 +1640,7 @@
 .hrailIcon {
   width: 18px;
   height: 18px;
+  flex: 0 0 18px;
   display: block;
 }
 
@@ -1624,17 +1649,19 @@
 }
 
 .hmain {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
+  width: 0;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 .hhead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   padding: 12px 16px;
   background: var(--card);
   border-bottom: 1px solid var(--line);
@@ -1645,6 +1672,7 @@
 
 .hheadTitle {
   min-width: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
 }
@@ -1671,12 +1699,13 @@
   gap: 6px;
   font-weight: 700;
   font-size: 14px;
-  padding: 6px 12px;
+  padding: 6px 11px;
   border-radius: 999px;
   background: var(--hd);
   border: 1px solid var(--line);
   color: var(--ink);
   white-space: nowrap;
+  flex: 0 0 auto;
 }
 
 .coinDot {
@@ -1689,12 +1718,48 @@
 
 .hbody {
   width: 100%;
-  max-width: 780px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 6px 16px 32px;
+  padding: 12px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+.hcolLeft,
+.hcolRight {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.hnews {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--news-bg);
+  border: 1px solid var(--news-line);
+  color: var(--news-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.hnews b {
+  display: block;
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+
+.hnews small {
+  display: block;
+  font-size: 12.5px;
+  opacity: 0.85;
 }
 
 .hsec {
@@ -1703,17 +1768,19 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--mute);
-  margin: 10px 0 4px;
+  margin: 8px 0 0;
 }
 
 .hhero {
   border: 2px solid var(--g);
   border-radius: 12px;
   padding: 14px;
-  background: light-dark(#f2faf5, #13281d);
+  background: var(--hero-bg);
   display: flex;
   flex-direction: column;
   gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .hheroRow {
@@ -1769,6 +1836,8 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .hfile {
@@ -1781,10 +1850,11 @@
   border: 0;
   border-radius: 0;
   padding: 10px 14px;
-  min-height: 56px;
+  min-height: 54px;
   border-bottom: 1px solid var(--line);
   text-align: left;
   cursor: pointer;
+  box-sizing: border-box;
 }
 
 .hfile:last-child {
@@ -1803,10 +1873,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
-  color: var(--gd);
-  flex: 0 0 auto;
+  color: var(--g);
+  flex: 0 0 34px;
 }
 
 .ht {
@@ -1820,6 +1890,7 @@
   font-size: 14px;
   font-weight: 700;
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .ht small {
@@ -1832,6 +1903,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  width: 100%;
 }
 
 .htile {
@@ -1843,9 +1915,12 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px 12px;
-  min-height: 62px;
+  min-height: 60px;
+  min-width: 0;
+  width: 100%;
   text-align: left;
   cursor: pointer;
+  box-sizing: border-box;
 }
 
 .htile:hover {
@@ -1855,7 +1930,7 @@
 
 .htile b {
   display: block;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
 }
 
@@ -1888,7 +1963,7 @@
 }
 
 .hfoot {
-  padding: 14px 4px 8px;
+  padding: 12px 4px 8px;
   text-align: center;
   font-size: 12.5px;
   color: var(--mute);
@@ -1914,17 +1989,60 @@
   text-decoration: underline;
 }
 
+.sysMsg {
+  text-align: center;
+  font-size: 12px;
+  color: var(--mute);
+  background: var(--hd);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
 .playView {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 14px 16px 32px;
+  box-sizing: border-box;
+}
+
+@media (min-width: 900px) {
+  .hrail {
+    width: 216px;
+    flex: 0 0 216px;
+    padding: 16px 0 14px;
+  }
+
+  .hlogo {
+    flex-direction: row;
+    text-align: left;
+    padding: 0 16px 18px;
+    font-size: 13px;
+    gap: 10px;
+  }
+
+  .hrailBtn {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 18px;
+    min-height: 46px;
+    font-size: 14px;
+  }
+
+  .hbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+    align-items: start;
+    gap: 24px;
+    padding: 20px 28px 36px;
+  }
 }
 
 @media (max-width: 520px) {
   .hrail {
     width: 60px;
-    flex-basis: 60px;
+    flex: 0 0 60px;
   }
 
   .hrailBtn {
@@ -1933,7 +2051,7 @@
   }
 
   .hbody {
-    padding: 4px 12px 28px;
+    padding: 8px 10px 28px;
   }
 
   .htiles {
