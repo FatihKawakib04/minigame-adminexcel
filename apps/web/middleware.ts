@@ -6,10 +6,10 @@ const RULES: Record<string, string> = {
   '/': '/game/index.html',
   '/admin': '/game/admin.html',
   '/admin.html': '/game/admin.html',
-  '/ketentuan.html': '/game/ketentuan.html',
-  '/privasi.html': '/game/privasi.html',
+  '/ketentuan.html': '/ketentuan',
+  '/privasi.html': '/privasi',
   '/online.js': '/game/online.js',
-  '/manifest.json': '/game/manifest.json',
+  '/manifest.json': '/manifest.webmanifest',
   '/sw.js': '/game/sw.js',
 };
 
