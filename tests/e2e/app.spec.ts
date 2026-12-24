@@ -192,13 +192,13 @@ test.describe('Admin Excel Simulator E2E', () => {
     expect(res?.headers()['content-security-policy']).toContain("script-src 'self'");
 
     const splash = page.locator('#sSplash');
-    if (await splash.isVisible().catch(() => false)) await splash.click();
+    if (await splash.isVisible().catch(() => false)) await splash.click({ timeout: 2_000 }).catch(() => undefined);
     await expect(splash).toBeHidden({ timeout: 10_000 });
     await expect(page.locator('#sTitle')).toBeVisible();
     await expect(page.locator('#bStart')).toBeVisible();
 
     await page.locator('#bStart').click();
-    await expect(page.locator('#sPlay, #sOpen, #sMap').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#sPlay')).toBeVisible({ timeout: 10_000 });
 
     expect(cspViolations).toEqual([]);
     expect(pageErrors).toEqual([]);
