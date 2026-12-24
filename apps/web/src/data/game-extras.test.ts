@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   BADGES,
+  clampDeskPos,
   DESK_ITEMS,
   evaluateUnlockedBadges,
+  getNextDeskSpot,
   getRank,
   THEMES,
 } from './game-extras';
@@ -32,12 +34,18 @@ describe('game-extras', () => {
     expect(BADGES.length).toBe(12);
   });
 
-  it('exposes desk items using valid local assets and themes', () => {
-    expect(DESK_ITEMS.length).toBe(5);
+  it('exposes desk items using valid local assets, color variants, and coordinate helpers', () => {
+    expect(DESK_ITEMS.length).toBe(13);
     for (const item of DESK_ITEMS) {
       expect(item.image.startsWith('/game/assets/meja/')).toBe(true);
       expect(item.price).toBeGreaterThan(0);
+      expect(item.size).toBeGreaterThan(0);
     }
+    expect(clampDeskPos(-10, 150)).toEqual([8, 90]);
+    expect(clampDeskPos(45, 62)).toEqual([45, 62]);
+    const first = getNextDeskSpot({});
+    const second = getNextDeskSpot({ mug: first });
+    expect(second).not.toEqual(first);
     expect(THEMES.map((t) => t.id)).toEqual(['std', 'malam', 'sakura', 'retro']);
   });
 });

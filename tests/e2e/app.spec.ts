@@ -196,9 +196,23 @@ test.describe('Admin Excel Simulator E2E', () => {
     await expect(page.locator('#bSound')).toHaveText(/Suara: mati/i);
     await page.locator('#bOyen').click();
 
-    // Desk shop modal opens & buys Mug
+    // Desk canvas opens, buys Mug, drags it on the free-coordinate canvas, flips, persists
     await page.locator('#bMeja').click();
-    await expect(page.getByText(/Mug Kopi Kantor/i)).toBeVisible();
+    await expect(page.locator('#mjStage')).toBeVisible();
+    await page.getByRole('button', { name: /Beli \(30\)/i }).first().click();
+    const mug = page.locator('[data-mj="mug"]');
+    await expect(mug).toBeVisible();
+    const beforePos = await page.evaluate(() => JSON.parse(localStorage.getItem('lembur_bab1_v2') || '{}')?.meja?.l?.['1']?.mug);
+    const box = await mug.boundingBox();
+    if (box) {
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2 - 20, { steps: 5 });
+      await page.mouse.up();
+    }
+    const afterPos = await page.evaluate(() => JSON.parse(localStorage.getItem('lembur_bab1_v2') || '{}')?.meja?.l?.['1']?.mug);
+    expect(afterPos).toBeTruthy();
+    expect(afterPos).not.toEqual(beforePos);
     await page.getByRole('button', { name: /Tutup/i }).click();
 
     // Badges modal opens
@@ -206,8 +220,11 @@ test.describe('Admin Excel Simulator E2E', () => {
     await expect(page.getByText(/Anak Baru/i)).toBeVisible();
     await page.getByRole('button', { name: /Tutup/i }).click();
 
-    // Gameplay: open level 1, fill B4=24 and B6=50, check answer
+    // Gameplay: open level 1, verify cutscene plays and skip works, fill B4=24 and B6=50, check answer
     await page.getByRole('button', { name: /Main Sekarang/i }).click();
+    await expect(page.locator('#sCutscene')).toBeVisible();
+    await page.locator('#bSkipCutscene').click();
+    await expect(page.locator('#sCutscene')).toBeHidden();
     await expect(page.locator('#pTitle')).toContainText('Level 1');
     await page.locator('input[placeholder*="Ketik angka"]').fill('24');
     await page.locator('#fOk').click();
