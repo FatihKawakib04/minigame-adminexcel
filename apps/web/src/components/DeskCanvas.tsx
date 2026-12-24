@@ -55,11 +55,16 @@ export function DeskCanvas({
     draggingRef.current = id;
     setSelected(id);
     setDragging(id);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    try {
+      stage.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Ignore synthetic pointer capture errors.
+    }
   };
 
-  const handlePointerMove = (id: string, e: React.PointerEvent<HTMLDivElement>) => {
-    if (draggingRef.current !== id || !stageRef.current) return;
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const id = draggingRef.current;
+    if (!id || !stageRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
     const px = ((e.clientX - rect.left) / rect.width) * 100 + dragOffset.current.dx;
     const py = ((e.clientY - rect.top) / rect.height) * 100 + dragOffset.current.dy;
@@ -133,6 +138,9 @@ export function DeskCanvas({
         id="mjStage"
         className={styles.deskStage}
         aria-label="Kanvas meja kerja interaktif"
+        onPointerMove={handleStagePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
         onClick={() => setSelected(null)}
       >
         <div className={styles.deskSurface} aria-hidden="true" />
@@ -160,9 +168,6 @@ export function DeskCanvas({
                 transform: `translate(-50%, -88%) ${flip ? 'scaleX(-1)' : ''} ${isDrag ? 'scale(1.08)' : ''}`,
               }}
               onPointerDown={(e) => handlePointerDown(id, e)}
-              onPointerMove={(e) => handlePointerMove(id, e)}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={handlePointerUp}
               onClick={(e) => {
                 e.stopPropagation();
                 setSelected(id);

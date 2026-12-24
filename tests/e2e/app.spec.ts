@@ -202,8 +202,10 @@ test.describe('Admin Excel Simulator E2E', () => {
     await page.getByRole('button', { name: /Beli \(30\)/i }).first().click();
     const mug = page.locator('[data-mj="mug"]');
     await expect(mug).toBeVisible();
+    await mug.scrollIntoViewIfNeeded();
     const beforePos = await page.evaluate(() => JSON.parse(localStorage.getItem('lembur_bab1_v2') || '{}')?.meja?.l?.['1']?.mug);
     const box = await mug.boundingBox();
+    expect(box).not.toBeNull();
     if (box) {
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       await page.mouse.down();
