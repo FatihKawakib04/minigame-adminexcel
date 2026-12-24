@@ -1,25 +1,43 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BADGES,
   type DeskLayoutMap,
   getRank,
   THEMES,
 } from '@/data/game-extras';
+import {
+  BAYU_NOTES,
+  DAILY_MISSIONS,
+  KAMUS_ENTRIES,
+} from '@/data/kamus-data';
 import type { SoundKind, ThemeId } from '@/lib/audio';
 import { apiJson, type AuthUser } from '@/lib/auth-client';
+import { evaluateFormula } from '@/lib/formula-engine';
 import type { GameProgress } from '@/lib/game-types';
 import { DeskCanvas } from './DeskCanvas';
 import styles from './game.module.css';
 
-export type ModalKind = 'meja' | 'lencana' | 'papan' | 'ulasan' | 'redeem' | 'tema' | null;
+export type ModalKind =
+  | 'meja'
+  | 'catatan'
+  | 'misi'
+  | 'lencana'
+  | 'kamus'
+  | 'papan'
+  | 'ulasan'
+  | 'pentraktir'
+  | 'ajak'
+  | 'rapor'
+  | 'redeem'
+  | 'tema'
+  | null;
 
 interface PapanRow {
   nama?: string;
   bintang?: number;
   lencana?: number;
-  lembur?: number;
 }
 
 interface UlasanRow {
@@ -30,6 +48,13 @@ interface UlasanRow {
   balasan?: string | null;
 }
 
+interface TraktirRow {
+  id?: number;
+  nama?: string;
+  jumlah?: number;
+  pesan?: string;
+}
+
 export interface GameModalsProps {
   active: ModalKind;
   onClose: () => void;
@@ -37,6 +62,11 @@ export interface GameModalsProps {
   totalStars: number;
   theme: ThemeId;
   user: AuthUser | null;
+  todayWins: number;
+  todayOyen: number;
+  todayKamus: number;
+  claimedMissions: Record<string, boolean>;
+  onClaimMission: (id: string, reward: number) => void;
   onSound: (kind: SoundKind) => void;
   onThemeChange: (t: ThemeId) => void;
   onBuyDeskItem: (id: string, price: number) => void;
@@ -51,6 +81,11 @@ export function GameModals({
   totalStars,
   theme,
   user,
+  todayWins,
+  todayOyen,
+  todayKamus,
+  claimedMissions,
+  onClaimMission,
   onSound,
   onThemeChange,
   onBuyDeskItem,
@@ -59,6 +94,7 @@ export function GameModals({
 }: GameModalsProps) {
   const [papan, setPapan] = useState<PapanRow[]>([]);
   const [ulasan, setUlasan] = useState<UlasanRow[]>([]);
+  const [traktir, setTraktir] = useState<TraktirRow[]>([]);
   const [ulNama, setUlNama] = useState('');
   const [ulRating, setUlRating] = useState(5);
   const [ulIsi, setUlIsi] = useState('');
@@ -66,9 +102,12 @@ export function GameModals({
   const [kode, setKode] = useState('');
   const [redeemMsg, setRedeemMsg] = useState<string | null>(null);
   const [loadingList, setLoadingList] = useState(false);
+  const [sandboxIdx, setSandboxIdx] = useState(0);
+  const [sandboxFormula, setSandboxFormula] = useState(KAMUS_ENTRIES[0].formula || '=SUM(A2:A4)');
+  const [copyMsg, setCopyMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (active === 'papan') {
+    if (active === 'papan' || active === 'lencana') {
       setLoadingList(true);
       fetch('/api/papan')
         .then((r) => (r.ok ? r.json() : []))
@@ -84,7 +123,27 @@ export function GameModals({
         .catch(() => setUlasan([]))
         .finally(() => setLoadingList(false));
     }
+    if (active === 'pentraktir') {
+      setLoadingList(true);
+      fetch('/api/traktir')
+        .then((r) => (r.ok ? r.json() : []))
+        .then((rows) => setTraktir(Array.isArray(rows) ? (rows as TraktirRow[]) : []))
+        .catch(() => setTraktir([]))
+        .finally(() => setLoadingList(false));
+    }
   }, [active]);
+
+  const sandboxEntry = KAMUS_ENTRIES[sandboxIdx] ?? KAMUS_ENTRIES[0];
+  const sandboxResult = useMemo(() => {
+    try {
+      const f = sandboxFormula.trim();
+      const src = f.startsWith('=') ? f.slice(1) : f;
+      const val = evaluateFormula(src, { cells: sandboxEntry.data ?? {} });
+      return String(val);
+    } catch (e) {
+      return typeof e === 'string' ? e : '#ERROR!';
+    }
+  }, [sandboxEntry, sandboxFormula]);
 
   if (!active) return null;
 
@@ -93,6 +152,7 @@ export function GameModals({
   const deskLayout: DeskLayoutMap = meja.l?.['1'] ?? {};
   const badgeMap = (progress.lencana ?? {}) as Record<string, number>;
   const rank = getRank(totalStars);
+  const myRefCode = progress.kode || 'AE-WEB';
 
   const handleCheckRedeem = async () => {
     const clean = kode.trim().toUpperCase();
@@ -112,7 +172,7 @@ export function GameModals({
       }
       if (!user) {
         onSound('coin');
-        setRedeemMsg('Kode valid! Silakan Masuk dengan Google untuk mengklaim.');
+        setRedeemMsg('Kode valid! Masuk dengan Google untuk mengklaim.');
         return;
       }
       await apiJson('/redeem', {
@@ -139,7 +199,7 @@ export function GameModals({
       await apiJson('/ulasan', {
         method: 'POST',
         body: JSON.stringify({
-          kode: progress.kode || 'AE-WEB',
+          kode: myRefCode,
           nama: ulNama.trim() || progress.nama || 'Pemain',
           rating: ulRating,
           isi: ulIsi.trim(),
@@ -177,12 +237,22 @@ export function GameModals({
     }
   };
 
+  const copyText = (text: string) => {
+    navigator.clipboard?.writeText(text).then(
+      () => {
+        setCopyMsg('Disalin!');
+        setTimeout(() => setCopyMsg(null), 2000);
+      },
+      () => setCopyMsg(text),
+    );
+  };
+
   return (
     <div className={styles.modalBackdrop} onClick={onClose}>
       <div className={`${styles.modal} ${styles.modalWide}`} onClick={(e) => e.stopPropagation()}>
         {active === 'meja' && (
           <>
-            <h3>Meja Kerjaku</h3>
+            <h3>Meja_Kerjaku.xlsx</h3>
             <DeskCanvas
               coins={progress.coins ?? 0}
               owned={owned}
@@ -194,9 +264,108 @@ export function GameModals({
           </>
         )}
 
+        {active === 'catatan' && (
+          <>
+            <h3>Catatan_Bayu.xlsx</h3>
+            <p className={styles.muted}>Catatan misteri yang terbuka seiring progres bab dan levelmu.</p>
+            {BAYU_NOTES.map((n) => {
+              const unlocked =
+                (progress.bs?.[String(n.unlockBab)]?.unlocked ?? 1) >= n.unlockLv;
+              return (
+                <div key={n.id} className={`${styles.noteCard} ${unlocked ? '' : styles.noteLocked}`}>
+                  <small>{n.date}</small>
+                  <strong style={{ display: 'block' }}>{unlocked ? n.title : 'Terkunci'}</strong>
+                  <p style={{ margin: '4px 0 0', fontSize: 13.5 }}>
+                    {unlocked ? n.body : `Selesaikan Bab ${n.unlockBab} Level ${n.unlockLv} untuk membuka.`}
+                  </p>
+                </div>
+              );
+            })}
+          </>
+        )}
+
+        {active === 'misi' && (
+          <>
+            <h3>Misi_Harian.xlsx</h3>
+            <p className={styles.muted}>Selesaikan misi harian untuk tambahan koin.</p>
+            {DAILY_MISSIONS.map((m) => {
+              const val =
+                m.kind === 'menang' ? todayWins : m.kind === 'oyen' ? todayOyen : todayKamus;
+              const done = val >= m.target;
+              const claimed = Boolean(claimedMissions[m.id]);
+              return (
+                <div key={m.id} className={styles.missionRow}>
+                  <div>
+                    <strong>{m.label}</strong>
+                    <small style={{ display: 'block', color: 'var(--mute)' }}>
+                      Progres: {Math.min(val, m.target)}/{m.target} · Hadiah +{m.reward} koin
+                    </small>
+                  </div>
+                  {claimed ? (
+                    <span className={styles.ownedTag}>Diklaim ✓</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.btnCheck}
+                      disabled={!done}
+                      onClick={() => onClaimMission(m.id, m.reward)}
+                    >
+                      Klaim
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </>
+        )}
+
+        {active === 'kamus' && (
+          <>
+            <h3>Kamus_Excel.xlsx · Sandbox Rumus</h3>
+            <div className={styles.chips} style={{ padding: 0, border: 0, marginBottom: 10 }}>
+              {KAMUS_ENTRIES.map((entry, idx) => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  className={idx === sandboxIdx ? styles.btnCheck : styles.ribCmd}
+                  onClick={() => {
+                    setSandboxIdx(idx);
+                    setSandboxFormula(entry.formula || '=SUM(A2:A4)');
+                  }}
+                >
+                  {entry.title.split(':')[0]}
+                </button>
+              ))}
+            </div>
+            <div className={styles.noteCard}>
+              <strong>{sandboxEntry.title}</strong> ({sandboxEntry.bab})
+              <p style={{ margin: '4px 0', fontSize: 13.5 }}>{sandboxEntry.what}</p>
+              <ul style={{ margin: '4px 0', paddingLeft: 18, fontSize: 13 }}>
+                {sandboxEntry.how.map((h, i) => (
+                  <li key={i}>{h}</li>
+                ))}
+              </ul>
+            </div>
+            {sandboxEntry.formula && (
+              <div>
+                <label className={styles.muted} style={{ display: 'block' }}>
+                  Coba rumus langsung (sandbox):
+                </label>
+                <input
+                  className={styles.inputField}
+                  style={{ width: '100%', fontFamily: 'ui-monospace, monospace' }}
+                  value={sandboxFormula}
+                  onChange={(e) => setSandboxFormula(e.target.value)}
+                />
+                <div className={styles.sandboxOut}>Hasil: {sandboxResult}</div>
+              </div>
+            )}
+          </>
+        )}
+
         {active === 'lencana' && (
           <>
-            <h3>Lencana & Jabatan</h3>
+            <h3>Lencana_dan_Peringkat.xlsx</h3>
             <div className={styles.rankBox}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
                 <b>{rank.current.title}</b>
@@ -269,7 +438,7 @@ export function GameModals({
 
         {active === 'ulasan' && (
           <>
-            <h3>Ulasan Pemain</h3>
+            <h3>Ulasan_Pemain.xlsx</h3>
             <div className={styles.reviewForm}>
               <input
                 className={styles.inputField}
@@ -316,9 +485,87 @@ export function GameModals({
           </>
         )}
 
+        {active === 'pentraktir' && (
+          <>
+            <h3>Para_Pentraktir.xlsx</h3>
+            <p className={styles.muted}>
+              Terima kasih kepada semua pendukung lewat{' '}
+              <a href="https://saweria.co/kwakibk" target="_blank" rel="noopener noreferrer">
+                Saweria @kwakibk
+              </a>
+              .
+            </p>
+            {loadingList ? (
+              <p className={styles.muted}>Memuat…</p>
+            ) : traktir.length === 0 ? (
+              <p className={styles.muted}>Belum ada pentraktir tercatat. Jadilah yang pertama!</p>
+            ) : (
+              <div className={styles.reviewList}>
+                {traktir.slice(0, 15).map((t, i) => (
+                  <div key={t.id ?? i} className={styles.reviewItem}>
+                    <strong>☕ {t.nama || 'Seseorang'}</strong>
+                    {t.pesan && <p>{t.pesan}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {active === 'ajak' && (
+          <>
+            <h3>Ajak_Teman.xlsx</h3>
+            <p className={styles.muted}>
+              Bagikan tautan berikut ke temanmu untuk bermain Admin Excel Simulator bareng.
+            </p>
+            <div className={styles.sandboxOut}>
+              https://adminexcel.tih.biz.id/?ref={myRefCode}
+            </div>
+            <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+              <button
+                type="button"
+                className={styles.btnCheck}
+                onClick={() => copyText(`https://adminexcel.tih.biz.id/?ref=${myRefCode}`)}
+              >
+                Salin Tautan
+              </button>
+              {copyMsg && <span className={styles.muted}>{copyMsg}</span>}
+            </div>
+          </>
+        )}
+
+        {active === 'rapor' && (
+          <>
+            <h3>Rapor_Excel.xlsx</h3>
+            <div className={styles.raporCard}>
+              <h4>{rank.current.title}</h4>
+              <p style={{ margin: '0 0 8px', opacity: 0.9 }}>
+                {progress.nama || user?.nama || 'Karyawan Magang'} · PT Mencari Cinta Sejati
+              </p>
+              <strong>
+                ★ {totalStars} bintang · 🏅 {Object.keys(badgeMap).length}/12 lencana · 🪙 {progress.coins ?? 0} koin
+              </strong>
+            </div>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <button
+                type="button"
+                className={styles.btnCheck}
+                onClick={() =>
+                  copyText(
+                    `Rapor Admin Excel Simulator: gelar "${rank.current.title}" (${totalStars} bintang, ${Object.keys(badgeMap).length}/12 lencana). Main gratis di https://adminexcel.tih.biz.id/`,
+                  )
+                }
+              >
+                Salin Teks Rapor
+              </button>
+              {copyMsg && <span className={styles.muted}>{copyMsg}</span>}
+            </div>
+          </>
+        )}
+
         {active === 'redeem' && (
           <>
-            <h3>Kode Redeem & Paket Pentraktir</h3>
+            <h3>Traktir Kopi & Kode Redeem</h3>
             <p className={styles.muted}>
               Dukung pengembangan lewat{' '}
               <a href="https://saweria.co/kwakibk" target="_blank" rel="noopener noreferrer">
