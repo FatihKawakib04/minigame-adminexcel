@@ -1,0 +1,2192 @@
+{
+  "bab": 2,
+  "judul": "JANGAN_DIBUKA",
+  "sub": "Kamis dan Jumat: membuka catatan terakhir Bayu.",
+  "lv": [
+    {
+      "t": "Sheet terlarang",
+      "skill": "IF",
+      "goal": "Buka sheet JANGAN_DIBUKA: cocokkan catatan Bayu dengan angka di sistem.",
+      "par": 90,
+      "cols": "ABCD",
+      "rows": 7,
+      "edit": [
+        "D2"
+      ],
+      "drag": {
+        "src": "D2",
+        "to": 7
+      },
+      "kamus": [
+        "if",
+        "isi"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Hitungan Bayu",
+        "C1": "Di sistem",
+        "D1": "Status",
+        "A2": "Kertas A4",
+        "B2": 40,
+        "C2": 40,
+        "A3": "Tinta",
+        "B3": 15,
+        "C3": 15,
+        "A4": "Laptop",
+        "B4": 8,
+        "C4": 12,
+        "A5": "Printer",
+        "B5": 3,
+        "C5": 5,
+        "A6": "Proyektor",
+        "B6": 2,
+        "C6": 4,
+        "A7": "Kardus",
+        "B7": 50,
+        "C7": 50
+      },
+      "ans": {
+        "D2": [
+          "Cocok",
+          "IF"
+        ],
+        "D3": [
+          "Cocok"
+        ],
+        "D4": [
+          "Beda"
+        ],
+        "D5": [
+          "Beda"
+        ],
+        "D6": [
+          "Beda"
+        ],
+        "D7": [
+          "Cocok"
+        ]
+      },
+      "task": "Di D2: =IF(B2=C2,\"Cocok\",\"Beda\"), lalu tarik sampai D7.",
+      "chips": [
+        "=",
+        "IF(",
+        "\"Cocok\"",
+        "\"Beda\"",
+        ",",
+        ")"
+      ],
+      "intro": [
+        [
+          "sys",
+          "Kamis, pukul 07.30. Hari keempat."
+        ],
+        [
+          "r",
+          "Pagi, {nama}. Semalam kamu sampai rumah dengan selamat? Sheet JANGAN_DIBUKA masih ada. Aku sudah simpan salinannya di server."
+        ],
+        [
+          "r",
+          "Isinya catatan Bayu: jumlah stok yang ia hitung sendiri di gudang, dibandingkan dengan angka di sistem."
+        ],
+        {
+          "choice": [
+            "Ayo kita buka bersama.",
+            "{mas:Aku buka, kamu jaga pintu ya.|mbak:Aku buka, tapi kamu pegang tanganku.}"
+          ],
+          "who": "r",
+          "reply": [
+            "Oke. Pelan-pelan.",
+            "{mas:Siap. Kalau ada yang datang, aku pura-pura membetulkan printer.|mbak:...Ini di kantor. Aku pegang mouse-nya saja.}"
+          ],
+          "rel": [
+            {
+              "rangga": 1
+            },
+            {
+              "rangga": 2
+            }
+          ]
+        },
+        [
+          "sari",
+          "Pakai IF: kalau hitungan Bayu sama dengan angka sistem, tulis \"Cocok\". Kalau tidak, \"Beda\". Bentuknya =IF(B2=C2,\"Cocok\",\"Beda\")."
+        ]
+      ],
+      "hints": [
+        "Bentuk IF: <code>IF(syarat, kalau benar, kalau salah)</code>.",
+        "Syaratnya <code>B2=C2</code>.",
+        "Rumusnya: <code>=IF(B2=C2,\"Cocok\",\"Beda\")</code>, lalu tarik sampai D7."
+      ],
+      "win": [
+        [
+          "r",
+          "Tiga barang beda: laptop, printer, proyektor. Semuanya barang mahal."
+        ],
+        [
+          "sari",
+          "Di sistem tercatat 12 laptop, tapi Bayu cuma menghitung 8."
+        ],
+        [
+          "r",
+          "Artinya angka di sistem sengaja dibuat lebih besar, supaya barang yang diambil tidak ketahuan."
+        ]
+      ]
+    },
+    {
+      "t": "Barang mahal",
+      "skill": "Latihan: IF angka",
+      "goal": "Kelompokkan barang: mahal atau biasa.",
+      "par": 75,
+      "cols": "ABC",
+      "rows": 7,
+      "fmt": {
+        "B": "rp"
+      },
+      "edit": [
+        "C2"
+      ],
+      "drag": {
+        "src": "C2",
+        "to": 7
+      },
+      "kamus": [
+        "if",
+        "isi"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Harga satuan",
+        "C1": "Kategori",
+        "A2": "Kertas A4",
+        "B2": 50000,
+        "A3": "Tinta",
+        "B3": 90000,
+        "A4": "Laptop",
+        "B4": 8000000,
+        "A5": "Printer",
+        "B5": 3000000,
+        "A6": "Proyektor",
+        "B6": 5000000,
+        "A7": "Kardus",
+        "B7": 5000
+      },
+      "ans": {
+        "C2": [
+          "Biasa",
+          "IF"
+        ],
+        "C3": [
+          "Biasa"
+        ],
+        "C4": [
+          "Mahal"
+        ],
+        "C5": [
+          "Mahal"
+        ],
+        "C6": [
+          "Mahal"
+        ],
+        "C7": [
+          "Biasa"
+        ]
+      },
+      "task": "Di C2: kalau harga ≥ 1.000.000 tulis \"Mahal\", selain itu \"Biasa\". Tarik sampai C7.",
+      "chips": [
+        "=",
+        "IF(",
+        ">=",
+        "1000000",
+        "\"Mahal\"",
+        "\"Biasa\"",
+        ",",
+        ")"
+      ],
+      "intro": [
+        [
+          "darto",
+          "Saya dengar dari Rangga. Saya pulang sore ini. Sebelum menuduh siapa pun, pastikan datanya rapi."
+        ],
+        {
+          "choice": [
+            "Siap, Pak. Data dulu, baru curiga.",
+            "Pak, Bapak tahu soal pestanya?!"
+          ],
+          "who": "darto",
+          "reply": [
+            "Bagus. Itu cara kerja yang benar.",
+            "...Pesta apa? Saya tidak tahu apa-apa. Lanjutkan."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        },
+        [
+          "sari",
+          "Hampir ketahuan! Pokoknya IF juga bisa dengan angka, pakai tanda >= untuk \"lebih dari atau sama dengan\"."
+        ]
+      ],
+      "hints": [
+        "Syaratnya <code>B2>=1000000</code>.",
+        "Rumusnya: <code>=IF(B2>=1000000,\"Mahal\",\"Biasa\")</code>.",
+        "Simpan, lalu tarik sampai C7."
+      ],
+      "win": [
+        [
+          "sari",
+          "Yang hilang cuma barang mahal. Pelakunya paham barang."
+        ],
+        [
+          "r",
+          "Dan tahu cara mengubah angka di sistem. Ini bukan pencuri biasa."
+        ]
+      ]
+    },
+    {
+      "t": "Hitung yang beda",
+      "skill": "COUNTIF",
+      "goal": "Berapa barang yang selisih di catatan Bayu bulan Juli?",
+      "par": 60,
+      "cols": "AB",
+      "rows": 12,
+      "edit": [
+        "B12"
+      ],
+      "kamus": [
+        "countif"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Status Juli",
+        "A2": "Kertas A4",
+        "B2": "Cocok",
+        "A3": "Tinta",
+        "B3": "Cocok",
+        "A4": "Laptop",
+        "B4": "Beda",
+        "A5": "Printer",
+        "B5": "Beda",
+        "A6": "Proyektor",
+        "B6": "Beda",
+        "A7": "Kardus",
+        "B7": "Cocok",
+        "A8": "Kamera",
+        "B8": "Beda",
+        "A9": "Speaker",
+        "B9": "Cocok",
+        "A10": "Monitor",
+        "B10": "Beda",
+        "A11": "Lakban",
+        "B11": "Cocok",
+        "A12": "Jumlah beda"
+      },
+      "ans": {
+        "B12": [
+          5,
+          "COUNTIF"
+        ]
+      },
+      "task": "Hitung berapa barang berstatus \"Beda\". Pakai COUNTIF di B12.",
+      "chips": [
+        "=",
+        "COUNTIF(",
+        ":",
+        ",",
+        "\"Beda\"",
+        ")"
+      ],
+      "intro": [
+        [
+          "r",
+          "Ada sheet lain: catatan Bayu bulan Juli, lebih lengkap."
+        ],
+        [
+          "sari",
+          "Pakai COUNTIF: menghitung sel yang isinya sesuai syarat. Bentuknya =COUNTIF(rentang,\"Beda\")."
+        ]
+      ],
+      "hints": [
+        "<code>COUNTIF(rentang, \"yang dicari\")</code>.",
+        "Rentangnya B2 sampai B11.",
+        "Rumusnya: <code>=COUNTIF(B2:B11,\"Beda\")</code>"
+      ],
+      "win": [
+        [
+          "sari",
+          "Lima barang beda di bulan Juli. Semuanya barang elektronik."
+        ],
+        [
+          "darto",
+          "Juli... itu sebulan sebelum Bayu meninggal."
+        ]
+      ]
+    },
+    {
+      "t": "Total kerugian",
+      "skill": "SUMIF",
+      "goal": "Berapa total nilai barang elektronik yang hilang?",
+      "par": 75,
+      "cols": "ABC",
+      "rows": 9,
+      "fmt": {
+        "C": "rp"
+      },
+      "edit": [
+        "C9"
+      ],
+      "kamus": [
+        "sumif"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Kategori",
+        "C1": "Nilai selisih",
+        "A2": "Laptop",
+        "B2": "Elektronik",
+        "C2": 32000000,
+        "A3": "Kertas A4",
+        "B3": "ATK",
+        "C3": 0,
+        "A4": "Printer",
+        "B4": "Elektronik",
+        "C4": 6000000,
+        "A5": "Proyektor",
+        "B5": "Elektronik",
+        "C5": 10000000,
+        "A6": "Tinta",
+        "B6": "ATK",
+        "C6": 0,
+        "A7": "Kamera",
+        "B7": "Elektronik",
+        "C7": 9000000,
+        "A8": "Monitor",
+        "B8": "Elektronik",
+        "C8": 6000000,
+        "A9": "Total elektronik"
+      },
+      "ans": {
+        "C9": [
+          63000000,
+          "SUMIF"
+        ]
+      },
+      "task": "Jumlahkan nilai selisih khusus kategori \"Elektronik\". Pakai SUMIF di C9.",
+      "chips": [
+        "=",
+        "SUMIF(",
+        ":",
+        ",",
+        "\"Elektronik\"",
+        ")"
+      ],
+      "intro": [
+        [
+          "r",
+          "Bayu juga mencatat nilai rupiah barang yang selisih."
+        ],
+        [
+          "sari",
+          "SUMIF menjumlahkan angka yang syaratnya cocok: =SUMIF(rentang kategori,\"Elektronik\",rentang nilai)."
+        ]
+      ],
+      "hints": [
+        "Bentuknya: <code>SUMIF(rentang syarat, \"syarat\", rentang yang dijumlah)</code>.",
+        "Rentang syarat B2:B8, rentang nilai C2:C8.",
+        "Rumusnya: <code>=SUMIF(B2:B8,\"Elektronik\",C2:C8)</code>"
+      ],
+      "win": [
+        [
+          "sari",
+          "Rp63 JUTA?!"
+        ],
+        [
+          "r",
+          "Kalau barangnya dijual, uangnya besar. Ini bukan iseng."
+        ],
+        [
+          "oyen",
+          "Meong. (Oyen menatap ke arah gudang, lama sekali.)"
+        ]
+      ]
+    },
+    {
+      "t": "Rumus Rangga",
+      "skill": "Detektif: COUNTIF",
+      "goal": "Rangga membuat rumus COUNTIF, tapi hasilnya 0. Perbaiki!",
+      "par": 60,
+      "cols": "AB",
+      "rows": 12,
+      "edit": [
+        "B12"
+      ],
+      "kamus": [
+        "countif"
+      ],
+      "boss2": "r",
+      "data": {
+        "A1": "Barang",
+        "B1": "Status Agustus",
+        "A2": "Laptop",
+        "B2": "Beda",
+        "A3": "Printer",
+        "B3": "Cocok",
+        "A4": "Proyektor",
+        "B4": "Beda",
+        "A5": "Kamera",
+        "B5": "Beda",
+        "A6": "Monitor",
+        "B6": "Cocok",
+        "A7": "Speaker",
+        "B7": "Beda",
+        "A8": "Kertas A4",
+        "B8": "Cocok",
+        "A9": "Tinta",
+        "B9": "Cocok",
+        "A10": "Kardus",
+        "B10": "Cocok",
+        "A11": "Lakban",
+        "B11": "Cocok",
+        "A12": "Jumlah beda",
+        "B12": "=COUNTIF(B2:B11,\"Berbeda\")"
+      },
+      "ans": {
+        "B12": [
+          4,
+          "COUNTIF"
+        ]
+      },
+      "task": "Hasil B12 masih 0. Cari kesalahannya dan perbaiki.",
+      "chips": [
+        "=",
+        "COUNTIF(",
+        ":",
+        ",",
+        "\"Beda\"",
+        ")",
+        "Hapus isi"
+      ],
+      "intro": [
+        [
+          "r",
+          "Aku sudah bikin rumus untuk bulan Agustus. Tapi hasilnya 0. Aneh."
+        ],
+        [
+          "sari",
+          "Rangga salah rumus? Langka. Foto dulu."
+        ],
+        {
+          "choice": [
+            "Sini, aku bantu cek.",
+            "Jago server, tapi kalah sama Excel ya?"
+          ],
+          "who": "r",
+          "reply": [
+            "Makasih, {nama}.",
+            "...Iya. Tolong jangan bilang siapa-siapa."
+          ],
+          "rel": [
+            {
+              "rangga": 1
+            },
+            {
+              "rangga": 1
+            }
+          ]
+        },
+        [
+          "sari",
+          "Ketuk B12, lihat rumusnya. Bandingkan kata yang dicari dengan isi tabel."
+        ]
+      ],
+      "hints": [
+        "Rumusnya mencari \"Berbeda\", padahal isi tabel \"Beda\".",
+        "COUNTIF hanya menghitung yang tulisannya persis sama.",
+        "Jawabannya: <code>=COUNTIF(B2:B11,\"Beda\")</code>"
+      ],
+      "win": [
+        [
+          "r",
+          "Empat. Ternyata cuma salah kata. Makasih, {nama}."
+        ],
+        [
+          "sari",
+          "Pelajaran hari ini: Excel itu teliti. Lebih teliti dari Rangga."
+        ]
+      ]
+    },
+    {
+      "t": "Pola merah",
+      "skill": "Warna otomatis",
+      "goal": "Warnai merah semua hari yang ada selisihnya. Cari polanya!",
+      "par": 75,
+      "cols": "ABC",
+      "rows": 9,
+      "edit": [],
+      "cf": {
+        "col": "C",
+        "op": ">",
+        "val": 0,
+        "vals": [
+          0,
+          1,
+          2
+        ]
+      },
+      "kamus": [
+        "cf"
+      ],
+      "data": {
+        "A1": "Minggu ke",
+        "B1": "Hari",
+        "C1": "Selisih (unit)",
+        "A2": 1,
+        "B2": "Senin",
+        "C2": 0,
+        "A3": 1,
+        "B3": "Selasa",
+        "C3": 2,
+        "A4": 1,
+        "B4": "Rabu",
+        "C4": 0,
+        "A5": 2,
+        "B5": "Senin",
+        "C5": 0,
+        "A6": 2,
+        "B6": "Selasa",
+        "C6": 3,
+        "A7": 2,
+        "B7": "Kamis",
+        "C7": 0,
+        "A8": 3,
+        "B8": "Selasa",
+        "C8": 4,
+        "A9": 3,
+        "B9": "Jumat",
+        "C9": 0
+      },
+      "task": "Pilih kolom C, buka Beranda › Format Bersyarat, lalu atur: lebih dari (>) 0.",
+      "intro": [
+        [
+          "r",
+          "Ini catatan harian Bayu di bulan Agustus. Angkanya banyak, susah dilihat."
+        ],
+        [
+          "sari",
+          "Pakai warna otomatis (format bersyarat). Excel mewarnai sel sendiri kalau isinya memenuhi syarat."
+        ]
+      ],
+      "hints": [
+        "Ketuk sel di kolom C dulu.",
+        "Buka menu <code>Beranda › Format Bersyarat</code>.",
+        "Pilih <code>></code> lalu <code>0</code>."
+      ],
+      "win": [
+        [
+          "sari",
+          "Semua yang merah... hari Selasa!"
+        ],
+        [
+          "r",
+          "Bayu meninggal juga hari Selasa, pukul 23.13."
+        ]
+      ]
+    },
+    {
+      "t": "Persen hilang",
+      "skill": "Persen (%)",
+      "goal": "Berapa persen barang yang hilang dari tiap jenis?",
+      "par": 90,
+      "cols": "ABCD",
+      "rows": 6,
+      "fmt": {
+        "D": "pct"
+      },
+      "edit": [
+        "D2"
+      ],
+      "drag": {
+        "src": "D2",
+        "to": 6
+      },
+      "kamus": [
+        "persen",
+        "isi"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Di sistem",
+        "C1": "Hilang",
+        "D1": "Persen hilang",
+        "A2": "Laptop",
+        "B2": 12,
+        "C2": 4,
+        "A3": "Printer",
+        "B3": 5,
+        "C3": 2,
+        "A4": "Proyektor",
+        "B4": 4,
+        "C4": 2,
+        "A5": "Kamera",
+        "B5": 6,
+        "C5": 3,
+        "A6": "Monitor",
+        "B6": 10,
+        "C6": 2
+      },
+      "ans": {
+        "D2": [
+          0.3333333333333333,
+          "/"
+        ],
+        "D3": [
+          0.4
+        ],
+        "D4": [
+          0.5
+        ],
+        "D5": [
+          0.5
+        ],
+        "D6": [
+          0.2
+        ]
+      },
+      "task": "Persen hilang = Hilang ÷ Di sistem. Di D2 tulis =C2/B2, lalu tarik sampai D6.",
+      "chips": [
+        "=",
+        "/"
+      ],
+      "intro": [
+        [
+          "darto",
+          "Saya baru mendarat. Untuk laporan ke direksi, saya perlu persentase barang yang hilang."
+        ],
+        [
+          "sari",
+          "Persen = bagian dibagi total. Kolom D sudah diatur tampil dalam %, jadi cukup =C2/B2."
+        ]
+      ],
+      "hints": [
+        "Bagian dibagi total: <code>=C2/B2</code>.",
+        "Simpan, lalu tarik sampai D6.",
+        "Kolom D otomatis tampil dalam persen."
+      ],
+      "win": [
+        [
+          "darto",
+          "Separuh proyektor dan kamera hilang. Ini serius. Kita bahas setelah pesta."
+        ],
+        [
+          "sari",
+          "Pak Darto bilang \"setelah pesta\". Berarti dia tahu ada pesta."
+        ]
+      ]
+    },
+    {
+      "t": "Pesta kejutan",
+      "skill": "Latihan: COUNTIF",
+      "goal": "Selingan: pesta ulang tahun Pak Darto!",
+      "par": 60,
+      "cols": "AB",
+      "rows": 11,
+      "edit": [
+        "B11"
+      ],
+      "kamus": [
+        "countif"
+      ],
+      "cameo": [
+        "A3",
+        "A5"
+      ],
+      "boss2": "sari",
+      "data": {
+        "A1": "Tamu",
+        "B1": "Bawaan",
+        "A2": "Andi",
+        "B2": "Gorengan",
+        "A3": "Citra",
+        "B3": "Susu EGM",
+        "A4": "Dedi",
+        "B4": "Gorengan",
+        "A5": "Eka",
+        "B5": "Gorengan",
+        "A6": "Sari",
+        "B6": "Kue tart",
+        "A7": "Rangga",
+        "B7": "Gorengan",
+        "A8": "Pak Wiryo",
+        "B8": "Martabak",
+        "A9": "Oyen",
+        "B9": "(ikan asin)",
+        "A11": "Bawa gorengan"
+      },
+      "ans": {
+        "B11": [
+          4,
+          "COUNTIF"
+        ]
+      },
+      "task": "Hitung berapa tamu yang membawa \"Gorengan\". Pakai COUNTIF di B11.",
+      "chips": [
+        "=",
+        "COUNTIF(",
+        ":",
+        ",",
+        "\"Gorengan\"",
+        ")"
+      ],
+      "intro": [
+        [
+          "sys",
+          "Kamis, pukul 17.00. Ruang rapat sudah dihias balon."
+        ],
+        [
+          "darto",
+          "Kenapa lampunya mati... KEJUTAN? Untuk saya?"
+        ],
+        [
+          "darto",
+          "Ada Madu Fitago juga? Biasanya kalian cuma kasih saya kerjaan."
+        ],
+        [
+          "r",
+          "Kerjaannya tetap ada kok, Pak."
+        ],
+        [
+          "darto",
+          "Mug \"Bos Terbaik\"... Terima kasih. Saya... terharu. Tahun lalu Bayu yang menyiapkan pesta saya."
+        ],
+        [
+          "w",
+          "Selamat ulang tahun, Pak Darto! Saya Wiryo, kepala gudang. Saya bawa martabak, kepala gudang harus beda. Hehe."
+        ],
+        [
+          "sari",
+          "{nama}, hitung dong berapa orang yang bawa gorengan. Kayaknya kebanyakan."
+        ],
+        {
+          "choice": [
+            "Siap, Mbak.",
+            "Rangga, gorenganmu yang paling enak."
+          ],
+          "who": "r",
+          "reply": [
+            "Hehe, makasih.",
+            "...Itu beli di depan kantor. Tapi makasih."
+          ],
+          "rel": [
+            {},
+            {
+              "rangga": 1
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "<code>=COUNTIF(B2:B9,\"Gorengan\")</code>.",
+        "Rentangnya B2 sampai B9.",
+        "Yang dicari: <code>\"Gorengan\"</code>."
+      ],
+      "win": [
+        [
+          "sari",
+          "Empat orang bawa gorengan. Koordinasi kita luar biasa."
+        ],
+        [
+          "w",
+          "Hahaha. Kantor ini memang kantor gorengan. Oh ya, kalian lembur terus belakangan ini. Jangan terlalu malam, ya."
+        ],
+        [
+          "darto",
+          "Terima kasih semuanya. Bayu pasti senang melihat ini."
+        ]
+      ]
+    },
+    {
+      "t": "Uang pesta",
+      "skill": "Kilat: SUMIF",
+      "goal": "Bagian keuangan minta total biaya makanan pesta dalam 60 detik.",
+      "par": 0,
+      "time": 60,
+      "cols": "ABC",
+      "rows": 7,
+      "fmt": {
+        "C": "rp"
+      },
+      "edit": [
+        "C7"
+      ],
+      "kamus": [
+        "sumif"
+      ],
+      "data": {
+        "A1": "Barang",
+        "B1": "Jenis",
+        "C1": "Harga",
+        "A2": "Martabak",
+        "B2": "Makanan",
+        "C2": 60000,
+        "A3": "Balon",
+        "B3": "Dekorasi",
+        "C3": 25000,
+        "A4": "Gorengan",
+        "B4": "Makanan",
+        "C4": 40000,
+        "A5": "Lilin angka",
+        "B5": "Dekorasi",
+        "C5": 10000,
+        "A6": "Hania Matcha",
+        "B6": "Minuman",
+        "C6": 30000,
+        "A7": "Total makanan"
+      },
+      "ans": {
+        "C7": [
+          100000,
+          "SUMIF"
+        ]
+      },
+      "task": "Jumlahkan harga khusus jenis \"Makanan\" di C7. Cepat!",
+      "chips": [
+        "=",
+        "SUMIF(",
+        ":",
+        ",",
+        "\"Makanan\"",
+        ")"
+      ],
+      "intro": [
+        [
+          "sys",
+          "Jumat, pukul 08.00. Hari kelima."
+        ],
+        [
+          "darto",
+          "Keuangan minta total biaya makanan pesta sebelum rapat jam 8 lewat 1 menit. Kantor yang mengganti uangnya."
+        ],
+        {
+          "choice": [
+            "Siap, 1 menit cukup.",
+            "Pak, gorengan sisa kemarin boleh dibawa pulang?"
+          ],
+          "who": "darto",
+          "reply": [
+            "Saya hitung waktunya.",
+            "Boleh. Tapi kerjakan dulu."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "sari": 1
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "<code>=SUMIF(B2:B6,\"Makanan\",C2:C6)</code>.",
+        "Rentang syarat B2:B6, rentang harga C2:C6.",
+        "Hasilnya martabak + gorengan."
+      ],
+      "win": [
+        [
+          "darto",
+          "Rp100.000. Pas sebelum rapat. Bagus."
+        ]
+      ]
+    },
+    {
+      "t": "BOSS: Rekaman CCTV",
+      "skill": "Ujian 1: IF, warna, COUNTIF",
+      "boss": true,
+      "goal": "Rangga mendapat log kamera gudang. Temukan polanya dalam 180 detik!",
+      "par": 0,
+      "time": 180,
+      "ask": true,
+      "cols": "ABCD",
+      "rows": 10,
+      "kamus": [
+        "if",
+        "cf",
+        "countif"
+      ],
+      "data": {
+        "A1": "Malam",
+        "B1": "Jam",
+        "C1": "Kamera gudang",
+        "D1": "Status",
+        "A2": "Selasa minggu 1",
+        "B2": "23:00",
+        "C2": "Mati",
+        "A3": "Rabu minggu 1",
+        "B3": "23:00",
+        "C3": "Aktif",
+        "A4": "Selasa minggu 2",
+        "B4": "23:00",
+        "C4": "Mati",
+        "A5": "Kamis minggu 2",
+        "B5": "23:00",
+        "C5": "Aktif",
+        "A6": "Selasa minggu 3",
+        "B6": "23:00",
+        "C6": "Mati",
+        "A7": "Jumat minggu 3",
+        "B7": "23:00",
+        "C7": "Aktif",
+        "A8": "Selasa minggu 4",
+        "B8": "23:00",
+        "C8": "Mati",
+        "A10": "Jumlah curiga"
+      },
+      "phases": [
+        {
+          "task": "Tahap 1/3: di D2 tulis \"Curiga\" kalau status di C2 \"Mati\", selain itu \"Aman\". Tarik sampai D8.",
+          "edit": [
+            "D2"
+          ],
+          "drag": {
+            "src": "D2",
+            "to": 8
+          },
+          "chips": [
+            "=",
+            "IF(",
+            "\"Mati\"",
+            "\"Curiga\"",
+            "\"Aman\"",
+            ",",
+            ")"
+          ],
+          "ans": {
+            "D2": [
+              "Curiga",
+              "IF"
+            ],
+            "D3": [
+              "Aman"
+            ],
+            "D4": [
+              "Curiga"
+            ],
+            "D5": [
+              "Aman"
+            ],
+            "D6": [
+              "Curiga"
+            ],
+            "D7": [
+              "Aman"
+            ],
+            "D8": [
+              "Curiga"
+            ]
+          },
+          "done": [
+            "r",
+            "Bagus. Sekarang warnai yang curiga supaya kelihatan."
+          ]
+        },
+        {
+          "task": "Tahap 2/3: pilih kolom D, Format Bersyarat: sama dengan (=) \"Curiga\".",
+          "edit": [],
+          "cf": {
+            "col": "D",
+            "op": "=",
+            "val": "Curiga",
+            "vals": [
+              "Curiga",
+              "Aman"
+            ]
+          },
+          "done": [
+            "r",
+            "Terakhir, hitung jumlahnya."
+          ]
+        },
+        {
+          "task": "Tahap 3/3: hitung jumlah \"Curiga\" di D10 pakai COUNTIF.",
+          "edit": [
+            "D10"
+          ],
+          "chips": [
+            "=",
+            "COUNTIF(",
+            ":",
+            ",",
+            "\"Curiga\"",
+            ")"
+          ],
+          "ans": {
+            "D10": [
+              4,
+              "COUNTIF"
+            ]
+          }
+        }
+      ],
+      "intro": [
+        [
+          "r",
+          "Aku dapat log kamera gudang dari sistem keamanan. Bulan Agustus."
+        ],
+        [
+          "r",
+          "Tandai malam saat kamera mati, warnai, lalu hitung. Satpam menunggu."
+        ],
+        {
+          "choice": [
+            "Ayo, kita selesaikan.",
+            "Kalau aku berhasil, traktir es kopi ya."
+          ],
+          "who": "r",
+          "reply": [
+            "Ayo.",
+            "Deal. Dua es kopi."
+          ],
+          "rel": [
+            {
+              "rangga": 1
+            },
+            {
+              "rangga": 1
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "Tahap 1: <code>=IF(C2=\"Mati\",\"Curiga\",\"Aman\")</code>, tarik sampai D8.",
+        "Tahap 2: kolom D, Beranda › Format Bersyarat, <code>=</code> lalu <code>Curiga</code>.",
+        "Tahap 3: <code>=COUNTIF(D2:D8,\"Curiga\")</code>."
+      ],
+      "win": [
+        [
+          "r",
+          "Kamera gudang mati setiap Selasa pukul 23.00. Empat kali. Yang terakhir, malam Bayu meninggal."
+        ],
+        [
+          "darto",
+          "Kamera itu hanya bisa dimatikan dari panel di ruang keamanan, pakai kartu akses."
+        ],
+        [
+          "sari",
+          "Berarti kita cari: kartu siapa yang masuk malam-malam itu."
+        ],
+        [
+          "darto",
+          "Mesin kopi kantor masih rusak. Kalau ada yang mau traktir developer game ini... tombolnya di bawah. Saya serius."
+        ]
+      ]
+    },
+    {
+      "t": "Kartu siapa?",
+      "skill": "VLOOKUP",
+      "goal": "Cari pemilik kartu yang masuk gudang pada malam Bayu meninggal.",
+      "par": 90,
+      "cols": "ABCDE",
+      "rows": 7,
+      "edit": [
+        "B2"
+      ],
+      "kamus": [
+        "vlookup"
+      ],
+      "data": {
+        "A1": "Kartu masuk 23.05",
+        "B1": "Pemilik",
+        "A2": "K-001",
+        "D2": "K-001",
+        "E2": "Pak Darto",
+        "D3": "K-007",
+        "E3": "Andi",
+        "D4": "K-013",
+        "E4": "Bayu",
+        "D5": "K-021",
+        "E5": "Sari",
+        "D6": "K-030",
+        "E6": "Pak Wiryo",
+        "D7": "K-044",
+        "E7": "Rangga",
+        "D1": "Kode kartu",
+        "E1": "Pemilik"
+      },
+      "ans": {
+        "B2": [
+          "Pak Darto",
+          "VLOOKUP"
+        ]
+      },
+      "task": "Di B2: =VLOOKUP(A2,D2:E7,2,FALSE) untuk mencari pemilik kartu K-001.",
+      "chips": [
+        "=",
+        "VLOOKUP(",
+        ":",
+        ",",
+        "2",
+        "FALSE",
+        ")"
+      ],
+      "intro": [
+        [
+          "r",
+          "Ini catatan pintu gudang malam Bayu meninggal. Pukul 23.05, satu kartu masuk: K-001."
+        ],
+        [
+          "sari",
+          "VLOOKUP mencari kode di kolom pertama tabel, lalu mengambil isi kolom lain di baris yang sama."
+        ],
+        [
+          "sari",
+          "=VLOOKUP(yang dicari, tabel, kolom ke berapa, FALSE). FALSE artinya harus sama persis."
+        ]
+      ],
+      "hints": [
+        "Yang dicari A2, tabelnya D2:E7.",
+        "Pemilik ada di kolom ke-2 tabel.",
+        "Rumusnya: <code>=VLOOKUP(A2,D2:E7,2,FALSE)</code>"
+      ],
+      "win": [
+        [
+          "sari",
+          "Pak... Darto?"
+        ],
+        [
+          "darto",
+          "Malam itu saya di rumah sakit menemani istri saya operasi. Surat dari rumah sakitnya ada di HRD."
+        ],
+        [
+          "r",
+          "Kalau begitu, ada orang lain yang memakai kartu Pak Darto."
+        ]
+      ]
+    },
+    {
+      "t": "Kartu dipakai siapa",
+      "skill": "Latihan: VLOOKUP + $",
+      "goal": "Cari pemilik semua kartu yang masuk tiap Selasa malam.",
+      "par": 90,
+      "cols": "ABCDE",
+      "rows": 7,
+      "edit": [
+        "B2"
+      ],
+      "drag": {
+        "src": "B2",
+        "to": 6
+      },
+      "kamus": [
+        "vlookup",
+        "absolut"
+      ],
+      "data": {
+        "A1": "Kartu (Selasa malam)",
+        "B1": "Pemilik",
+        "A2": "K-001",
+        "A3": "K-030",
+        "A4": "K-001",
+        "A5": "K-007",
+        "A6": "K-001",
+        "D2": "K-001",
+        "E2": "Pak Darto",
+        "D3": "K-007",
+        "E3": "Andi",
+        "D4": "K-013",
+        "E4": "Bayu",
+        "D5": "K-021",
+        "E5": "Sari",
+        "D6": "K-030",
+        "E6": "Pak Wiryo",
+        "D7": "K-044",
+        "E7": "Rangga",
+        "D1": "Kode kartu",
+        "E1": "Pemilik"
+      },
+      "absHint": "Hasil baris bawah salah karena tabel D2:E7 ikut bergeser saat ditarik. Kunci tabelnya: $D$2:$E$7.",
+      "ans": {
+        "B2": [
+          "Pak Darto",
+          "$D$2"
+        ],
+        "B3": [
+          "Pak Wiryo"
+        ],
+        "B4": [
+          "Pak Darto"
+        ],
+        "B5": [
+          "Andi"
+        ],
+        "B6": [
+          "Pak Darto"
+        ]
+      },
+      "task": "Di B2 cari pemilik kartu A2 dari tabel D2:E7. Kunci tabelnya supaya bisa ditarik sampai B6.",
+      "chips": [
+        "=",
+        "VLOOKUP(",
+        ":",
+        ",",
+        "2",
+        "FALSE",
+        ")",
+        "F4 ($)"
+      ],
+      "intro": [
+        [
+          "r",
+          "Sekarang semua kartu yang masuk di empat Selasa malam itu."
+        ],
+        [
+          "sari",
+          "Ingat pelajaran sel tetap: tabelnya harus dikunci $D$2:$E$7, supaya tidak bergeser saat ditarik."
+        ]
+      ],
+      "hints": [
+        "Rumus B2: <code>=VLOOKUP(A2,$D$2:$E$7,2,FALSE)</code>.",
+        "Pakai tombol <code>F4 ($)</code> setelah mengetuk D2 dan E7.",
+        "Simpan, lalu tarik sampai B6."
+      ],
+      "win": [
+        [
+          "darto",
+          "Kartu saya dipakai tiga kali. Tiga malam itu saya punya alibi semua."
+        ],
+        [
+          "w",
+          "Kartu saya juga ada, ya? Saya kepala gudang, wajar kalau saya cek gudang malam-malam."
+        ],
+        [
+          "r",
+          "Aku cek sistem: kartu Pak Darto pernah hilang bulan Juni, lalu dicetak ulang. Kartu lamanya tidak pernah dinonaktifkan."
+        ]
+      ]
+    },
+    {
+      "t": "Kartu tak dikenal",
+      "skill": "IFERROR",
+      "goal": "Ada kartu yang tidak terdaftar. Rapikan hasil #N/A.",
+      "par": 90,
+      "cols": "ABCDE",
+      "rows": 7,
+      "edit": [
+        "B2"
+      ],
+      "drag": {
+        "src": "B2",
+        "to": 5
+      },
+      "kamus": [
+        "iferror"
+      ],
+      "data": {
+        "A1": "Kartu (keluar gudang)",
+        "B1": "Pemilik",
+        "A2": "K-007",
+        "A3": "K-099",
+        "A4": "K-044",
+        "A5": "K-099",
+        "D2": "K-001",
+        "E2": "Pak Darto",
+        "D3": "K-007",
+        "E3": "Andi",
+        "D4": "K-013",
+        "E4": "Bayu",
+        "D5": "K-021",
+        "E5": "Sari",
+        "D6": "K-030",
+        "E6": "Pak Wiryo",
+        "D7": "K-044",
+        "E7": "Rangga",
+        "D1": "Kode kartu",
+        "E1": "Pemilik"
+      },
+      "ans": {
+        "B2": [
+          "Andi",
+          "IFERROR"
+        ],
+        "B3": [
+          "Tidak dikenal"
+        ],
+        "B4": [
+          "Rangga"
+        ],
+        "B5": [
+          "Tidak dikenal"
+        ]
+      },
+      "task": "Di B2: =IFERROR(VLOOKUP(A2,$D$2:$E$7,2,FALSE),\"Tidak dikenal\"), lalu tarik sampai B5.",
+      "chips": [
+        "=",
+        "IFERROR(",
+        "VLOOKUP(",
+        ":",
+        ",",
+        "2",
+        "FALSE",
+        "\"Tidak dikenal\"",
+        ")",
+        "F4 ($)"
+      ],
+      "intro": [
+        [
+          "r",
+          "Catatan pintu keluar gudang minggu lalu. Ada kode kartu yang kalau dicari hasilnya #N/A."
+        ],
+        [
+          "sari",
+          "#N/A artinya \"tidak ditemukan\". Bungkus dengan IFERROR supaya tampil \"Tidak dikenal\"."
+        ],
+        {
+          "choice": [
+            "K-044 itu kamu, Rangga?",
+            "Rangga, kamu ngapain di gudang malam-malam?!"
+          ],
+          "who": "r",
+          "reply": [
+            "Iya. Aku ganti kabel kamera minggu lalu. Ada tiket kerjanya.",
+            "Ganti kabel kamera! Ada tiket kerjanya. Sumpah."
+          ],
+          "rel": [
+            {
+              "rangga": 1
+            },
+            {
+              "rangga": 1
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "IFERROR(rumus, \"kalau error\").",
+        "Rumusnya: <code>=IFERROR(VLOOKUP(A2,$D$2:$E$7,2,FALSE),\"Tidak dikenal\")</code>.",
+        "Simpan, lalu tarik sampai B5."
+      ],
+      "win": [
+        [
+          "sari",
+          "K-099 tidak terdaftar di daftar karyawan. Kartu siapa itu?"
+        ],
+        [
+          "r",
+          "Akan kucari di daftar kartu cadangan."
+        ]
+      ]
+    },
+    {
+      "t": "Laporan HRD",
+      "skill": "Detektif: VLOOKUP tanpa FALSE",
+      "goal": "Laporan HRD menuduh Rangga. Ada yang salah di rumusnya!",
+      "par": 90,
+      "cols": "ABCDE",
+      "rows": 7,
+      "edit": [
+        "B2"
+      ],
+      "drag": {
+        "src": "B2",
+        "to": 4
+      },
+      "kamus": [
+        "vlookup",
+        "iferror"
+      ],
+      "boss2": "sari",
+      "data": {
+        "A1": "Kartu (Rabu malam)",
+        "B1": "Pemilik",
+        "A2": "K-099",
+        "A3": "K-007",
+        "A4": "K-013",
+        "D2": "K-001",
+        "E2": "Pak Darto",
+        "D3": "K-007",
+        "E3": "Andi",
+        "D4": "K-013",
+        "E4": "Bayu",
+        "D5": "K-021",
+        "E5": "Sari",
+        "D6": "K-030",
+        "E6": "Pak Wiryo",
+        "D7": "K-044",
+        "E7": "Rangga",
+        "D1": "Kode kartu",
+        "E1": "Pemilik",
+        "B2": "=VLOOKUP(A2,$D$2:$E$7,2)",
+        "B3": "=VLOOKUP(A3,$D$2:$E$7,2)",
+        "B4": "=VLOOKUP(A4,$D$2:$E$7,2)"
+      },
+      "ans": {
+        "B2": [
+          "Tidak dikenal",
+          "IFERROR"
+        ],
+        "B3": [
+          "Andi"
+        ],
+        "B4": [
+          "Bayu"
+        ]
+      },
+      "task": "Perbaiki B2 (tambahkan FALSE dan IFERROR), lalu tarik sampai B4.",
+      "chips": [
+        "=",
+        "IFERROR(",
+        "VLOOKUP(",
+        ":",
+        ",",
+        "2",
+        "FALSE",
+        "\"Tidak dikenal\"",
+        ")",
+        "F4 ($)",
+        "Hapus isi"
+      ],
+      "intro": [
+        [
+          "sari",
+          "Gawat. Laporan HRD bilang Rangga masuk gudang Rabu malam. Satu kantor sudah bergosip."
+        ],
+        [
+          "r",
+          "Aku tidak ke gudang Rabu malam! Aku di ruang server sampai menemani {nama} lembur."
+        ],
+        [
+          "sari",
+          "Coba cek rumusnya. VLOOKUP tanpa FALSE tidak mencari yang persis sama, tapi yang paling mendekati."
+        ]
+      ],
+      "hints": [
+        "Kode K-099 tidak ada di tabel. Tanpa FALSE, VLOOKUP mengambil baris terakhir: Rangga.",
+        "Tambahkan FALSE dan IFERROR: <code>=IFERROR(VLOOKUP(A2,$D$2:$E$7,2,FALSE),\"Tidak dikenal\")</code>.",
+        "Simpan, lalu tarik sampai B4."
+      ],
+      "win": [
+        [
+          "sari",
+          "Bukan Rangga! Kartunya K-099, tidak terdaftar."
+        ],
+        [
+          "sari",
+          "Tapi kartu Bayu, K-013, memang tercatat dipakai Rabu malam. Yang itu... aku tidak bisa menjelaskan."
+        ],
+        [
+          "r",
+          "Terima kasih, {nama}. Kamu menyelamatkan nama baikku."
+        ],
+        [
+          "sari",
+          "Cieee. Penyelamat."
+        ]
+      ]
+    },
+    {
+      "t": "Dua syarat",
+      "skill": "AND / OR",
+      "goal": "Cari malam saat kamera mati DAN kartu K-099 dipakai.",
+      "par": 90,
+      "cols": "ABCD",
+      "rows": 7,
+      "edit": [
+        "D2"
+      ],
+      "drag": {
+        "src": "D2",
+        "to": 7
+      },
+      "kamus": [
+        "andor"
+      ],
+      "data": {
+        "A1": "Malam",
+        "B1": "Kamera",
+        "C1": "K-099 dipakai",
+        "D1": "Mencurigakan?",
+        "A2": "Selasa mg 1",
+        "B2": "Mati",
+        "C2": "Ya",
+        "A3": "Rabu mg 1",
+        "B3": "Aktif",
+        "C3": "Tidak",
+        "A4": "Selasa mg 2",
+        "B4": "Mati",
+        "C4": "Ya",
+        "A5": "Kamis mg 2",
+        "B5": "Aktif",
+        "C5": "Ya",
+        "A6": "Selasa mg 3",
+        "B6": "Mati",
+        "C6": "Ya",
+        "A7": "Selasa mg 4",
+        "B7": "Mati",
+        "C7": "Ya"
+      },
+      "ans": {
+        "D2": [
+          true,
+          "AND"
+        ],
+        "D3": [
+          false
+        ],
+        "D4": [
+          true
+        ],
+        "D5": [
+          false
+        ],
+        "D6": [
+          true
+        ],
+        "D7": [
+          true
+        ]
+      },
+      "task": "Di D2: =AND(B2=\"Mati\",C2=\"Ya\"), lalu tarik sampai D7.",
+      "chips": [
+        "=",
+        "AND(",
+        "\"Mati\"",
+        "\"Ya\"",
+        ",",
+        ")"
+      ],
+      "intro": [
+        [
+          "r",
+          "Kartu K-099 juga dipakai malam-malam lain. Kita cari yang dua syaratnya terpenuhi: kamera mati DAN K-099 dipakai."
+        ],
+        [
+          "sari",
+          "AND menghasilkan TRUE kalau semua syarat benar. OR menghasilkan TRUE kalau salah satu saja benar."
+        ]
+      ],
+      "hints": [
+        "Bentuknya: <code>AND(syarat1, syarat2)</code>.",
+        "Rumusnya: <code>=AND(B2=\"Mati\",C2=\"Ya\")</code>.",
+        "Simpan, lalu tarik sampai D7."
+      ],
+      "win": [
+        [
+          "r",
+          "Setiap kali kamera mati, K-099 dipakai. Pelakunya orang yang sama."
+        ],
+        [
+          "sari",
+          "Kamis minggu 2 K-099 juga dipakai, tapi kameranya aktif. Mungkin itu saat dia menyiapkan sesuatu."
+        ]
+      ]
+    },
+    {
+      "t": "Papan investigasi",
+      "skill": "Dropdown",
+      "goal": "Buat kolom status dengan dropdown untuk daftar orang yang punya akses gudang.",
+      "par": 90,
+      "cols": "ABC",
+      "rows": 5,
+      "edit": [],
+      "dd": {
+        "col": "C",
+        "r1": 2,
+        "r2": 5,
+        "items": [
+          "Aman",
+          "Selidiki",
+          "Curiga"
+        ],
+        "set": {
+          "C2": "Aman",
+          "C5": "Selidiki"
+        }
+      },
+      "kamus": [
+        "dropdown"
+      ],
+      "data": {
+        "A1": "Nama",
+        "B1": "Keterangan",
+        "C1": "Status",
+        "A2": "Pak Darto",
+        "B2": "Di rumah sakit (ada surat)",
+        "A3": "Andi",
+        "B3": "Masuk shift pagi",
+        "A4": "Rangga",
+        "B4": "Ganti kabel (ada tiket)",
+        "A5": "Pak Wiryo",
+        "B5": "Belum ada keterangan"
+      },
+      "task": "Pilih kolom C, buat dropdown berisi Aman, Selidiki, Curiga. Lalu isi: Pak Darto = Aman, Pak Wiryo = Selidiki.",
+      "intro": [
+        [
+          "darto",
+          "Kita buat papan investigasi. Siapa saja yang punya akses gudang malam hari, dan statusnya."
+        ],
+        [
+          "sari",
+          "Pakai dropdown supaya isinya seragam, tidak ada yang menulis \"aman\", \"Aman bgt\", atau \"aman kok\"."
+        ],
+        {
+          "choice": [
+            "Siap, Pak.",
+            "Pak, status Bapak \"Aman\" ya. Saya percaya."
+          ],
+          "who": "darto",
+          "reply": [
+            "Bagus.",
+            "...Terima kasih. Sungguh."
+          ],
+          "rel": [
+            {
+              "darto": 1
+            },
+            {
+              "darto": 2
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "Ketuk sel di kolom C, lalu buka menu <code>Data › Validasi Data</code>.",
+        "Pilih ketiga isian: Aman, Selidiki, Curiga, lalu Pasang.",
+        "Ketuk C2 pilih Aman, ketuk C5 pilih Selidiki."
+      ],
+      "win": [
+        [
+          "darto",
+          "Pak Wiryo belum memberi keterangan. Saya akan tanya baik-baik hari Senin."
+        ],
+        [
+          "r",
+          "Jangan dulu, Pak. Kalau dia terlibat, dia bisa menghapus bukti."
+        ]
+      ]
+    },
+    {
+      "t": "Tingkat risiko",
+      "skill": "IF bertingkat",
+      "goal": "Beri tingkat risiko untuk setiap bulan.",
+      "par": 120,
+      "cols": "ABC",
+      "rows": 9,
+      "fmt": {
+        "B": "rp"
+      },
+      "edit": [
+        "C2"
+      ],
+      "drag": {
+        "src": "C2",
+        "to": 9
+      },
+      "kamus": [
+        "ifbertingkat"
+      ],
+      "data": {
+        "A1": "Bulan",
+        "B1": "Nilai selisih",
+        "C1": "Risiko",
+        "A2": "Mei",
+        "B2": 0,
+        "A3": "Juni",
+        "B3": 12000000,
+        "A4": "Juli",
+        "B4": 63000000,
+        "A5": "Agustus",
+        "B5": 45000000,
+        "A6": "September",
+        "B6": 0,
+        "A7": "Oktober",
+        "B7": 0,
+        "A8": "November",
+        "B8": 0,
+        "A9": "Desember",
+        "B9": 8000000
+      },
+      "ans": {
+        "C2": [
+          "Rendah",
+          "IF"
+        ],
+        "C3": [
+          "Sedang"
+        ],
+        "C4": [
+          "Tinggi"
+        ],
+        "C5": [
+          "Tinggi"
+        ],
+        "C6": [
+          "Rendah"
+        ],
+        "C7": [
+          "Rendah"
+        ],
+        "C8": [
+          "Rendah"
+        ],
+        "C9": [
+          "Sedang"
+        ]
+      },
+      "task": "Di C2: ≥ 20 juta \"Tinggi\", lebih dari 0 \"Sedang\", selain itu \"Rendah\". Tarik sampai C9.",
+      "chips": [
+        "=",
+        "IF(",
+        ">=",
+        ">",
+        "20000000",
+        "0",
+        "\"Tinggi\"",
+        "\"Sedang\"",
+        "\"Rendah\"",
+        ",",
+        ")"
+      ],
+      "intro": [
+        [
+          "darto",
+          "Direksi minta ringkasan risiko per bulan."
+        ],
+        [
+          "sari",
+          "IF bertingkat: IF di dalam IF. =IF(B2>=20000000,\"Tinggi\",IF(B2>0,\"Sedang\",\"Rendah\"))."
+        ]
+      ],
+      "hints": [
+        "Cek yang paling tinggi dulu: <code>B2>=20000000</code>.",
+        "Rumusnya: <code>=IF(B2>=20000000,\"Tinggi\",IF(B2>0,\"Sedang\",\"Rendah\"))</code>.",
+        "Simpan, lalu tarik sampai C9."
+      ],
+      "win": [
+        [
+          "r",
+          "Kecurangan mulai Juni, bulan kartu Pak Darto hilang."
+        ],
+        [
+          "sari",
+          "Lalu berhenti setelah Bayu meninggal. Dan... mulai lagi bulan ini."
+        ],
+        [
+          "sari",
+          "Pelakunya mulai lagi tepat setelah kamu masuk kerja, {nama}. Mungkin dia kira admin baru tidak akan sadar."
+        ]
+      ]
+    },
+    {
+      "t": "Pulang lewat jam 11",
+      "skill": "Latihan: IF + COUNTIF",
+      "goal": "Siapa saja yang masih di kantor lewat pukul 23.00 pada malam Bayu meninggal?",
+      "par": 120,
+      "cols": "ABC",
+      "rows": 9,
+      "kamus": [
+        "if",
+        "countif"
+      ],
+      "data": {
+        "A1": "Nama",
+        "B1": "Jam keluar",
+        "C1": "Lewat 23.00?",
+        "A2": "Andi",
+        "B2": "23:20",
+        "A3": "Citra",
+        "B3": "17:00",
+        "A4": "Dedi",
+        "B4": "18:30",
+        "A5": "Pak Wiryo",
+        "B5": "23:40",
+        "A6": "Sari",
+        "B6": "17:10",
+        "A7": "Eka",
+        "B7": "21:00",
+        "A9": "Jumlah"
+      },
+      "phases": [
+        {
+          "task": "Tahap 1/2: di C2 tulis \"Ya\" kalau jam di B2 lewat dari 23:00, selain itu \"Tidak\". Tarik sampai C7.",
+          "edit": [
+            "C2"
+          ],
+          "drag": {
+            "src": "C2",
+            "to": 7
+          },
+          "chips": [
+            "=",
+            "IF(",
+            ">",
+            "\"23:00\"",
+            "\"Ya\"",
+            "\"Tidak\"",
+            ",",
+            ")"
+          ],
+          "ans": {
+            "C2": [
+              "Ya",
+              "IF"
+            ],
+            "C3": [
+              "Tidak"
+            ],
+            "C4": [
+              "Tidak"
+            ],
+            "C5": [
+              "Ya"
+            ],
+            "C6": [
+              "Tidak"
+            ],
+            "C7": [
+              "Tidak"
+            ]
+          },
+          "done": [
+            "sari",
+            "Sekarang hitung jumlahnya."
+          ]
+        },
+        {
+          "task": "Tahap 2/2: hitung jumlah \"Ya\" di C9 pakai COUNTIF.",
+          "edit": [
+            "C9"
+          ],
+          "chips": [
+            "=",
+            "COUNTIF(",
+            ":",
+            ",",
+            "\"Ya\"",
+            ")"
+          ],
+          "ans": {
+            "C9": [
+              2,
+              "COUNTIF"
+            ]
+          }
+        }
+      ],
+      "intro": [
+        [
+          "r",
+          "Aku dapat salinan buku tamu satpam, malam Bayu meninggal."
+        ],
+        [
+          "sari",
+          "Jam ditulis sebagai teks, tapi tetap bisa dibandingkan: \"23:20\" lebih besar dari \"23:00\"."
+        ]
+      ],
+      "hints": [
+        "Tahap 1: <code>=IF(B2>\"23:00\",\"Ya\",\"Tidak\")</code>, tarik sampai C7.",
+        "Tahap 2: <code>=COUNTIF(C2:C7,\"Ya\")</code>.",
+        "Hasilnya 2."
+      ],
+      "win": [
+        [
+          "sari",
+          "Malam itu cuma dua orang yang pulang lewat pukul 23.00: Andi dan Pak Wiryo."
+        ],
+        [
+          "r",
+          "Andi bilang dia menunggu hujan reda di pos satpam. Satpam membenarkan."
+        ],
+        [
+          "sari",
+          "Pak Wiryo?"
+        ],
+        [
+          "r",
+          "Belum ada yang tahu."
+        ]
+      ]
+    },
+    {
+      "t": "Kartu cadangan",
+      "skill": "Kilat: VLOOKUP",
+      "goal": "Satpam mau pulang! Cari data kartu K-099 dalam 60 detik.",
+      "par": 0,
+      "time": 60,
+      "cols": "AB",
+      "rows": 7,
+      "edit": [
+        "B7"
+      ],
+      "kamus": [
+        "vlookup"
+      ],
+      "data": {
+        "A1": "Kode",
+        "B1": "Keterangan",
+        "A2": "K-090",
+        "B2": "Cadangan, di ruang satpam",
+        "A3": "K-095",
+        "B3": "Cadangan, di ruang HRD",
+        "A4": "K-099",
+        "B4": "Cadangan, dipinjam sejak Juni (nama peminjam dihapus)",
+        "A5": "K-101",
+        "B5": "Kartu tamu",
+        "A7": "K-099"
+      },
+      "ans": {
+        "B7": [
+          "Cadangan, dipinjam sejak Juni (nama peminjam dihapus)",
+          "VLOOKUP"
+        ]
+      },
+      "task": "Di B7 cari pemilik kartu A7 dari tabel A2:B5. Cepat, satpam mau pulang!",
+      "chips": [
+        "=",
+        "VLOOKUP(",
+        ":",
+        ",",
+        "2",
+        "FALSE",
+        ")"
+      ],
+      "intro": [
+        [
+          "sys",
+          "Jumat, pukul 17.55."
+        ],
+        [
+          "r",
+          "Satpam mengirim daftar kartu cadangan. Dia pulang 1 menit lagi, cepat cari K-099!"
+        ]
+      ],
+      "hints": [
+        "Yang dicari A7, tabelnya A2:B5.",
+        "Keterangan ada di kolom ke-2.",
+        "Rumusnya: <code>=VLOOKUP(A7,A2:B5,2,FALSE)</code>"
+      ],
+      "win": [
+        [
+          "r",
+          "K-099 kartu cadangan, dipinjam sejak Juni. Nama peminjamnya dihapus dari sistem."
+        ],
+        [
+          "darto",
+          "Data peminjaman kartu hanya bisa dihapus oleh kepala bagian."
+        ],
+        [
+          "sari",
+          "Kepala bagian di kantor ini cuma dua: Pak Darto dan... kepala gudang."
+        ]
+      ]
+    },
+    {
+      "t": "BOSS FINAL: JANGAN_DIBUKA",
+      "skill": "Ujian akhir Bab 2",
+      "boss": true,
+      "goal": "Sheet terakhir Bayu terbuka sendiri. Selesaikan dalam 180 detik.",
+      "par": 0,
+      "time": 180,
+      "night": true,
+      "cols": "ABCD",
+      "rows": 13,
+      "fmt": {
+        "D": "rp"
+      },
+      "kamus": [
+        "sumif",
+        "countif",
+        "cf"
+      ],
+      "data": {
+        "A1": "Malam",
+        "B1": "Kartu",
+        "C1": "Barang keluar",
+        "D1": "Nilai",
+        "A2": "Selasa mg 1",
+        "B2": "K-099",
+        "C2": "Laptop ×2",
+        "D2": 16000000,
+        "A3": "Selasa mg 1",
+        "B3": "K-007",
+        "C3": "Kardus ×5",
+        "D3": 25000,
+        "A4": "Selasa mg 2",
+        "B4": "K-099",
+        "C4": "Proyektor ×2",
+        "D4": 10000000,
+        "A5": "Selasa mg 3",
+        "B5": "K-099",
+        "C5": "Kamera ×3",
+        "D5": 9000000,
+        "A6": "Selasa mg 3",
+        "B6": "K-030",
+        "C6": "Lakban ×6",
+        "D6": 60000,
+        "A7": "Selasa mg 4",
+        "B7": "K-099",
+        "C7": "Laptop ×2",
+        "D7": 16000000,
+        "A9": "Total K-099",
+        "A10": "Berapa kali"
+      },
+      "phases": [
+        {
+          "task": "Tahap 1/3: total nilai barang yang keluar dengan kartu K-099. Di D9 pakai SUMIF.",
+          "edit": [
+            "D9"
+          ],
+          "chips": [
+            "=",
+            "SUMIF(",
+            ":",
+            ",",
+            "\"K-099\"",
+            ")"
+          ],
+          "ans": {
+            "D9": [
+              51000000,
+              "SUMIF"
+            ]
+          },
+          "done": [
+            "r",
+            "Rp51 juta. Lanjut."
+          ]
+        },
+        {
+          "task": "Tahap 2/3: berapa kali K-099 dipakai? Di D10 pakai COUNTIF.",
+          "edit": [
+            "D10"
+          ],
+          "chips": [
+            "=",
+            "COUNTIF(",
+            ":",
+            ",",
+            "\"K-099\"",
+            ")"
+          ],
+          "ans": {
+            "D10": [
+              4,
+              "COUNTIF"
+            ]
+          },
+          "done": [
+            "r",
+            "Terakhir, tandai yang nilainya besar."
+          ]
+        },
+        {
+          "task": "Tahap 3/3: pilih kolom D, Format Bersyarat: lebih dari (>) 1000000.",
+          "edit": [],
+          "cf": {
+            "col": "D",
+            "op": ">",
+            "val": 1000000,
+            "vals": [
+              1000000,
+              0
+            ]
+          }
+        }
+      ],
+      "intro": [
+        [
+          "sys",
+          "Jumat, pukul 22.50. Kantor sepi. Kamu dan Rangga masih di lantai 3."
+        ],
+        [
+          "sys",
+          "Layar berkedip. Sheet JANGAN_DIBUKA terbuka sendiri, berisi tabel yang tadi pagi belum ada."
+        ],
+        [
+          "r",
+          "Ini... catatan terakhir Bayu. Barang yang keluar gudang setiap Selasa malam, lengkap dengan kode kartunya."
+        ],
+        {
+          "choice": [
+            "Kita selesaikan bersama.",
+            "{mas:Rangga, kalau aku teriak, kamu jangan ikut teriak ya.|mbak:Rangga, kalau aku takut, boleh pegang lenganmu?}"
+          ],
+          "who": "r",
+          "reply": [
+            "Aku di sini.",
+            "{mas:Tidak janji. Aku juga takut, sebenarnya.|mbak:Boleh. Aku juga takut, sebenarnya.}"
+          ],
+          "rel": [
+            {
+              "rangga": 1
+            },
+            {
+              "rangga": 2
+            }
+          ]
+        }
+      ],
+      "hints": [
+        "Tahap 1: <code>=SUMIF(B2:B7,\"K-099\",D2:D7)</code>.",
+        "Tahap 2: <code>=COUNTIF(B2:B7,\"K-099\")</code>.",
+        "Tahap 3: kolom D, Beranda › Format Bersyarat, <code>></code> lalu <code>1000000</code>."
+      ],
+      "win": [
+        [
+          "sys",
+          "Empat kali. Rp51.000.000. Semuanya memakai kartu K-099."
+        ],
+        [
+          "sys",
+          "Di bawah tabel ada satu baris kecil yang diketik Bayu: \"Panel kamera dibuka W. Tanya besok.\""
+        ],
+        [
+          "r",
+          "\"Tanya besok\"... Besoknya tidak pernah datang untuk Bayu."
+        ]
+      ],
+      "ending": {
+        "cell": "A12",
+        "text": "peminjam K-099: W"
+      },
+      "after": [
+        [
+          "sys",
+          "Sel A12 terisi sendiri, huruf demi huruf. Berhenti di huruf W."
+        ],
+        [
+          "sys",
+          "Lalu sel A13 terisi pelan: \"terima kasih sudah percaya.\" Lampu berhenti berkedip."
+        ],
+        [
+          "r",
+          "W..."
+        ],
+        [
+          "sari",
+          "(pesan masuk) Kalian masih di kantor? Satpam bilang di grup, ada yang naik ke lantai 3. Hati-hati."
+        ],
+        {
+          "ifRel": [
+            "rangga",
+            8
+          ],
+          "line": [
+            "r",
+            "{nama}, apa pun yang terjadi setelah ini, aku senang kita mengerjakannya bersama."
+          ]
+        },
+        [
+          "w",
+          "Malam, Dik. Kok masih di kantor? Sudah malam. Gudang itu berbahaya kalau gelap."
+        ],
+        [
+          "sys",
+          "Bersambung ke Bab 3."
+        ]
+      ]
+    }
+  ]
+}
