@@ -4,6 +4,12 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BUILTIN_CHAPTERS, CAST } from '@/data/chapters';
 import {
+  evaluateUnlockedBadges,
+  getRank,
+  todayKey,
+} from '@/data/game-extras';
+import { playSound, type SoundKind, type ThemeId } from '@/lib/audio';
+import {
   apiJson,
   type AuthUser,
   initSession,
@@ -19,6 +25,7 @@ import {
 } from '@/lib/formula-engine';
 import type { ChapterContent, ChapterMeta, GameProgress, LevelDef } from '@/lib/game-types';
 import { ExcelGrid } from './ExcelGrid';
+import { GameModals, type ModalKind } from './GameModals';
 import styles from './game.module.css';
 
 const STORAGE_KEY = 'lembur_bab1_v2';
@@ -31,7 +38,7 @@ interface InfoBanner {
   kopi_target?: number;
 }
 
-function loadProgress(): GameProgress {
+function loadProgress(): GameProgress & { sound?: boolean; theme?: ThemeId; elusTgl?: string; subuh?: boolean } {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? (JSON.parse(raw) as GameProgress) : {};
@@ -40,7 +47,7 @@ function loadProgress(): GameProgress {
   }
 }
 
-function saveProgress(next: GameProgress): void {
+function saveProgress(next: GameProgress & { sound?: boolean; theme?: ThemeId; elusTgl?: string; subuh?: boolean }): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
@@ -58,25 +65,42 @@ function matchesAnswer(actual: CellPrimitive, expected: CellPrimitive): boolean 
 export default function ExcelGame() {
   const [screen, setScreen] = useState<Screen>('home');
   const [showSplash, setShowSplash] = useState(true);
-  const [progress, setProgress] = useState<GameProgress>({});
+  const [progress, setProgress] = useState<GameProgress & { sound?: boolean; theme?: ThemeId; elusTgl?: string; subuh?: boolean }>({});
+  const [soundOn, setSoundOn] = useState(true);
+  const [theme, setTheme] = useState<ThemeId>('std');
   const [user, setUser] = useState<AuthUser | null>(null);
   const [info, setInfo] = useState<InfoBanner | null>(null);
   const [releases, setReleases] = useState<ChapterMeta[]>([]);
   const [activeBab, setActiveBab] = useState(1);
   const [activeLvIdx, setActiveLvIdx] = useState(0);
   const [cells, setCells] = useState<CellMap>({});
+  const [undoStack, setUndoStack] = useState<CellMap[]>([]);
   const [selected, setSelected] = useState('A1');
   const [formulaDraft, setFormulaDraft] = useState('');
   const [hintIdx, setHintIdx] = useState(-1);
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
+  const [modal, setModal] = useState<ModalKind>(null);
   const [bugOpen, setBugOpen] = useState(false);
   const [bugText, setBugText] = useState('');
   const [bugStatus, setBugStatus] = useState<string | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const googleBtnRef = useRef<HTMLDivElement | null>(null);
 
-  // Expose minimal window.AES bridge for compatibility during strangler transition.
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2600);
+  }, []);
+
+  const sfx = useCallback(
+    (kind: SoundKind) => {
+      playSound(kind, soundOn, theme);
+    },
+    [soundOn, theme],
+  );
+
+  // Expose window.AES bridge for compatibility during full Next.js transition.
   useEffect(() => {
     const win = window as unknown as { AES?: Record<string, unknown> };
     win.AES = {
@@ -86,15 +110,20 @@ export default function ExcelGame() {
       siap: initSession,
       keluar: logout,
       req: apiJson,
+      catat: () => {},
+      ulasan: () => fetch('/api/ulasan').then((r) => (r.ok ? r.json() : [])),
+      papan: () => fetch('/api/papan').then((r) => (r.ok ? r.json() : [])),
+      info: () => fetch('/api/info').then((r) => (r.ok ? r.json() : null)),
+      rilis: () => fetch('/api/rilis').then((r) => (r.ok ? r.json() : [])),
     };
   }, [user]);
 
   useEffect(() => {
     const saved = loadProgress();
     setProgress(saved);
-    if (saved.intro && saved.baru) {
-      setShowSplash(false);
-    }
+    if (typeof saved.sound === 'boolean') setSoundOn(saved.sound);
+    if (saved.theme) setTheme(saved.theme);
+    if (saved.intro && saved.baru) setShowSplash(false);
 
     const unsub = onAuthChange((u) => setUser(u));
     void initSession();
@@ -123,10 +152,13 @@ export default function ExcelGame() {
   useEffect(() => {
     if (loginOpen && googleBtnRef.current) {
       renderGoogleButton(googleBtnRef.current, {
-        onSuccess: () => setLoginOpen(false),
+        onSuccess: () => {
+          sfx('ok');
+          setLoginOpen(false);
+        },
       }).catch(() => {});
     }
-  }, [loginOpen]);
+  }, [loginOpen, sfx]);
 
   const activeChapter: ChapterContent = useMemo(
     () => BUILTIN_CHAPTERS.find((c) => c.bab === activeBab) ?? BUILTIN_CHAPTERS[0],
@@ -139,53 +171,101 @@ export default function ExcelGame() {
   );
 
   const editableSet = useMemo(() => new Set(activeLevel.edit ?? []), [activeLevel]);
-
   const spillState = useMemo(() => computeSpill(cells), [cells]);
 
-  const startLevel = useCallback((bab: number, idx: number) => {
-    const ch = BUILTIN_CHAPTERS.find((c) => c.bab === bab) ?? BUILTIN_CHAPTERS[0];
-    const lv = ch.lv[idx] ?? ch.lv[0];
-    setActiveBab(ch.bab);
-    setActiveLvIdx(idx);
-    const initialCells: CellMap = { ...(lv.data ?? {}) };
-    setCells(initialCells);
-    const firstEdit = (lv.edit && lv.edit[0]) || 'A1';
-    setSelected(firstEdit);
-    const raw = initialCells[firstEdit];
-    setFormulaDraft(raw == null ? '' : String(raw));
-    setHintIdx(-1);
-    setFeedback(null);
-    setScreen('play');
-  }, []);
+  const totalStars = useMemo(() => {
+    let sum = 0;
+    for (const ch of Object.values(progress.bs ?? {})) {
+      for (const s of Object.values(ch.stars ?? {})) sum += s;
+    }
+    return sum;
+  }, [progress]);
+
+  const rank = useMemo(() => getRank(totalStars), [totalStars]);
+
+  const startLevel = useCallback(
+    (bab: number, idx: number) => {
+      const ch = BUILTIN_CHAPTERS.find((c) => c.bab === bab) ?? BUILTIN_CHAPTERS[0];
+      const lv = ch.lv[idx] ?? ch.lv[0];
+      setActiveBab(ch.bab);
+      setActiveLvIdx(idx);
+      const initialCells: CellMap = { ...(lv.data ?? {}) };
+      setCells(initialCells);
+      setUndoStack([]);
+      const firstEdit = (lv.edit && lv.edit[0]) || 'A1';
+      setSelected(firstEdit);
+      const raw = initialCells[firstEdit];
+      setFormulaDraft(raw == null ? '' : String(raw));
+      setHintIdx(-1);
+      setFeedback(null);
+      setScreen('play');
+      sfx('tap');
+    },
+    [sfx],
+  );
 
   const handleSelectCell = useCallback(
     (id: string) => {
       setSelected(id);
       const raw = cells[id];
       setFormulaDraft(raw == null ? '' : String(raw));
+      sfx('tap');
     },
-    [cells],
+    [cells, sfx],
   );
 
   const commitFormula = useCallback(() => {
+    setUndoStack((prev) => [...prev.slice(-29), { ...cells }]);
     setCells((prev) => {
       const next = { ...prev };
       const trimmed = formulaDraft.trim();
-      if (trimmed === '') {
-        delete next[selected];
-      } else if (/^-?\d+(\.\d+)?$/.test(trimmed)) {
-        next[selected] = Number(trimmed);
-      } else {
-        next[selected] = trimmed;
-      }
+      if (trimmed === '') delete next[selected];
+      else if (/^-?\d+(\.\d+)?$/.test(trimmed)) next[selected] = Number(trimmed);
+      else next[selected] = trimmed;
       return next;
     });
     setFeedback(null);
-  }, [formulaDraft, selected]);
+    sfx('tap');
+  }, [cells, formulaDraft, selected, sfx]);
+
+  const handleUndo = useCallback(() => {
+    if (undoStack.length === 0) return;
+    const prev = undoStack[undoStack.length - 1];
+    setUndoStack((s) => s.slice(0, -1));
+    setCells(prev);
+    const raw = prev[selected];
+    setFormulaDraft(raw == null ? '' : String(raw));
+    sfx('tap');
+  }, [selected, sfx, undoStack]);
+
+  // Arrow-key grid navigation & Ctrl+Z undo while playing.
+  useEffect(() => {
+    if (screen !== 'play' || bugOpen || loginOpen || modal) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        handleUndo();
+        return;
+      }
+      const cols = activeLevel.cols || 'ABCD';
+      const rows = activeLevel.rows || 6;
+      const ci = cols.indexOf(selected[0]);
+      const ri = Number(selected.slice(1));
+      if (e.key === 'ArrowRight' && ci < cols.length - 1) handleSelectCell(`${cols[ci + 1]}${ri}`);
+      else if (e.key === 'ArrowLeft' && ci > 0) handleSelectCell(`${cols[ci - 1]}${ri}`);
+      else if (e.key === 'ArrowDown' && ri < rows) handleSelectCell(`${cols[ci]}${ri + 1}`);
+      else if (e.key === 'ArrowUp' && ri > 1) handleSelectCell(`${cols[ci]}${ri - 1}`);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeLevel, bugOpen, handleSelectCell, handleUndo, loginOpen, modal, screen, selected]);
 
   const checkAnswer = useCallback(() => {
     const ans = activeLevel.ans;
     if (!ans || Object.keys(ans).length === 0) {
+      sfx('ok');
       setFeedback({ ok: true, msg: 'Level selesai! Lanjut ke level berikutnya.' });
       return;
     }
@@ -197,30 +277,92 @@ export default function ExcelGame() {
         wrong.push(`${ref} (${val.err})`);
         continue;
       }
-      const ok = accepted.some((exp) => matchesAnswer(val, exp));
-      if (!ok) wrong.push(ref);
+      if (!accepted.some((exp) => matchesAnswer(val, exp))) wrong.push(ref);
     }
 
     if (wrong.length > 0) {
+      sfx('bad');
       setFeedback({ ok: false, msg: `Cek lagi sel: ${wrong.join(', ')}.` });
       return;
     }
 
-    const nextProgress: GameProgress = {
+    const hour = new Date().getHours();
+    const earned = Math.max(1, 3 - Math.max(0, hintIdx + 1));
+    const draft = {
       ...progress,
-      coins: (progress.coins ?? 0) + 25,
+      coins: (progress.coins ?? 0) + earned * 10,
+      subuh: progress.subuh || hour < 4,
       bs: { ...(progress.bs ?? {}) },
     };
     const key = String(activeBab);
-    const cur = nextProgress.bs?.[key] ?? { stars: {}, unlocked: 1 };
-    nextProgress.bs![key] = {
-      stars: { ...cur.stars, [String(activeLvIdx)]: Math.max(cur.stars[String(activeLvIdx)] ?? 0, 3) },
+    const cur = draft.bs[key] ?? { stars: {}, unlocked: 1 };
+    draft.bs[key] = {
+      stars: { ...cur.stars, [String(activeLvIdx)]: Math.max(cur.stars[String(activeLvIdx)] ?? 0, earned) },
       unlocked: Math.max(cur.unlocked, activeLvIdx + 2),
     };
-    setProgress(nextProgress);
-    saveProgress(nextProgress);
-    setFeedback({ ok: true, msg: 'Mantap! Semua sel benar (+25 koin).' });
-  }, [activeBab, activeLevel, activeLvIdx, cells, progress, spillState]);
+    const badgeRes = evaluateUnlockedBadges(draft);
+    draft.lencana = badgeRes.map;
+    setProgress(draft);
+    saveProgress(draft);
+    sfx('ok');
+    if (badgeRes.newlyUnlocked.length > 0) {
+      sfx('coin');
+      showToast(`Lencana terbuka: ${badgeRes.newlyUnlocked.map((b) => b.name).join(', ')}!`);
+    }
+    setFeedback({ ok: true, msg: `Mantap! ${'★'.repeat(earned)} (+${earned * 10} koin).` });
+  }, [activeBab, activeLevel, activeLvIdx, cells, hintIdx, progress, sfx, showToast, spillState]);
+
+  const handleToggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    const nextProg = { ...progress, sound: next };
+    setProgress(nextProg);
+    saveProgress(nextProg);
+    if (next) playSound('tap', true, theme);
+  };
+
+  const handleThemeChange = (t: ThemeId) => {
+    setTheme(t);
+    const nextProg = { ...progress, theme: t };
+    setProgress(nextProg);
+    saveProgress(nextProg);
+    playSound('tap', soundOn, t);
+  };
+
+  const handleBuyDeskItem = (id: string, price: number) => {
+    if ((progress.coins ?? 0) < price) return;
+    const meja = (progress.meja ?? {}) as { punya?: Record<string, number> };
+    const nextProg = {
+      ...progress,
+      coins: (progress.coins ?? 0) - price,
+      meja: { ...meja, punya: { ...(meja.punya ?? {}), [id]: 1 } },
+    };
+    setProgress(nextProg);
+    saveProgress(nextProg);
+    sfx('coin');
+    showToast('Barang ditambahkan ke mejamu!');
+  };
+
+  const handlePetOyen = () => {
+    const today = todayKey();
+    if (progress.elusTgl === today) {
+      showToast('Oyen sudah senang hari ini 😺');
+      sfx('tap');
+      return;
+    }
+    const nextProg = {
+      ...progress,
+      elusTgl: today,
+      elusN: (progress.elusN ?? 0) + 1,
+      coins: (progress.coins ?? 0) + 10,
+    };
+    const badgeRes = evaluateUnlockedBadges(nextProg);
+    nextProg.lencana = badgeRes.map;
+    setProgress(nextProg);
+    saveProgress(nextProg);
+    sfx('coin');
+    showToast('Oyen purring! +10 koin.');
+  };
 
   const submitBug = useCallback(async () => {
     if (!bugText.trim()) return;
@@ -234,35 +376,36 @@ export default function ExcelGame() {
           perangkat: navigator.userAgent.slice(0, 120),
         }),
       });
+      sfx('ok');
       setBugStatus('Terima kasih! Laporan terkirim.');
       setBugText('');
     } catch {
+      sfx('bad');
       setBugStatus('Gagal mengirim laporan.');
     }
-  }, [activeBab, activeLvIdx, bugText, screen]);
+  }, [activeBab, activeLvIdx, bugText, screen, sfx]);
 
-  const totalStars = useMemo(() => {
-    let sum = 0;
-    for (const ch of Object.values(progress.bs ?? {})) {
-      for (const s of Object.values(ch.stars ?? {})) sum += s;
-    }
-    return sum;
-  }, [progress]);
-
-  const upcomingReleases = useMemo(
-    () => releases.filter((r) => r.bab >= 4),
-    [releases],
-  );
+  const upcomingReleases = useMemo(() => releases.filter((r) => r.bab >= 4), [releases]);
 
   const dismissSplash = () => {
     setShowSplash(false);
     const next = { ...progress, intro: true, baru: true };
     setProgress(next);
     saveProgress(next);
+    sfx('tap');
   };
 
+  const themeClass =
+    theme === 'malam'
+      ? styles.themeMalam
+      : theme === 'sakura'
+        ? styles.themeSakura
+        : theme === 'retro'
+          ? styles.themeRetro
+          : '';
+
   return (
-    <div className={styles.app}>
+    <div className={`${styles.app} ${themeClass}`}>
       {showSplash && (
         <div
           id="sSplash"
@@ -293,6 +436,12 @@ export default function ExcelGame() {
           <span>Admin Excel</span>
         </div>
         <span className={styles.spacer} />
+        <button id="bSound" type="button" className={styles.pill} onClick={handleToggleSound}>
+          {soundOn ? 'Suara: nyala' : 'Suara: mati'}
+        </button>
+        <button id="bTheme" type="button" className={styles.pill} onClick={() => setModal('tema')}>
+          Tema
+        </button>
         <button id="bBug" type="button" className={styles.pill} onClick={() => { setBugStatus(null); setBugOpen(true); }}>
           Lapor bug
         </button>
@@ -328,19 +477,14 @@ export default function ExcelGame() {
                   Buka file spreadsheet kantor, pecahkan misteri PT Mencari Cinta Sejati, dan kuasai 60 level Excel dari SUM sampai XLOOKUP.
                 </p>
                 <div className={styles.heroActions}>
-                  <button
-                    type="button"
-                    className={styles.btnPrimary}
-                    onClick={() => startLevel(1, 0)}
-                  >
+                  <button type="button" className={styles.btnPrimary} onClick={() => startLevel(1, 0)}>
                     Main Sekarang
                   </button>
-                  <button
-                    type="button"
-                    className={styles.btnSecondary}
-                    onClick={() => setScreen('map')}
-                  >
+                  <button type="button" className={styles.btnSecondary} onClick={() => setScreen('map')}>
                     Pilih Level
+                  </button>
+                  <button id="bOyen" type="button" className={styles.btnSecondary} onClick={handlePetOyen}>
+                    🐱 Elus Oyen (+10)
                   </button>
                 </div>
               </div>
@@ -358,9 +502,27 @@ export default function ExcelGame() {
                 <b>{totalStars}</b>
               </div>
               <div className={styles.statCard}>
-                <small>Level Tersedia</small>
-                <b>60</b>
+                <small>Jabatan</small>
+                <b>{rank.current.title}</b>
               </div>
+            </div>
+
+            <div className={styles.quickLinks}>
+              <button id="bMeja" type="button" className={styles.chipLink} onClick={() => setModal('meja')}>
+                🪑 Meja Kerjaku
+              </button>
+              <button id="bLencana" type="button" className={styles.chipLink} onClick={() => setModal('lencana')}>
+                🏅 Lencana ({Object.keys(progress.lencana ?? {}).length}/12)
+              </button>
+              <button id="bPapan" type="button" className={styles.chipLink} onClick={() => setModal('papan')}>
+                🏆 Papan Peringkat
+              </button>
+              <button id="bUlasan" type="button" className={styles.chipLink} onClick={() => setModal('ulasan')}>
+                ⭐ Ulasan
+              </button>
+              <button id="bRedeem" type="button" className={styles.chipLink} onClick={() => setModal('redeem')}>
+                🎁 Kode Redeem
+              </button>
             </div>
 
             <h2 className={styles.sectionTitle}>Bab Cerita</h2>
@@ -373,6 +535,7 @@ export default function ExcelGame() {
                   onClick={() => {
                     setActiveBab(ch.bab);
                     setScreen('map');
+                    sfx('tap');
                   }}
                 >
                   <span className={styles.chapterMeta}>Bab {ch.bab} · {ch.lv.length} level</span>
@@ -411,13 +574,22 @@ export default function ExcelGame() {
 
         {screen === 'map' && (
           <section>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
               <button type="button" className={styles.btnGhost} onClick={() => setScreen('home')}>
                 ‹ Beranda
               </button>
               <h2 style={{ margin: 0 }}>
                 Bab {activeChapter.bab}: {activeChapter.judul}
               </h2>
+            </div>
+            <div className={styles.rankBox}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
+                <b>Jabatan: {rank.current.title}</b>
+                <span>★ {totalStars}</span>
+              </div>
+              <div className={styles.meter}>
+                <i style={{ width: `${rank.pct}%` }} />
+              </div>
             </div>
             <div className={styles.levelGrid}>
               {activeChapter.lv.map((lv, idx) => {
@@ -472,9 +644,7 @@ export default function ExcelGame() {
                     placeholder="Ketik angka atau =RUMUS(...)"
                     onChange={(e) => setFormulaDraft(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        commitFormula();
-                      }
+                      if (e.key === 'Enter') commitFormula();
                     }}
                   />
                   <button id="fOk" type="button" className={styles.btnOk} onClick={commitFormula}>
@@ -489,7 +659,10 @@ export default function ExcelGame() {
                         key={c}
                         type="button"
                         className={styles.chip}
-                        onClick={() => setFormulaDraft((prev) => prev + c)}
+                        onClick={() => {
+                          setFormulaDraft((prev) => prev + c);
+                          sfx('tap');
+                        }}
                       >
                         {c}
                       </button>
@@ -512,22 +685,22 @@ export default function ExcelGame() {
                   <button type="button" className={styles.btnCheck} onClick={checkAnswer}>
                     Periksa Jawaban
                   </button>
+                  <button type="button" className={styles.btnGhost} onClick={handleUndo} disabled={undoStack.length === 0}>
+                    Undo
+                  </button>
                   {activeLevel.hints && activeLevel.hints.length > 0 && (
                     <button
                       type="button"
                       className={styles.btnGhost}
-                      onClick={() =>
-                        setHintIdx((prev) => Math.min((activeLevel.hints?.length ?? 1) - 1, prev + 1))
-                      }
+                      onClick={() => {
+                        setHintIdx((prev) => Math.min((activeLevel.hints?.length ?? 1) - 1, prev + 1));
+                        sfx('tap');
+                      }}
                     >
                       Bantuan
                     </button>
                   )}
-                  <button
-                    type="button"
-                    className={styles.btnGhost}
-                    onClick={() => startLevel(activeBab, activeLvIdx)}
-                  >
+                  <button type="button" className={styles.btnGhost} onClick={() => startLevel(activeBab, activeLvIdx)}>
                     Reset
                   </button>
                 </div>
@@ -566,6 +739,17 @@ export default function ExcelGame() {
                       </div>
                     );
                   })}
+                  {feedback?.ok && activeLevel.after && activeLevel.after.length > 0 && (
+                    <div className={styles.afterBox}>
+                      {(activeLevel.after ?? []).map((entry, idx) =>
+                        Array.isArray(entry) ? (
+                          <p key={idx} style={{ margin: '4px 0' }}>
+                            <strong>{CAST[entry[0]]?.[0] ?? entry[0]}:</strong> {entry[1]}
+                          </p>
+                        ) : null,
+                      )}
+                    </div>
+                  )}
                   {hintIdx >= 0 && activeLevel.hints && (
                     <div className={styles.hintBox}>
                       <strong>Petunjuk {hintIdx + 1}:</strong> {activeLevel.hints[hintIdx]}
@@ -589,6 +773,23 @@ export default function ExcelGame() {
         </a>{' '}
         · <Link href="/ketentuan.html">Ketentuan</Link> · <Link href="/privasi.html">Privasi</Link>
       </footer>
+
+      <GameModals
+        active={modal}
+        onClose={() => setModal(null)}
+        progress={progress}
+        totalStars={totalStars}
+        theme={theme}
+        user={user}
+        onSound={sfx}
+        onThemeChange={handleThemeChange}
+        onBuyDeskItem={handleBuyDeskItem}
+        onRedeemSuccess={() => {
+          const next = { ...progress, pack: true };
+          setProgress(next);
+          saveProgress(next);
+        }}
+      />
 
       {bugOpen && (
         <div className={styles.modalBackdrop} onClick={() => setBugOpen(false)}>
@@ -629,6 +830,8 @@ export default function ExcelGame() {
           </div>
         </div>
       )}
+
+      {toast && <div className={styles.toast}>{toast}</div>}
     </div>
   );
 }
