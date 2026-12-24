@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 
+// Force dynamic rendering so Next.js attaches per-request middleware x-nonce to inline scripts.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://adminexcel.tih.biz.id'),
   title: 'Admin Excel Simulator',
