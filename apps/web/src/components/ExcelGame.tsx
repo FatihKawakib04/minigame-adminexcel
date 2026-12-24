@@ -345,7 +345,7 @@ export default function ExcelGame() {
                 </div>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/game/assets/wajah/home.webp" alt="Karakter Admin Excel" className={styles.heroMascot} />
+              <img src="/game/assets/wajah/sari.webp" alt="Karakter Admin Excel" className={styles.heroMascot} />
             </section>
 
             <div className={styles.statsRow}>
