@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BUILTIN_CHAPTERS, CAST } from '@/data/chapters';
 import {
+  type DeskLayoutMap,
   evaluateUnlockedBadges,
+  getNextDeskSpot,
   getRank,
   todayKey,
 } from '@/data/game-extras';
@@ -24,6 +26,7 @@ import {
   evaluateSafe,
 } from '@/lib/formula-engine';
 import type { ChapterContent, ChapterMeta, GameProgress, LevelDef } from '@/lib/game-types';
+import { CutscenePlayer } from './CutscenePlayer';
 import { ExcelGrid } from './ExcelGrid';
 import { GameModals, type ModalKind } from './GameModals';
 import styles from './game.module.css';
@@ -82,6 +85,8 @@ export default function ExcelGame() {
   const [toast, setToast] = useState<string | null>(null);
 
   const [modal, setModal] = useState<ModalKind>(null);
+  const [cutsceneOpen, setCutsceneOpen] = useState(false);
+  const [shakeBoard, setShakeBoard] = useState(false);
   const [bugOpen, setBugOpen] = useState(false);
   const [bugText, setBugText] = useState('');
   const [bugStatus, setBugStatus] = useState<string | null>(null);
@@ -198,6 +203,7 @@ export default function ExcelGame() {
       setFormulaDraft(raw == null ? '' : String(raw));
       setHintIdx(-1);
       setFeedback(null);
+      setCutsceneOpen(Boolean(lv.intro && lv.intro.length > 0));
       setScreen('play');
       sfx('tap');
     },
@@ -282,6 +288,8 @@ export default function ExcelGame() {
 
     if (wrong.length > 0) {
       sfx('bad');
+      setShakeBoard(true);
+      window.setTimeout(() => setShakeBoard(false), 380);
       setFeedback({ ok: false, msg: `Cek lagi sel: ${wrong.join(', ')}.` });
       return;
     }
@@ -331,16 +339,43 @@ export default function ExcelGame() {
 
   const handleBuyDeskItem = (id: string, price: number) => {
     if ((progress.coins ?? 0) < price) return;
-    const meja = (progress.meja ?? {}) as { punya?: Record<string, number> };
+    const meja = (progress.meja ?? {}) as { punya?: Record<string, number>; l?: Record<string, DeskLayoutMap> };
+    const curLayout: DeskLayoutMap = meja.l?.['1'] ?? {};
+    const nextLayout: DeskLayoutMap = { ...curLayout, [id]: getNextDeskSpot(curLayout) };
     const nextProg = {
       ...progress,
       coins: (progress.coins ?? 0) - price,
-      meja: { ...meja, punya: { ...(meja.punya ?? {}), [id]: 1 } },
+      meja: {
+        ...meja,
+        t: 1,
+        punya: { ...(meja.punya ?? {}), [id]: 1 },
+        l: { ...(meja.l ?? {}), '1': nextLayout },
+      },
     };
     setProgress(nextProg);
     saveProgress(nextProg);
+    if (user) {
+      void apiJson('/profile', {
+        method: 'PUT',
+        body: JSON.stringify({ data: nextProg }),
+      }).catch(() => {});
+    }
     sfx('coin');
-    showToast('Barang ditambahkan ke mejamu!');
+    showToast('Barang langsung terpasang di mejamu!');
+  };
+
+  const handleUpdateDeskLayout = (nextLayout: DeskLayoutMap) => {
+    const meja = (progress.meja ?? {}) as { punya?: Record<string, number>; l?: Record<string, DeskLayoutMap> };
+    const nextProg = {
+      ...progress,
+      meja: {
+        ...meja,
+        t: 1,
+        l: { ...(meja.l ?? {}), '1': nextLayout },
+      },
+    };
+    setProgress(nextProg);
+    saveProgress(nextProg);
   };
 
   const handlePetOyen = () => {
@@ -628,7 +663,7 @@ export default function ExcelGame() {
             </div>
 
             <div className={styles.playLayout}>
-              <div className={styles.panel}>
+              <div className={`${styles.panel} ${shakeBoard ? styles.shake : ''}`}>
                 {activeLevel.task && (
                   <div className={styles.taskBox}>
                     <strong>Tugas:</strong> {activeLevel.task}
@@ -707,7 +742,7 @@ export default function ExcelGame() {
 
                 {feedback && (
                   <div className={feedback.ok ? styles.statusOk : styles.statusErr}>
-                    <span>{feedback.msg}</span>
+                    <span className={feedback.ok ? styles.winStamp : undefined}>{feedback.msg}</span>
                     {feedback.ok && activeLvIdx + 1 < activeChapter.lv.length && (
                       <button
                         type="button"
@@ -784,12 +819,22 @@ export default function ExcelGame() {
         onSound={sfx}
         onThemeChange={handleThemeChange}
         onBuyDeskItem={handleBuyDeskItem}
+        onUpdateDeskLayout={handleUpdateDeskLayout}
         onRedeemSuccess={() => {
           const next = { ...progress, pack: true };
           setProgress(next);
           saveProgress(next);
         }}
       />
+
+      {cutsceneOpen && screen === 'play' && activeLevel.intro && activeLevel.intro.length > 0 && (
+        <CutscenePlayer
+          entries={activeLevel.intro}
+          title={`Bab ${activeBab} · Level ${activeLvIdx + 1}: ${activeLevel.t}`}
+          onSound={sfx}
+          onComplete={() => setCutsceneOpen(false)}
+        />
+      )}
 
       {bugOpen && (
         <div className={styles.modalBackdrop} onClick={() => setBugOpen(false)}>

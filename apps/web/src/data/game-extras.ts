@@ -80,15 +80,51 @@ export interface DeskItemDef {
   price: number;
   image: string;
   desc: string;
+  filter?: string;
+  size: number;
 }
 
 export const DESK_ITEMS: DeskItemDef[] = [
-  { id: 'mug', name: 'Mug Kopi Kantor', price: 30, image: '/game/assets/meja/mug.webp', desc: 'Teman setia lembur malam.' },
-  { id: 'lampu', name: 'Lampu Meja Hangat', price: 60, image: '/game/assets/meja/lampu.webp', desc: 'Biar lembur tidak terlalu seram.' },
-  { id: 'kipas', name: 'Kipas Mini', price: 80, image: '/game/assets/meja/kipas.webp', desc: 'Menjaga pikiran tetap dingin.' },
-  { id: 'headphone', name: 'Headphone Fokus', price: 120, image: '/game/assets/meja/headphone.webp', desc: 'Redam suara printer misterius.' },
-  { id: 'oyen', name: 'Boneka Oyen', price: 150, image: '/game/assets/meja/oyen.webp', desc: 'Penjaga meja paling gemas.' },
+  { id: 'mug', name: 'Mug Kopi Kantor', price: 30, image: '/game/assets/meja/mug.webp', desc: 'Teman setia lembur malam.', size: 70 },
+  { id: 'lampu', name: 'Lampu Meja Hangat', price: 60, image: '/game/assets/meja/lampu.webp', desc: 'Biar lembur tidak terlalu seram.', size: 112 },
+  { id: 'kipas', name: 'Kipas Mini', price: 80, image: '/game/assets/meja/kipas.webp', desc: 'Menjaga pikiran tetap dingin.', size: 96 },
+  { id: 'headphone', name: 'Headphone Fokus', price: 120, image: '/game/assets/meja/headphone.webp', desc: 'Redam suara printer misterius.', size: 92 },
+  { id: 'oyen', name: 'Boneka Oyen', price: 150, image: '/game/assets/meja/oyen.webp', desc: 'Penjaga meja paling gemas.', size: 96 },
+  // Legacy MJ_F CSS hue-rotate variants (zero extra asset downloads).
+  { id: 'mug_biru', name: 'Mug Kopi (Biru)', price: 45, image: '/game/assets/meja/mug.webp', desc: 'Edisi dingin buat fokus.', filter: 'hue-rotate(190deg)', size: 70 },
+  { id: 'mug_pink', name: 'Mug Kopi (Pink)', price: 45, image: '/game/assets/meja/mug.webp', desc: 'Warna cerah penangkal kantuk.', filter: 'hue-rotate(310deg)', size: 70 },
+  { id: 'kipas_toska', name: 'Kipas Mini (Toska)', price: 100, image: '/game/assets/meja/kipas.webp', desc: 'Angin sepoi warna toska.', filter: 'hue-rotate(110deg)', size: 96 },
+  { id: 'kipas_pink', name: 'Kipas Mini (Pink)', price: 100, image: '/game/assets/meja/kipas.webp', desc: 'Warna manis untuk meja rapi.', filter: 'hue-rotate(240deg)', size: 96 },
+  { id: 'lampu_ungu', name: 'Lampu Meja (Ungu)', price: 110, image: '/game/assets/meja/lampu.webp', desc: 'Vibes lembur estetik.', filter: 'hue-rotate(160deg)', size: 112 },
+  { id: 'lampu_pink', name: 'Lampu Meja (Pink)', price: 110, image: '/game/assets/meja/lampu.webp', desc: 'Cahaya lembut bikin betah.', filter: 'hue-rotate(250deg)', size: 112 },
+  { id: 'headphone_ungu', name: 'Headphone (Ungu)', price: 140, image: '/game/assets/meja/headphone.webp', desc: 'Mode fokus tingkat lanjut.', filter: 'hue-rotate(170deg)', size: 92 },
+  { id: 'oyen_emas', name: 'Patung Oyen Emas', price: 300, image: '/game/assets/meja/oyen.webp', desc: 'Jimat keberuntungan rumus.', filter: 'sepia(.6) saturate(2.2) hue-rotate(5deg) brightness(1.08)', size: 96 },
 ];
+
+// Normalized desk coordinate space (percentages 0..100 for responsive scaling across viewports).
+export type DeskPlacement = [x: number, y: number, flip: number];
+export type DeskLayoutMap = Record<string, DeskPlacement>;
+
+export function clampDeskPos(x: number, y: number): [number, number] {
+  const cx = Math.max(8, Math.min(92, Math.round(x)));
+  const cy = Math.max(22, Math.min(90, Math.round(y)));
+  return [cx, cy];
+}
+
+export function getNextDeskSpot(existing: DeskLayoutMap): DeskPlacement {
+  const spots: Array<[number, number]> = [
+    [22, 68], [50, 62], [78, 68], [34, 48], [66, 48],
+    [20, 44], [80, 44], [50, 78], [36, 76], [64, 76],
+  ];
+  const taken = Object.values(existing);
+  for (const [sx, sy] of spots) {
+    if (taken.every(([ox, oy]) => Math.hypot(sx - ox, sy - oy) >= 14)) {
+      return [sx, sy, 0];
+    }
+  }
+  const offset = (taken.length * 13) % 60;
+  return [...clampDeskPos(20 + offset, 52 + ((taken.length * 9) % 28)), 0];
+}
 
 export interface ThemeDef {
   id: ThemeId;
