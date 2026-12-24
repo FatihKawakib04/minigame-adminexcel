@@ -1,11 +1,9 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
-// Game + halaman statis disimpan di public/game/ dan dijalankan di root domain.
-// Katakanlah / → /game/index.html, /admin → /game/admin.html, dan seterusnya (rokok tanpa kehilangan path relatif aset).
+// Backward-compatible rewrites for legacy URLs (OAuth consent, GSC sitemap, static assets).
+// Core routes (/, /admin, /ketentuan, /privasi) are served directly by Next.js App Router.
 const RULES: Record<string, string> = {
-  '/': '/game/index.html',
-  '/admin': '/game/admin.html',
-  '/admin.html': '/game/admin.html',
+  '/admin.html': '/admin',
   '/ketentuan.html': '/ketentuan',
   '/privasi.html': '/privasi',
   '/online.js': '/game/online.js',
@@ -15,12 +13,27 @@ const RULES: Record<string, string> = {
 
 const API_URL = process.env.API_URL || 'http://localhost:3001';
 
+function buildReportOnlyCsp(nonce: string): string {
+  return [
+    "default-src 'self'",
+    "img-src 'self' data:",
+    "font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://accounts.google.com https://apis.google.com https://www.googletagmanager.com`,
+    "connect-src 'self' https://accounts.google.com https://apis.google.com",
+    'frame-src https://accounts.google.com',
+    "manifest-src 'self'",
+    "worker-src 'self'",
+  ].join('; ');
+}
+
 export function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
   const isVercel = Boolean(process.env.VERCEL || process.env.VERCEL_URL);
-  // Dev tanpa Caddy: game memanggil /api relatif, proxied ke API di port lain.
-  // Production (Vercel): /api/* ditulis ulang ke project API lewat vercel.json,
-  // jadi hanya skip proxy /api/* saat Vercel; RULES statis tetap harus jalan.
-  if (req.nextUrl.pathname.startsWith('/api/')) {
+
+  // Dev without Caddy: proxy /api/* to API container/port.
+  // Production (Vercel): /api/* is rewritten by vercel.json.
+  if (pathname.startsWith('/api/')) {
     if (isVercel) return NextResponse.next();
     const api = new URL(API_URL);
     const dst = new URL(req.url);
@@ -28,16 +41,39 @@ export function middleware(req: NextRequest) {
     dst.host = api.host;
     return NextResponse.rewrite(dst);
   }
-  if (req.nextUrl.pathname.startsWith('/assets/')) {
+
+  if (pathname.startsWith('/assets/')) {
     const url = req.nextUrl.clone();
-    url.pathname = `/game${req.nextUrl.pathname}`;
+    url.pathname = `/game${pathname}`;
     return NextResponse.rewrite(url);
   }
-  const dst = RULES[req.nextUrl.pathname];
-  if (!dst) return NextResponse.next();
-  const url = req.nextUrl.clone();
-  url.pathname = dst;
-  return NextResponse.rewrite(url);
+
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const reqHeaders = new Headers(req.headers);
+  reqHeaders.set('x-nonce', nonce);
+
+  const dst = RULES[pathname];
+  const res = dst
+    ? NextResponse.rewrite(
+        (() => {
+          const url = req.nextUrl.clone();
+          url.pathname = dst;
+          return url;
+        })(),
+        { request: { headers: reqHeaders } },
+      )
+    : NextResponse.next({ request: { headers: reqHeaders } });
+
+  if (
+    !pathname.startsWith('/assets/') &&
+    !pathname.endsWith('.js') &&
+    !pathname.endsWith('.json') &&
+    !pathname.endsWith('.webmanifest')
+  ) {
+    res.headers.set('Content-Security-Policy-Report-Only', buildReportOnlyCsp(nonce));
+  }
+
+  return res;
 }
 
 export const config = {
@@ -45,7 +81,9 @@ export const config = {
     '/',
     '/admin',
     '/admin.html',
+    '/ketentuan',
     '/ketentuan.html',
+    '/privasi',
     '/privasi.html',
     '/online.js',
     '/manifest.json',
