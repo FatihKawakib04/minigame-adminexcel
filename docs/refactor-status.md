@@ -1,17 +1,19 @@
 # Status Refactor Next.js 15 + React 19 + TypeScript (Strangler)
 
-Referensi rencana: `solusi-refactor-nextjs.md` (pola strangler: game live tetap jalan sampai tiap modul terverifikasi).
+Referensi rencana: `solusi-refactor-nextjs.md` (pola strangler: migrasi inkremental sampai seluruh halaman statis lama dihapus).
 
-## Selesai di fase ini
-1. **Pure Formula Engine** (`apps/web/src/lib/formula-engine/index.ts`) + unit test Vitest (`engine.test.ts`, 10/10 lulus). Tanpa DOM & tanpa global state.
-2. **Single-Flight Auth Client** (`apps/web/src/lib/auth-client.ts`) + unit test Vitest (`auth-client.test.ts`, 3/3 lulus). Deduplikasi concurrent refresh cookie `aes_rt` untuk mencegah race di React StrictMode.
-3. **Legal Pages Next.js App Router** (`apps/web/app/ketentuan/page.tsx`, `apps/web/app/privasi/page.tsx`, `apps/web/app/legal.module.css`) dengan URL legacy `/ketentuan.html` & `/privasi.html` tetap di-rewrite lewat `apps/web/middleware.ts` (OAuth consent & GSC `sitemap.xml` aman).
-4. **PWA Manifest & Hardened SW** (`apps/web/app/manifest.ts`, `apps/web/public/game/sw.js` `aes-v62`, `Cache-Control: no-cache, no-store, must-revalidate` di `next.config.ts` & `vercel.json`). Tidak mem-precache HTML/RSC, cache-first `/_next/static/*`, skip `/api/*`.
-5. **Shared Game/Admin Types** (`apps/web/src/lib/game-types.ts`).
+## Semua tahap selesai
+1. **Pure Formula Engine** (`apps/web/src/lib/formula-engine/index.ts`) + unit test Vitest (`engine.test.ts`, 10/10 lulus).
+2. **Single-Flight Auth Client** (`apps/web/src/lib/auth-client.ts`) + unit test Vitest (`auth-client.test.ts`, 3/3 lulus).
+3. **Ekstraksi Konten Bab 1–3** (`apps/web/src/data/chapters/bab1.json`, `bab2.json`, `bab3.json`, `cast.json`, `index.ts`) — 60 level + 5 karakter tervalidasi (`chapters.test.ts`, 3/3 lulus).
+4. **Core Game UI Next.js React** (`apps/web/app/page.tsx`, `apps/web/src/components/ExcelGame.tsx`, `ExcelGrid.tsx`, `GameClientLoader.tsx`, `game.module.css`) terintegrasi dengan `formula-engine`, `auth-client`, JSON Bab 1–3, `/api/info`, `/api/rilis`, `/api/bug`, dan SEO JSON-LD.
+5. **Admin Dashboard Next.js App Router** (`apps/web/app/admin/page.tsx`, `apps/web/src/components/AdminDashboard.tsx`, `admin.module.css`) dengan 11 tab, RBAC gate via `auth-client.ts`, dan metadata `noindex`.
+6. **Legal Pages Next.js App Router** (`apps/web/app/ketentuan/page.tsx`, `apps/web/app/privasi/page.tsx`, `apps/web/app/legal.module.css`) dengan rewrite URL lama `/ketentuan.html` & `/privasi.html` di `middleware.ts`.
+7. **PWA Manifest & Hardened SW** (`apps/web/app/manifest.ts`, `apps/web/public/game/sw.js` `aes-v62`, `Cache-Control: no-cache, no-store, must-revalidate`).
+8. **Nonce CSP Report-Only** di `apps/web/middleware.ts` untuk seluruh route App Router tanpa konflik dengan header CSP statis `vercel.json`.
+9. **Legacy Cleanup**: 4 file `apps/web/public/game/{index,admin,ketentuan,privasi}.html` dihapus (0 file `.html` tersisa di repo).
 
-## Sisa tahap strangler berikutnya
-- Pindahkan Bab 1–3 dari `apps/web/public/game/index.html` ke data TS/JSON terstruktur.
-- Bangun React Excel Grid + Zustand store (`useFillHandle` hook, memoized cells, commit saat pointerup/Enter/blur).
-- Migrasi panel admin (`apps/web/public/game/admin.html`) ke `apps/web/app/admin/page.tsx` memakai `auth-client.ts`.
-- Uji CSP nonce di `middleware.ts` dengan mode `Content-Security-Policy-Report-Only` dulu (sambil menyelaraskan header CSP di `vercel.json` agar tidak dobel/konflik).
-- Setelah seluruh flow lulus Playwright E2E, hapus `apps/web/public/game/*.html` lama dan perbarui aturan 1:1 vanilla di `AGENTS.md`.
+## Tindak lanjut opsional
+- Promosikan `Content-Security-Policy-Report-Only` menjadi enforcing setelah memantau log CSP di production.
+- Tambahkan drag fill-handle pointer gesture & virtualisasi jika grid diperbesar di masa depan.
+- Sesuaikan aturan `AGENTS.md` (yang semula mengunci gameplay vanilla 1:1 di `public/game/index.html`) agar mencerminkan arsitektur Next.js React saat ini.

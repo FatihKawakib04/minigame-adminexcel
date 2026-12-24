@@ -89,8 +89,8 @@ check "web /admin" "$WEB_URL_HTTP/admin" 'admin'
 check "web /ketentuan.html" "$WEB_URL_HTTP/ketentuan.html" '<html'
 check "web /privasi.html" "$WEB_URL_HTTP/privasi.html" '<html'
 check "web online.js shim" "$WEB_URL_HTTP/game/online.js" '/api/klaim/cek/'
-check "web index tanpa Supabase lama" "$WEB_URL_HTTP/game/index.html" 'dtuejftlbsirvhtchhjp' invert
-check "web index tanpa domain referensi" "$WEB_URL_HTTP/game/index.html" 'adminexcel.pages.dev' invert
+check "web index tanpa Supabase lama" "$WEB_URL_HTTP/" 'dtuejftlbsirvhtchhjp' invert
+check "web index tanpa domain referensi" "$WEB_URL_HTTP/" 'adminexcel.pages.dev' invert
 icon_ct="$(curl -sS -o /dev/null -w '%{content_type}' "$WEB_URL_HTTP/game/assets/icon-192.png")"
 case "$icon_ct" in
   *png*) echo "ok   web aset icon ($icon_ct)" ;;
