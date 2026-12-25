@@ -20,15 +20,29 @@ trap cleanup EXIT
 
 say() { printf '\n== %s ==\n' "$*"; }
 
-if ! pg_isready -h localhost -p 5432 -U aes >/dev/null 2>&1; then
-  echo "Postgres tidak siap di localhost:5432 (user aes). Mulai PostgreSQL 16, lalu ulangi." >&2
+# Muat .env lokal sebagai sumber tunggal jika tersedia (tanpa menimpa env CI/shell).
+if [ -f "$ROOT/.env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . "$ROOT/.env"
+  set +a
+fi
+
+: "${DATABASE_URL:?Set DATABASE_URL di .env atau environment}"
+: "${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET di .env atau environment}"
+: "${JWT_REFRESH_SECRET:?Set JWT_REFRESH_SECRET di .env atau environment}"
+: "${ADMIN_EMAIL:?Set ADMIN_EMAIL di .env atau environment}"
+
+DB_HOST="${POSTGRES_HOST:-localhost}"
+DB_PORT="${POSTGRES_PORT:-5432}"
+DB_USER="${POSTGRES_USER:-$(node -e "try{console.log(new URL(process.env.DATABASE_URL).username)}catch{}")}"
+
+if ! pg_isready -h "$DB_HOST" -p "$DB_PORT" ${DB_USER:+-U "$DB_USER"} >/dev/null 2>&1; then
+  echo "Postgres tidak siap di ${DB_HOST}:${DB_PORT}${DB_USER:+ (user $DB_USER)}. Mulai PostgreSQL 16, lalu ulangi." >&2
   exit 1
 fi
 
-export DATABASE_URL="${DATABASE_URL:-postgresql://aes:aes@localhost:5432/aes?schema=public}"
-export JWT_ACCESS_SECRET="${JWT_ACCESS_SECRET:-<set-in-env>}"
-export JWT_REFRESH_SECRET="${JWT_REFRESH_SECRET:-<set-in-env>}"
-export ADMIN_EMAIL="${ADMIN_EMAIL:-adzoel@gmail.com}"
+export DATABASE_URL JWT_ACCESS_SECRET JWT_REFRESH_SECRET ADMIN_EMAIL
 export GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-}"
 export COOKIE_SECURE="${COOKIE_SECURE:-false}"
 export PUBLIC_GAME_URL="${PUBLIC_GAME_URL:-$WEB_URL_HTTP}"

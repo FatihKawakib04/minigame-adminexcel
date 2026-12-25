@@ -1,4 +1,13 @@
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+
+// Load repo-root .env as the single local source of truth without overriding platform/CI env vars.
+if (!process.env.VERCEL && typeof process.loadEnvFile === 'function') {
+  const rootEnv = resolve(dirname(fileURLToPath(import.meta.url)), '../../../.env');
+  if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
+}
 
 const bool = (d: boolean) =>
   z

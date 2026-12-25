@@ -2,16 +2,16 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: aes
-      POSTGRES_PASSWORD: aes
-      POSTGRES_DB: aes
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/init:/docker-entrypoint-initdb.d:ro
     ports:
-      - '5432:5432'
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U aes -d aes']
+      test: ['CMD-SHELL', 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
       interval: 5s
       timeout: 3s
       retries: 20
@@ -20,18 +20,21 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+    env_file:
+      - path: .env
+        required: true
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://aes:aes@db:5432/aes?schema=public
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-<set-in-env>}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-<set-in-env>}
+      DATABASE_URL: postgresql://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}?schema=public
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Set JWT_REFRESH_SECRET in .env}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-kwkbkartono@gmail.com}
-      CORS_ORIGINS: http://localhost:3000,http://localhost:8080
-      COOKIE_SECURE: 'false'
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Set ADMIN_EMAIL in .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:8080}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
     depends_on:
       db: { condition: service_healthy }
-    ports: ['3001:3001']
+    ports: ['127.0.0.1:${PORT_API:-3001}:3001']
 
   web:
     build:
@@ -40,7 +43,7 @@ services:
     environment:
       API_URL: http://api:3001
     depends_on: [api]
-    ports: ['3000:3000']
+    ports: ['127.0.0.1:${PORT_WEB:-3000}:3000']
 
   caddy:
     image: caddy:2-alpine

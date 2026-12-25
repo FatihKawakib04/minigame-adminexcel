@@ -40,7 +40,7 @@ seed: ## Prisma db seed
 	npm run prisma:seed -w apps/api
 
 db-reset: ## Reset database (hati-hati!)
-	docker compose exec db psql -U aes -d aes -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+	docker compose exec -T db sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"'
 	make migrate seed
 
 logs: ## Log stack

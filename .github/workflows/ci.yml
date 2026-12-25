@@ -20,11 +20,13 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 20
     env:
       DATABASE_URL: postgresql://aes:aes@localhost:5432/aes?schema=public
-      JWT_ACCESS_SECRET: <ci-ephemeral>
-      JWT_REFRESH_SECRET: <ci-ephemeral>
-      ADMIN_EMAIL: adzoel@gmail.com
+      ADMIN_EMAIL: admin@example.com
     steps:
       - uses: actions/checkout@v4
+      - name: Generate ephemeral CI JWT secrets
+        run: |
+          echo "JWT_ACCESS_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "JWT_REFRESH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
