@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verifikasi end-to-end lokal: migrasi/seed, build, jalankan API+web, smoke HTTP.
-# Butuh PostgreSQL 16 di localhost:5432 (db aes / aes:aes) dan port 3100-3101 bebas.
+# Butuh PostgreSQL 16 di localhost:5432 (konfigurasi dari .env) dan port 3100-3101 bebas.
 # Tidak melakukan login Google asli (butuh kredensial); alur auth/divesi ter-cover test API (google-auth-library dimock).
 set -euo pipefail
 

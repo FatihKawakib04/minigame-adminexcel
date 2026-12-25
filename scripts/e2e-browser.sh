@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Playwright E2E browser verification: migrate/seed, build, start API+web, run Chromium tests.
-# Requires PostgreSQL 16 on localhost:5432 (db aes / aes:aes) and free ports 3100-3101.
+# Requires PostgreSQL 16 on localhost:5432 (konfigurasi dari .env) and free ports 3100-3101.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

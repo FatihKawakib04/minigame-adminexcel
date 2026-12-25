@@ -31,13 +31,14 @@ npm run dev -w apps/api      # http://localhost:3001
 npm run dev -w apps/web      # http://localhost:3000
 ```
 
-Akun admin: login dengan Google memakai email yang ada di `ADMIN_EMAIL` (default `kwkbkartono@gmail.com`).
+Akun admin: login dengan Google memakai email yang ada di `ADMIN_EMAIL` (diatur di `.env`).
 Panel: `/admin` (di root web, direkriKe ke `public/game/admin.html`).
 
 ## Variabel lingkungan (`.env.example`)
 
 | Variabel | Fungsi |
 |---|---|
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | kredensial & nama database PostgreSQL untuk Docker Compose |
 | `DATABASE_URL` | Postgres untuk API |
 | `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` | minimal 32 karakter; refresh di httpOnly cookie `aes_rt` |
 | `GOOGLE_CLIENT_ID` | OAuth Google (server-side verifikasi ID token) |

@@ -1,4 +1,4 @@
-# TLS-ready: di lokal arahkan domain ke localhost, produksi domain aktual (mis. https://adminexcel.pages.dev → Caddy).
+# TLS-ready: di lokal arahkan domain ke localhost, produksi domain aktual (mis. https://adminexcel.tih.biz.id → Caddy).
 # HSTS + CSP ketat ditaruh di sini karena game pakai script inline di halaman statis.
 {$DOMAIN} {
 	encode zstd gzip
